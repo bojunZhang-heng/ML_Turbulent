@@ -161,9 +161,9 @@
         "checkpoint_size_mb": 18.656232833862305,
         "device": "cuda",
         "amp_enabled": true,
-        "inference_seconds": 2.3314819242805243,
-        "milliseconds_per_case": 38.85803207134207,
-        "points_per_second": 257347.05199790685,
+        "inference_seconds": 2.338545762002468,
+        "milliseconds_per_case": 38.97576270004114,
+        "points_per_second": 256569.70658817783,
         "peak_cuda_memory_gb": 0.19708967208862305
       }
     }
