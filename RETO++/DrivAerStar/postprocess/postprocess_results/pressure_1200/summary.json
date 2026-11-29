@@ -247,9 +247,9 @@
         "checkpoint_size_mb": 18.656232833862305,
         "device": "cuda",
         "amp_enabled": true,
-        "inference_seconds": 5.666963020339608,
-        "milliseconds_per_case": 38.81481520780554,
-        "points_per_second": 257633.5851777811,
+        "inference_seconds": 5.659488297998905,
+        "milliseconds_per_case": 38.76361847944455,
+        "points_per_second": 257973.85260364087,
         "peak_cuda_memory_gb": 0.19708967208862305
       }
     },
@@ -500,9 +500,9 @@
         "checkpoint_size_mb": 19.162900924682617,
         "device": "cuda",
         "amp_enabled": true,
-        "inference_seconds": 5.281444841995835,
-        "milliseconds_per_case": 36.1742797396975,
-        "points_per_second": 276439.50541539164,
+        "inference_seconds": 5.278750360012054,
+        "milliseconds_per_case": 36.15582438364421,
+        "points_per_second": 276580.6110211027,
         "peak_cuda_memory_gb": 0.16922283172607422
       }
     },
@@ -753,9 +753,9 @@
         "checkpoint_size_mb": 14.750627517700195,
         "device": "cuda",
         "amp_enabled": true,
-        "inference_seconds": 4.525057524442673,
-        "milliseconds_per_case": 30.99354468796351,
-        "points_per_second": 322647.8320139854,
+        "inference_seconds": 4.524480162188411,
+        "milliseconds_per_case": 30.989590151975417,
+        "points_per_second": 322689.0046289481,
         "peak_cuda_memory_gb": 0.09226465225219727
       }
     },
@@ -1006,9 +1006,9 @@
         "checkpoint_size_mb": 14.819366455078125,
         "device": "cuda",
         "amp_enabled": true,
-        "inference_seconds": 3.5848425682634115,
-        "milliseconds_per_case": 24.55371622098227,
-        "points_per_second": 407270.3255996151,
+        "inference_seconds": 3.584617042914033,
+        "milliseconds_per_case": 24.552171526808444,
+        "points_per_second": 407295.9489176356,
         "peak_cuda_memory_gb": 0.11050033569335938
       }
     },
@@ -1259,9 +1259,9 @@
         "checkpoint_size_mb": 22.904630661010742,
         "device": "cuda",
         "amp_enabled": true,
-        "inference_seconds": 7.94268711283803,
-        "milliseconds_per_case": 54.40196652628788,
-        "points_per_second": 183816.8845453012,
+        "inference_seconds": 7.9334240816533566,
+        "milliseconds_per_case": 54.338521107214774,
+        "points_per_second": 184031.50833400682,
         "peak_cuda_memory_gb": 0.1376972198486328
       }
     }
