@@ -54,7 +54,12 @@ def checkpoint_paths(save_path):
 
 
 def serialization_coordinates(model_name, normalized_coords, raw_coords):
-    """Return normalized coordinates for the remaining serialized models."""
+    """Return unscaled [0, 1] coordinates used only for spatial ordering.
+
+    The model input may be enlarged by ``coordinate_scale``, while SATO's
+    integer serialization grid must remain in the normalized coordinate domain.
+    Physical ``raw_coords`` are reserved for relative-position model branches.
+    """
     return normalized_coords
 
 
@@ -362,11 +367,12 @@ def train(model_name, model, train_loader, val_loader,
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
+            serialization_coords = coorf
             coorf = scale_model_coordinates(coorf)
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
-                    model_name, coorf, raw_coords
+                    model_name, serialization_coords, raw_coords
                 )
                 order, inverse = pos_to_order_inverse_index(
                     serialization_coords, device, tensor=True
@@ -430,11 +436,12 @@ def train(model_name, model, train_loader, val_loader,
                     coorf, raw_coords, target = (
                         coorf.to(device), raw_coords.to(device), target.to(device)
                     )
+                    serialization_coords = coorf
                     coorf = scale_model_coordinates(coorf)
                     order = inverse = None
                     if model_name in SERIALIZED_MODELS:
                         serialization_coords = serialization_coordinates(
-                            model_name, coorf, raw_coords
+                            model_name, serialization_coords, raw_coords
                         )
                         order, inverse = pos_to_order_inverse_index(
                             serialization_coords, device, tensor=True
@@ -560,11 +567,12 @@ def test(model_name, model, test_loader, normalization_scalars, model_path="mode
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
+            serialization_coords = coorf
             coorf = scale_model_coordinates(coorf)
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
-                    model_name, coorf, raw_coords
+                    model_name, serialization_coords, raw_coords
                 )
                 order, inverse = pos_to_order_inverse_index(
                     serialization_coords, device, tensor=True

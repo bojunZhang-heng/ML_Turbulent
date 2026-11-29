@@ -41,7 +41,9 @@ CUDA/MPS 异步执行会导致直接计时不准确，因此推理计时前后�
 9. 统计参数量、耗时、吞吐率和 CUDA 峰值显存；
 10. 返回 summary、逐案例 rows 和一个场可视化案例。
 
-DrivAerML 当前训练协议在模型前向之前将归一化坐标放大 `1000` 倍。后处理默认执行相同操作，并在模型结果中记录 `input_coordinate_scale`。旧 checkpoint 如果是在未放大的坐标上训练，可在对应 YAML 中设置 `coordinate_scale: 1.0`。该设置不修改相对位置分支使用的物理 `raw_coords`。
+DrivAerML 当前训练协议在模型前向之前将归一化坐标放大 `1000` 倍。后处理默认执行相同操作，并在模型结果中记录 `input_coordinate_scale`。旧 checkpoint 如果是在未放大的坐标上训练，可在对应 YAML 中设置 `coordinate_scale: 1.0`。
+
+坐标用途被明确分为三类：模型主输入使用放大后的坐标；SATO 的空间序列化始终使用未放大的 `[0, 1]` 归一化坐标，以避免 Morton/Hilbert 编码超过 16 位深度；相对位置分支继续使用物理 `raw_coords`。`coordinate_scale` 只改变第一类坐标。
 
 运行时还会打印模型、任务、checkpoint、数据源、设备、AMP、参数量、测试 case ID，以及每个案例的全部指标。逐案例打印可由主程序的 `--no-print-per-case` 关闭。
 

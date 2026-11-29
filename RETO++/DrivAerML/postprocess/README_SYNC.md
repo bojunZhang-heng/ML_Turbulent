@@ -32,6 +32,8 @@ following top-level or `data` YAML setting:
 coordinate_scale: 1.0
 ```
 
-This setting changes only the main model input. Physical `raw_coords` used by
-the relative-position branch remain unscaled, matching the training code.
+This setting changes only the main model input. SATO serialization always uses
+the original normalized `[0, 1]` coordinates so its integer spatial encoding
+does not exceed the supported depth. Physical `raw_coords` used by the
+relative-position branch also remain unscaled, matching the training code.
 

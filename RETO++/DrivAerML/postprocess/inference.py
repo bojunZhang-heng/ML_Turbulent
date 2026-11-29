@@ -155,7 +155,9 @@ def _serialization_indices(coords, device):
     return pos_to_order_inverse_index(coords, device, tensor=True)
 
 
-def forward_model(model_name, model, coorf, raw_coords, seg_matrix, cfg):
+def forward_model(
+    model_name, model, coorf, raw_coords, serialization_coords, seg_matrix, cfg
+):
     mode = str(cfg.get("forward_mode", "auto")).lower()
     if mode == "auto":
         if model_name in SEGMENTED_MODELS:
@@ -173,7 +175,9 @@ def forward_model(model_name, model, coorf, raw_coords, seg_matrix, cfg):
     elif mode == "segmented":
         output = model((coorf, seg_matrix))
     elif mode == "serialized":
-        order, inverse = _serialization_indices(raw_coords, coorf.device)
+        order, inverse = _serialization_indices(
+            serialization_coords[..., :3], coorf.device
+        )
         if model_name == "Transolver_seg_ser":
             output = model(coorf, seg_matrix, order, inverse)
         else:
@@ -309,9 +313,17 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
     normalized_count = total_points = 0
     warmed_up = False
 
-    def invoke(coorf, raw_coords, seg_matrix):
+    def invoke(coorf, raw_coords, serialization_coords, seg_matrix):
         with autocast(device_type=device.type, dtype=amp_dtype, enabled=amp_enabled):
-            return forward_model(model_name, model, coorf, raw_coords, seg_matrix, cfg)
+            return forward_model(
+                model_name,
+                model,
+                coorf,
+                raw_coords,
+                serialization_coords,
+                seg_matrix,
+                cfg,
+            )
 
     prediction_dir = Path(args.output_dir) / "predictions"
     with torch.inference_mode():
@@ -320,20 +332,23 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
                 batch, scalars, task
             )
             expected_space_dim = int(cfg.get("space_dim", coorf.shape[-1]))
-            coorf = (
-                coorf[..., :expected_space_dim].to(device) * coordinate_scale
-            )
+            serialization_coords = coorf[..., :expected_space_dim].to(device)
+            coorf = serialization_coords * coordinate_scale
             raw_coords_device = raw_coords.to(device)
             target_device = target.to(device)
             if model_name in SEGMENTED_MODELS:
                 seg_matrix = seg_matrix.to(device)
             if not warmed_up:
-                _ = invoke(coorf, raw_coords_device, seg_matrix)
+                _ = invoke(
+                    coorf, raw_coords_device, serialization_coords, seg_matrix
+                )
                 synchronize(device)
                 warmed_up = True
             synchronize(device)
             start = time.perf_counter()
-            output = invoke(coorf, raw_coords_device, seg_matrix)
+            output = invoke(
+                coorf, raw_coords_device, serialization_coords, seg_matrix
+            )
             synchronize(device)
             elapsed += time.perf_counter() - start
 
