@@ -95,7 +95,7 @@ attention matrix rank 需要模型在 forward 中额外导出逐层 attention。
 - learned slice visualization；
 - 原网格与随机重采样网格的 slice maps；
 - attention heatmap；
-- **效率气泡图**：x 为 running time、y 为 GPU memory、bubble size 为 parameter count；
+- **效率气泡图**：x 为 running time、y 为 parameter count、bubble size 为 GPU memory；
 - ground truth / prediction / absolute error case study；
 - resolution、data、model parameter scalability curves；
 - GPU memory/time 随 input mesh points 的变化曲线；
