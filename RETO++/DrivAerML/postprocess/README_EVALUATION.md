@@ -95,7 +95,7 @@ attention matrix rank 需要模型在 forward 中额外导出逐层 attention。
 - learned slice visualization；
 - 原网格与随机重采样网格的 slice maps；
 - attention heatmap；
-- **效率气泡图**：x 为 running time、y 为 GPU memory、bubble size 为 parameter count；
+- **效率气泡图**：x 为 running time、y 为 parameter count、bubble size 为 GPU memory；
 - ground truth / prediction / absolute error case study；
 - resolution、data、model parameter scalability curves；
 - GPU memory/time 随 input mesh points 的变化曲线；
@@ -173,6 +173,23 @@ figures/error_raincloud.png
 figures/field_comparison_<case>.png
 figures/efficiency_bubble.png
 ```
+
+`summary.json` 的最后包含 `final_test_metrics`，用于直接比较本次测试的全部模型。该字段使用反归一化后的物理单位，并对每个测试 case 等权取均值：
+
+```json
+"final_test_metrics": {
+  "metric_space": "physical_units",
+  "aggregation": "equal_case_mean",
+  "models": {
+    "RETO_plus_v2": {
+      "relative_l2": 0.0,
+      "r2": 0.0
+    }
+  }
+}
+```
+
+以上数值仅用于展示结构，实际值由测试结果写入。终端以及重定向日志末尾也会打印相同的 `FINAL TEST METRICS` 汇总。
 
 使用 `--save-predictions` 时，每个 case 的物理坐标、真实场和预测场保存为压缩 NPZ。
 

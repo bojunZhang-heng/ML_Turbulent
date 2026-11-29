@@ -35,6 +35,7 @@ RAW_COORD_MODELS = {
     "RETO_plus", "RETO_plus_v2",
 }
 SERIALIZED_MODELS = {"SATO", "Transolver_seg_ser"}
+DEFAULT_COORDINATE_SCALE = 1000.0
 
 
 def configure_amp(device):
@@ -227,7 +228,8 @@ def _component_names(task, count):
 
 
 def _print_run_setup(label, model_name, task, config_path, checkpoint, device,
-                     amp_enabled, test_ids, data_source, parameter_count):
+                     amp_enabled, test_ids, data_source, parameter_count,
+                     coordinate_scale):
     print(f"\n{'=' * 24} RUN START: {label} {'=' * 24}", flush=True)
     print(f"model_name          : {model_name}", flush=True)
     print(f"task                : {task}", flush=True)
@@ -237,6 +239,7 @@ def _print_run_setup(label, model_name, task, config_path, checkpoint, device,
     print(f"device              : {device}", flush=True)
     print(f"amp_enabled         : {amp_enabled}", flush=True)
     print(f"parameter_count     : {parameter_count}", flush=True)
+    print(f"coordinate_scale    : {coordinate_scale:g}", flush=True)
     print(f"test_case_count     : {len(test_ids)}", flush=True)
     print(f"test_case_ids       : {test_ids}", flush=True)
 
@@ -257,6 +260,14 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
         raise ValueError(f"Unsupported task {task!r}")
     cfg = dict(cfg)
     cfg["out_dim"] = OUTPUT_COMPONENTS[task]
+    coordinate_scale = float(
+        cfg.get("coordinate_scale", DEFAULT_COORDINATE_SCALE)
+    )
+    if not np.isfinite(coordinate_scale) or coordinate_scale <= 0.0:
+        raise ValueError(
+            "coordinate_scale must be finite and positive, got "
+            f"{coordinate_scale!r}"
+        )
     data_source, test_ids = resolve_test_data(raw_cfg, cfg, args.data_path)
     if args.max_test_samples:
         test_ids = test_ids[:args.max_test_samples]
@@ -283,7 +294,7 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
     parameter_count = sum(parameter.numel() for parameter in model.parameters())
     _print_run_setup(
         label, model_name, task, config_path, checkpoint, device, amp_enabled,
-        test_ids, data_source, parameter_count,
+        test_ids, data_source, parameter_count, coordinate_scale,
     )
     if device.type == "cuda":
         torch.cuda.empty_cache()
@@ -309,7 +320,9 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
                 batch, scalars, task
             )
             expected_space_dim = int(cfg.get("space_dim", coorf.shape[-1]))
-            coorf = coorf[..., :expected_space_dim].to(device)
+            coorf = (
+                coorf[..., :expected_space_dim].to(device) * coordinate_scale
+            )
             raw_coords_device = raw_coords.to(device)
             target_device = target.to(device)
             if model_name in SEGMENTED_MODELS:
@@ -383,6 +396,7 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
         "config": str(Path(config_path).resolve()), "checkpoint": str(Path(checkpoint).resolve()),
         "test_case_ids": [row["case_id"] for row in rows], "test_cases": len(rows),
         "test_points": int(total_points), "normalized_mse": normalized_sse / max(normalized_count, 1),
+        "input_coordinate_scale": coordinate_scale,
         "physical_metrics": physical, "efficiency": efficiency,
     }
     print(f"\n[run complete] {label}: cases={len(rows)}, points={total_points}, "

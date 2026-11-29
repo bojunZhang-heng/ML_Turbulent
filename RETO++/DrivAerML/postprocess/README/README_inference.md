@@ -32,7 +32,7 @@ CUDA/MPS 异步执行会导致直接计时不准确，因此推理计时前后�
 
 1. 根据 YAML 重建测试 ID；
 2. 创建 `batch_size=1` 的测试 DataLoader；
-3. 构建模型并严格加载 checkpoint；
+3. 按训练协议缩放模型输入坐标，构建模型并严格加载 checkpoint；
 4. 配置 AMP，CUDA 下重置峰值显存；
 5. 首批执行 warm-up；
 6. 统一调用 `forward_model()`，必要时生成 SATO serialization order；
@@ -40,6 +40,8 @@ CUDA/MPS 异步执行会导致直接计时不准确，因此推理计时前后�
 8. 计算全局、逐分量、逐案例、矢量方向与 bootstrap 指标；
 9. 统计参数量、耗时、吞吐率和 CUDA 峰值显存；
 10. 返回 summary、逐案例 rows 和一个场可视化案例。
+
+DrivAerML 当前训练协议在模型前向之前将归一化坐标放大 `1000` 倍。后处理默认执行相同操作，并在模型结果中记录 `input_coordinate_scale`。旧 checkpoint 如果是在未放大的坐标上训练，可在对应 YAML 中设置 `coordinate_scale: 1.0`。该设置不修改相对位置分支使用的物理 `raw_coords`。
 
 运行时还会打印模型、任务、checkpoint、数据源、设备、AMP、参数量、测试 case ID，以及每个案例的全部指标。逐案例打印可由主程序的 `--no-print-per-case` 关闭。
 

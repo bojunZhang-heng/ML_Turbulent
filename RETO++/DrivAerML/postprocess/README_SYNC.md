@@ -17,3 +17,21 @@ python postprocess/evaluate_models.py \
 All models in one comparison must predict the same field and use the same test
 cases. Use separate output directories when comparing pressure and velocity.
 
+The final `summary.json` contains `final_test_metrics`, which lists the
+physical-unit, equal-case mean relative L2 and R2 for every compared model.
+The raincloud and efficiency bubble figures use Times New Roman; publication
+font sizes and layout parameters are grouped at the top of their plot files.
+
+Current DrivAerML training multiplies normalized model-input coordinates by
+`1000` immediately before the forward pass. Postprocessing uses the same
+default and records it as `input_coordinate_scale` in each model result.
+Checkpoints trained before this scaling change can opt out by adding the
+following top-level or `data` YAML setting:
+
+```yaml
+coordinate_scale: 1.0
+```
+
+This setting changes only the main model input. Physical `raw_coords` used by
+the relative-position branch remain unscaled, matching the training code.
+
