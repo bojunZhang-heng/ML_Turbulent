@@ -1,4 +1,9 @@
 # Paths are resolved relative to this manifest file.
+# Model-input coordinate scaling is configured in each model YAML, not here.
+# The DrivAerNet postprocess default is 1.0 (no enlargement). To test a
+# checkpoint trained with enlarged coordinates, add this to that model YAML:
+# postprocess:
+#   coordinate_scale: 1000.0
 runs:
   - label: Transolver
     config: ../config_Transolver.yml

@@ -32,7 +32,7 @@ CUDA/MPS 异步执行会导致直接计时不准确，因此推理计时前后�
 
 1. 根据 YAML 重建测试 ID；
 2. 创建 `batch_size=1` 的测试 DataLoader；
-3. 构建模型并严格加载 checkpoint；
+3. 按 YAML 的 `coordinate_scale` 缩放模型输入坐标，构建模型并严格加载 checkpoint；
 4. 配置 AMP，CUDA 下重置峰值显存；
 5. 首批执行 warm-up；
 6. 统一调用 `forward_model()`，必要时生成 SATO serialization order；
@@ -50,6 +50,26 @@ summary, case_rows, selected_case
 ```
 
 `selected_case` 包含物理坐标、真实场和预测场。使用 `--save-predictions` 时还会保存每个案例的压缩 NPZ。
+
+## 输入坐标尺度
+
+DrivAerNet 后处理默认使用：
+
+```yaml
+postprocess:
+  coordinate_scale: 1.0
+```
+
+即归一化坐标不再额外放大。`1.0` 是代码默认值，因此旧 YAML 没有该字段时行为不变。只有 checkpoint 在训练时也使用了 1000 倍坐标，才应在对应模型 YAML 中改为：
+
+```yaml
+postprocess:
+  coordinate_scale: 1000.0
+```
+
+该设置只缩放模型主输入 `coorf`。相对位置模型使用的物理 `raw_coords` 保持不变；SATO 等序列化模型仍按其既有序列化坐标协议生成 `order/inverse`。运行日志会打印 `coordinate_scale`，`summary.json` 的每个模型结果也会记录 `input_coordinate_scale`。
+
+不要使用 1 倍坐标训练的 checkpoint 测试 1000 倍输入，反之亦然。输入尺度属于 checkpoint 的训练协议，而不是可以在测试时任意调节的后处理超参数。
 
 ## 指标尺度
 

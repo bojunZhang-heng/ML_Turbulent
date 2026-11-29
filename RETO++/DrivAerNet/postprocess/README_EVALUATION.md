@@ -162,6 +162,24 @@ python postprocess\evaluate_models.py `
 必须使用训练 checkpoint 对应的 YAML。多模型运行时，程序会验证任务和测试 case ID 完全一致；不一致会
 立即报错。推理计时前执行一次 warm-up，CUDA 计时前后执行同步。
 
+### 模型输入坐标尺度
+
+DrivAerNet 后处理默认不额外放大归一化坐标，相当于：
+
+```yaml
+postprocess:
+  coordinate_scale: 1.0
+```
+
+旧 YAML 不包含该字段时也使用 `1.0`。1000 倍输入仅作为备选项；只有 checkpoint 在训练时同样使用了 1000 倍输入，才在它对应的 YAML 中设置：
+
+```yaml
+postprocess:
+  coordinate_scale: 1000.0
+```
+
+后处理会在日志中打印实际值，并在 `summary.json` 中保存为 `input_coordinate_scale`。该配置不会放大相对位置分支的物理 `raw_coords`。测试尺度必须与 checkpoint 的训练尺度一致，不能通过测试时临时切换尺度来提高结果。
+
 ## 输出
 
 默认输出到 `postprocess_results/`：

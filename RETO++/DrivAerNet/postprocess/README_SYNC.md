@@ -17,3 +17,20 @@ python postprocess/evaluate_models.py \
 All YAML files must reconstruct the same test split. Repeated `--run` remains
 available for quick comparisons.
 
+## Coordinate scale
+
+DrivAerNet postprocessing uses normalized model-input coordinates without
+additional enlargement by default (`coordinate_scale: 1.0`). Existing YAML
+files do not need to be changed. A checkpoint trained with coordinates enlarged
+by 1000 can opt in through its model YAML:
+
+```yaml
+postprocess:
+  coordinate_scale: 1000.0
+```
+
+The selected value is printed and stored as `input_coordinate_scale` in the
+result JSON. It changes only the main model input; physical `raw_coords` used
+by relative-position models remain unchanged. The value must match the scale
+used to train that checkpoint.
+
