@@ -27,6 +27,17 @@ RAW_COORD_ROPE_MODELS = {
 }
 SEGMENTED_SER = {"Transolver_seg_ser"}
 SERIALIZED_MODELS = LINEAR_MODEL_SE | SEGMENTED_SER
+DEFAULT_COORDINATE_SCALE = 1000.0
+
+
+def scale_model_coordinates(coorf):
+    """Scale normalized XYZ immediately before it is consumed by a model."""
+    scale = float(DEFAULT_COORDINATE_SCALE)
+    if not np.isfinite(scale) or scale <= 0.0:
+        raise ValueError(
+            f"coordinate_scale must be finite and positive, got {scale!r}"
+        )
+    return coorf * scale
 
 
 def checkpoint_paths(save_path):
@@ -319,6 +330,10 @@ def train(model_name, model, train_loader, val_loader,
     }
 
     print(f"Starting training for {num_epochs} epochs (model_name='{model_name}')...")
+    print(
+        "Scaling normalized surface/volume XYZ before model input: "
+        f"coordinate_scale={DEFAULT_COORDINATE_SCALE:g}"
+    )
     print("Saving independent best checkpoints for val_loss and relative_error")
 
     memory_report_pending = device.type == "cuda"
@@ -347,6 +362,7 @@ def train(model_name, model, train_loader, val_loader,
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
+            coorf = scale_model_coordinates(coorf)
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
@@ -414,6 +430,7 @@ def train(model_name, model, train_loader, val_loader,
                     coorf, raw_coords, target = (
                         coorf.to(device), raw_coords.to(device), target.to(device)
                     )
+                    coorf = scale_model_coordinates(coorf)
                     order = inverse = None
                     if model_name in SERIALIZED_MODELS:
                         serialization_coords = serialization_coordinates(
@@ -515,6 +532,11 @@ def test(model_name, model, test_loader, normalization_scalars, model_path="mode
     model = model.float().to(device)
     model.eval()
 
+    print(
+        "Scaling normalized surface/volume XYZ before model input: "
+        f"coordinate_scale={DEFAULT_COORDINATE_SCALE:g}"
+    )
+
     criterion = nn.MSELoss()
     test_loss = 0.0
     test_relative_error = 0.0
@@ -538,6 +560,7 @@ def test(model_name, model, test_loader, normalization_scalars, model_path="mode
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
+            coorf = scale_model_coordinates(coorf)
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
