@@ -58,3 +58,8 @@ training:
 data:
   data_path: /Users/zhangbojun/ML_Turbulent/preprocess/mlcfd_data/pkl_test
   vtk_data_path: /Users/zhangbojun/ML_Turbulent/preprocess/mlcfd_data/raw_test
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1

@@ -45,3 +45,8 @@ training:
 data:
   data_path: /data/zhangbojun/mlcfd_data/pkl_data
   vtk_data_path: /data/zhangbojun/mlcfd_data/raw_data
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1

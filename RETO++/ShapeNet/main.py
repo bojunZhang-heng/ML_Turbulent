@@ -16,6 +16,7 @@ from utils.ml import train, test
 from datetime import datetime
 
 import os
+import random
 import torch
 import argparse
 import pickle
@@ -96,6 +97,16 @@ parser.add_argument('--coordinate_scale', type=float, default=config.get('coordi
 parser.add_argument('--pressure_weight', type=float, default=config.get('pressure_weight', 0.5))
 parser.add_argument('--data_path', type=str, default=config.get('data_path', ""))
 parser.add_argument('--vtk_data_path', type=str, default=config.get('vtk_data_path', ""))
+parser.add_argument(
+    '--selection_mode',
+    type=str,
+    choices=['first', 'random'],
+    default=config.get('selection_mode', 'random'),
+)
+parser.add_argument('--selection_seed', type=int, default=config.get('selection_seed', 42))
+parser.add_argument('--train_ratio', type=float, default=config.get('train_ratio', 0.8))
+parser.add_argument('--val_ratio', type=float, default=config.get('val_ratio', 0.1))
+parser.add_argument('--test_ratio', type=float, default=config.get('test_ratio', 0.1))
 parser.add_argument('--batch_size', type=int, default=config.get('batch_size', 1))
 parser.add_argument('--shuffle', action=argparse.BooleanOptionalAction, default=config.get('shuffle', True))
 parser.add_argument('--exp', type=str, default=config.get('exp', "ShapeNet"))
@@ -170,22 +181,36 @@ def main():
     if num_samples == 0:
         raise ValueError(f"No numbered sample pkl files found in {DATA_PATH}")
 
-    TRAIN_index, VAL_index, TEST_index = [], [], []
+    ratios = (args.train_ratio, args.val_ratio, args.test_ratio)
+    if any(ratio < 0.0 for ratio in ratios) or not np.isclose(sum(ratios), 1.0):
+        raise ValueError(
+            "train_ratio, val_ratio and test_ratio must be non-negative and "
+            f"sum to 1, got {ratios}"
+        )
 
-    for i, idx in enumerate(ALL_INDEX):
-        r = i % 10
-        if r < 7:        # 0–6 → 7/10 → train
-            TRAIN_index.append(idx)
-        elif r == 7:     # 7 → 1/10 → val
-            VAL_index.append(idx)
-        else:            # 8–9 → 2/10 → test
-            TEST_index.append(idx)
+    selected_indices = ALL_INDEX.copy()
+    if args.selection_mode == 'random':
+        random.Random(args.selection_seed).shuffle(selected_indices)
 
-    #Debug
-    #TRAIN_index = config.get('train_index', [1, 2, 3, 4])
-    #VAL_index = config.get('val_index', [5, 6, 7, 8])
-    #TEST_index = config.get('test_index', [9, 10])
-    print(f"Train: {len(TRAIN_index)}, Val: {len(VAL_index)}, Test: {len(TEST_index)}")
+    train_count = int(num_samples * args.train_ratio)
+    val_count = int(num_samples * args.val_ratio)
+    TRAIN_index = selected_indices[:train_count]
+    VAL_index = selected_indices[train_count:train_count + val_count]
+    TEST_index = selected_indices[train_count + val_count:]
+    if not TRAIN_index or not VAL_index or not TEST_index:
+        raise ValueError(
+            "Train, validation and test splits must all be non-empty; "
+            f"got train={len(TRAIN_index)}, val={len(VAL_index)}, "
+            f"test={len(TEST_index)} from {num_samples} samples"
+        )
+    print(
+        f"Data split: mode={args.selection_mode}, seed={args.selection_seed}, "
+        f"ratios={ratios}"
+    )
+    print(
+        f"Train: {len(TRAIN_index)}, Val: {len(VAL_index)}, "
+        f"Test: {len(TEST_index)}"
+    )
 
     with open(DATA_PATH + "normalization_scalars.pkl", "rb") as f:
         normalization_scalars = pickle.load(f)
