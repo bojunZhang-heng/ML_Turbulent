@@ -72,17 +72,6 @@ Checkpoint test comparison:
 600组-1116-1049
 
 
-### cuda 0 1125
-3786843
-3786844
-
-3787155
-3787156
-
-3787479
-3787480
-
-
 ### 569组-10k-pressure
 #### RETO_plus_v2
 0.205    best_model_RETO_plus_v2_surface_pressure_20261105_0915.pth
