@@ -4,6 +4,16 @@ SATO 已适配 MLCFD 的 7 推 4 联合任务。使用 `config_SATO.yml`，模�
 运行说明见 `models/README_SATO.md`。
 
 ## ShapeNet
+
+
+### cuda-2
+4176629
+4176630
+4176631
+4176632
+4176633
+
+
 ### RETO_plus_v2
 #### best_model_RETO_plus_v2_p_and_v_20261105_0918.pth
   Test velocity relative L2: 0.026872

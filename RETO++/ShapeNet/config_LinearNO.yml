@@ -37,9 +37,9 @@ attention:
 training:
   num_epochs: 200
   eval_freq: 1
-  learning_rate: 5.0e-4
+  learning_rate: 1.0e-3
   # Options: adamw_cosine_warmup, adam_onecycle, adamw_step, adamw_plateau, adamw_onecycle.
-  training_protocol: adamw_cosine_warmup
+  training_protocol: adam_onecycle
   coordinate_scale: 1000.0
   weight_decay: 1.0e-4
   min_learning_rate: 1.0e-6
@@ -53,7 +53,7 @@ training:
   scheduler_step: 30
   scheduler_gamma: 0.5
   # Used only by the combined 7 -> 4 task; pressure-only loss is plain MSE.
-  pressure_weight: 1.0
+  pressure_weight: 0.5
   batch_size: 1
   shuffle: true
 
