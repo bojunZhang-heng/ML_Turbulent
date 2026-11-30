@@ -69,6 +69,30 @@ parser.add_argument('--phase', type=str, default=config.get('phase', "train"), c
 parser.add_argument('--num_epochs', type=int, default=config.get('num_epochs', 500))
 parser.add_argument('--eval_freq', type=int, default=config.get('eval_freq', 10))
 parser.add_argument('--learning_rate', type=float, default=config.get('learning_rate', 2e-5))
+parser.add_argument(
+    '--training_protocol',
+    type=str,
+    default=config.get('training_protocol', 'adamw_cosine_warmup'),
+    choices=[
+        'adam_onecycle',
+        'adamw_onecycle',
+        'adamw_cosine_warmup',
+        'adamw_plateau',
+        'adamw_step',
+    ],
+)
+parser.add_argument('--weight_decay', type=float, default=config.get('weight_decay', 1e-4))
+parser.add_argument('--min_learning_rate', type=float, default=config.get('min_learning_rate', 1e-6))
+parser.add_argument('--warmup_epochs', type=int, default=config.get('warmup_epochs', 10))
+parser.add_argument('--warmup_start_factor', type=float, default=config.get('warmup_start_factor', 0.1))
+parser.add_argument('--onecycle_pct_start', type=float, default=config.get('onecycle_pct_start', 0.3))
+parser.add_argument('--onecycle_div_factor', type=float, default=config.get('onecycle_div_factor', 25.0))
+parser.add_argument('--onecycle_final_div_factor', type=float, default=config.get('onecycle_final_div_factor', 1000.0))
+parser.add_argument('--plateau_factor', type=float, default=config.get('plateau_factor', 0.5))
+parser.add_argument('--plateau_patience', type=int, default=config.get('plateau_patience', 10))
+parser.add_argument('--scheduler_step', type=int, default=config.get('scheduler_step', 30))
+parser.add_argument('--scheduler_gamma', type=float, default=config.get('scheduler_gamma', 0.5))
+parser.add_argument('--coordinate_scale', type=float, default=config.get('coordinate_scale', 1000.0))
 parser.add_argument('--pressure_weight', type=float, default=config.get('pressure_weight', 0.5))
 parser.add_argument('--data_path', type=str, default=config.get('data_path', ""))
 parser.add_argument('--vtk_data_path', type=str, default=config.get('vtk_data_path', ""))
@@ -111,7 +135,9 @@ predicted_feature_name = args.predicted_feature_name
 phase = args.phase
 
 ts = datetime.now().strftime('%Y%m%d_%H%M')  # 整个实验共用一个时间戳
-model_flag = f"{model_name}_{predicted_feature_name}_{ts}"
+model_flag = (
+    f"{model_name}_{predicted_feature_name}_{args.training_protocol}_{ts}"
+)
 num_epochs = args.num_epochs
 
 save_path = Path(f"experiment_{args.exp}") / f"best_model_{model_flag}.pth"
@@ -397,6 +423,7 @@ def main():
         model_path=save_path,
         predicted_feature_name=predicted_feature_name,
         pressure_weight=args.pressure_weight,
+        coordinate_scale=args.coordinate_scale,
     )
     print("\n✅ Pipeline completed!")
 

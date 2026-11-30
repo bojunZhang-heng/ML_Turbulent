@@ -1,4 +1,5 @@
 import os
+import math
 
 import torch
 import torch.nn as nn
@@ -7,6 +8,7 @@ from torch.amp import GradScaler, autocast
 from tqdm import tqdm
 
 from dataloader import canonical_task_name
+from SATO_dataset.Dataset import pos_to_order_inverse_index
 from utils.drag_coefficient import calculate_cd
 
 
@@ -16,6 +18,135 @@ SEGMENTED_MODELS = {
     "SegLinearNO",
     "SegLinearNO_v2",
 }
+SERIALIZED_MODELS = {"SATO"}
+
+
+def scale_model_coordinates(model_input, coordinate_scale):
+    """Scale only XYZ while preserving SDF, normals and other channels."""
+    scale = float(coordinate_scale)
+    if not math.isfinite(scale) or scale <= 0.0:
+        raise ValueError(
+            f"coordinate_scale must be finite and positive, got {scale!r}"
+        )
+    scaled_input = model_input.clone()
+    scaled_input[..., :3] *= scale
+    return scaled_input
+
+
+def prepare_model_input(model_name, model_input, coordinate_scale):
+    """Create unscaled SATO orders before scaling XYZ for model input."""
+    order = inverse = None
+    if model_name in SERIALIZED_MODELS:
+        serialization_coords = model_input[..., :3]
+        order, inverse = pos_to_order_inverse_index(
+            serialization_coords,
+            model_input.device,
+            tensor=True,
+        )
+    return scale_model_coordinates(model_input, coordinate_scale), order, inverse
+
+
+def build_training_protocol(model, args, train_loader, num_epochs):
+    """Build the optimizer and scheduler selected in the YAML file."""
+    protocol = args.training_protocol
+    learning_rate = float(args.learning_rate)
+    weight_decay = float(args.weight_decay)
+    min_learning_rate = float(args.min_learning_rate)
+
+    if learning_rate <= 0.0:
+        raise ValueError(f"learning_rate must be positive, got {learning_rate}")
+    if weight_decay < 0.0:
+        raise ValueError(f"weight_decay must be non-negative, got {weight_decay}")
+    if not 0.0 <= min_learning_rate <= learning_rate:
+        raise ValueError(
+            "min_learning_rate must be between zero and learning_rate, got "
+            f"{min_learning_rate} and {learning_rate}"
+        )
+
+    if protocol == "adam_onecycle":
+        optimizer = optim.Adam(
+            model.parameters(), lr=learning_rate, weight_decay=weight_decay
+        )
+        scheduler = torch.optim.lr_scheduler.OneCycleLR(
+            optimizer,
+            max_lr=learning_rate,
+            total_steps=max(1, len(train_loader) * num_epochs),
+            pct_start=args.onecycle_pct_start,
+            div_factor=args.onecycle_div_factor,
+            final_div_factor=args.onecycle_final_div_factor,
+        )
+        step_mode = "batch"
+    elif protocol in {
+        "adamw_onecycle",
+        "adamw_cosine_warmup",
+        "adamw_plateau",
+        "adamw_step",
+    }:
+        optimizer = optim.AdamW(
+            model.parameters(), lr=learning_rate, weight_decay=weight_decay
+        )
+        if protocol == "adamw_onecycle":
+            scheduler = torch.optim.lr_scheduler.OneCycleLR(
+                optimizer,
+                max_lr=learning_rate,
+                total_steps=max(1, len(train_loader) * num_epochs),
+                pct_start=args.onecycle_pct_start,
+                div_factor=args.onecycle_div_factor,
+                final_div_factor=args.onecycle_final_div_factor,
+            )
+            step_mode = "batch"
+        elif protocol == "adamw_cosine_warmup":
+            if not 0.0 < args.warmup_start_factor <= 1.0:
+                raise ValueError("warmup_start_factor must be in (0, 1]")
+            if not 0 <= args.warmup_epochs < num_epochs:
+                raise ValueError(
+                    "warmup_epochs must be non-negative and smaller than num_epochs"
+                )
+            min_factor = min_learning_rate / learning_rate
+
+            def warmup_cosine_factor(epoch):
+                if args.warmup_epochs and epoch < args.warmup_epochs:
+                    progress = epoch / max(1, args.warmup_epochs)
+                    return args.warmup_start_factor + (
+                        1.0 - args.warmup_start_factor
+                    ) * progress
+                cosine_epochs = max(1, num_epochs - args.warmup_epochs)
+                progress = min(
+                    1.0,
+                    (epoch - args.warmup_epochs) / cosine_epochs,
+                )
+                return min_factor + 0.5 * (1.0 - min_factor) * (
+                    1.0 + math.cos(math.pi * progress)
+                )
+
+            scheduler = torch.optim.lr_scheduler.LambdaLR(
+                optimizer, lr_lambda=warmup_cosine_factor
+            )
+            step_mode = "epoch"
+        elif protocol == "adamw_plateau":
+            scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+                optimizer,
+                mode="min",
+                factor=args.plateau_factor,
+                patience=args.plateau_patience,
+                min_lr=min_learning_rate,
+            )
+            step_mode = "validation"
+        else:
+            if args.scheduler_step <= 0:
+                raise ValueError("scheduler_step must be positive")
+            if not 0.0 < args.scheduler_gamma <= 1.0:
+                raise ValueError("scheduler_gamma must be in (0, 1]")
+            scheduler = torch.optim.lr_scheduler.StepLR(
+                optimizer,
+                step_size=args.scheduler_step,
+                gamma=args.scheduler_gamma,
+            )
+            step_mode = "epoch"
+    else:
+        raise ValueError(f"Unsupported training protocol: {protocol}")
+
+    return optimizer, scheduler, step_mode
 
 
 def get_device():
@@ -118,12 +249,16 @@ def _unpack_batch(batch_data):
     raise ValueError(f"Unsupported batch format with {len(batch_data)} fields")
 
 
-def _forward_model(model_name, model, model_input, seg_matrix):
+def _forward_model(
+    model_name, model, model_input, seg_matrix, order=None, inverse=None
+):
     if model_name == "Transolver":
         output = model(model_input)
     elif model_name in SEGMENTED_MODELS:
         output = model((model_input, seg_matrix))
-    elif model_name in ("LinearNO", "RopeLinearNO", "RopeLinearNO_v2", "RETO", "RETO_plus", "RETO_plus_v2", "CANO", "SATO"):
+    elif model_name == "SATO":
+        output = model(model_input, order, inverse)
+    elif model_name in ("LinearNO", "RopeLinearNO", "RopeLinearNO_v2", "RETO", "RETO_plus", "RETO_plus_v2", "CANO"):
         output = model(model_input)
     else:
         raise ValueError(f"Model name {model_name} not supported")
@@ -331,6 +466,7 @@ def validate(
     description="Validation",
     collect_outputs=False,
     predicted_feature_name="p_and_v",
+    coordinate_scale=1000.0,
 ):
     model.eval()
     amp_enabled, amp_dtype, _ = configure_amp(device)
@@ -350,12 +486,17 @@ def validate(
     for batch_data in progress:
         model_input, seg_matrix, target, surface_mask, sim_ids, metadata = _unpack_batch(batch_data)
         model_input = model_input.to(device)
+        model_input, order, inverse = prepare_model_input(
+            model_name, model_input, coordinate_scale
+        )
         target = target.to(device)
         surface_mask = surface_mask.to(device)
         if model_name in SEGMENTED_MODELS:
             seg_matrix = seg_matrix.to(device)
         with autocast(device_type=device.type, dtype=amp_dtype, enabled=amp_enabled):
-            output = _forward_model(model_name, model, model_input, seg_matrix)
+            output = _forward_model(
+                model_name, model, model_input, seg_matrix, order, inverse
+            )
             loss, velocity_loss, pressure_loss = _physics_loss(
                 output, target, surface_mask, pressure_weight
             )
@@ -422,12 +563,19 @@ def train(
     print(f"Using device: {device}")
     amp_enabled, amp_dtype, scaler = configure_amp(device)
     model = model.float().to(device)
-    optimizer = optim.Adam(model.parameters(), lr=args.learning_rate)
-    lr_scheduler = torch.optim.lr_scheduler.OneCycleLR(
-        optimizer,
-        max_lr=args.learning_rate,
-        total_steps=max(1, len(train_loader) * num_epochs),
-        final_div_factor=1000.0,
+    optimizer, lr_scheduler, scheduler_step_mode = build_training_protocol(
+        model, args, train_loader, num_epochs
+    )
+    coordinate_scale = float(args.coordinate_scale)
+    print(
+        f"Coordinate scale: XYZ x {coordinate_scale:g}; "
+        "SDF/normals unchanged; SATO serialization uses unscaled XYZ"
+    )
+    print(
+        f"Training protocol: {args.training_protocol} "
+        f"(optimizer={optimizer.__class__.__name__}, "
+        f"scheduler={lr_scheduler.__class__.__name__}, "
+        f"scheduler_step={scheduler_step_mode})"
     )
     os.makedirs(os.path.dirname(str(save_path)) or ".", exist_ok=True)
     history = {
@@ -456,6 +604,9 @@ def train(
         for batch_data in progress:
             model_input, seg_matrix, target, surface_mask, _, _ = _unpack_batch(batch_data)
             model_input = model_input.to(device)
+            model_input, order, inverse = prepare_model_input(
+                model_name, model_input, coordinate_scale
+            )
             target = target.to(device)
             surface_mask = surface_mask.to(device)
             if model_name in SEGMENTED_MODELS:
@@ -468,7 +619,14 @@ def train(
                 memory_hooks, memory_stats = register_mem_hooks(model)
             try:
                 with autocast(device_type=device.type, dtype=amp_dtype, enabled=amp_enabled):
-                    output = _forward_model(model_name, model, model_input, seg_matrix)
+                    output = _forward_model(
+                        model_name,
+                        model,
+                        model_input,
+                        seg_matrix,
+                        order,
+                        inverse,
+                    )
                     loss, velocity_loss, pressure_loss = _physics_loss(
                         output, target, surface_mask, pressure_weight
                     )
@@ -485,7 +643,8 @@ def train(
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
-            lr_scheduler.step()
+            if scheduler_step_mode == "batch":
+                lr_scheduler.step()
             train_totals["loss"] += loss.item()
             train_totals["velocity_loss"] += velocity_loss.item()
             train_totals["pressure_loss"] += pressure_loss.item()
@@ -519,6 +678,7 @@ def train(
                 pressure_weight=pressure_weight,
                 description=f"Epoch {epoch + 1}/{num_epochs} - Val",
                 predicted_feature_name=predicted_feature_name,
+                coordinate_scale=coordinate_scale,
             )
             history["val_loss"].append(val_results["loss"])
             history["val_velocity_relative_l2"].append(val_results["velocity_relative_l2"])
@@ -539,6 +699,10 @@ def train(
                 history["best_val_error"] = selection_error
                 torch.save(model.state_dict(), save_path)
                 print(f"  New best model saved: {save_path}")
+            if scheduler_step_mode == "validation":
+                lr_scheduler.step(val_results["loss"])
+        if scheduler_step_mode == "epoch":
+            lr_scheduler.step()
 
     print(
         f"Training completed. Best physical relative L2 selection score: "
@@ -555,6 +719,7 @@ def test(
     model_path="models/best_model.pth",
     predicted_feature_name="output",
     pressure_weight=0.5,
+    coordinate_scale=1000.0,
 ):
     device = get_device()
     if os.path.exists(model_path):
@@ -573,6 +738,7 @@ def test(
         description="Testing",
         collect_outputs=True,
         predicted_feature_name=predicted_feature_name,
+        coordinate_scale=coordinate_scale,
     )
     print("Test Results (relative errors use denormalized physical values):")
     _print_metrics("Test", results)
