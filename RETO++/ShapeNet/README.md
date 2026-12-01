@@ -4,9 +4,10 @@ SATO 已适配 MLCFD 的 7 推 4 联合任务。使用 `config_SATO.yml`，模�
 运行说明见 `models/README_SATO.md`。
 
 ## ShapeNet
-
-
 ### cuda-5
+1130-1702
+1130-1711
+
 4178614
 4178615
 4178616
