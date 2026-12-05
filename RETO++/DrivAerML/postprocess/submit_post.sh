@@ -12,7 +12,7 @@
 # cuda:5
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:$LD_LIBRARY_PATH
-export CUDA_VISIBLE_DEVICES=0
+export CUDA_VISIBLE_DEVICES=5
 
 # 确保 logs 目录存在
 LOG_DIR=./logs
@@ -34,7 +34,7 @@ TIMESTAMP=$(date "+%Y_%m%d_%H%M")
 # postprocess
 nohup python ./evaluate_models.py \
   --runs-file runs_checkpoint.yml \
-  --output-dir postprocess_results/pressure_500 \
+  --output-dir postprocess_results/velocity_500_v2 \
   > ${LOG_DIR}/post-Multi_model_DrivAerStar_${TIMESTAMP}.log 2>&1 &
 
 
