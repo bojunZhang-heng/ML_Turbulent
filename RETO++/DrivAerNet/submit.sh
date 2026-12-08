@@ -12,7 +12,7 @@
 # cuda:5
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:$LD_LIBRARY_PATH
-export CUDA_VISIBLE_DEVICES=5
+export CUDA_VISIBLE_DEVICES=1
 
 # 确保 logs 目录存在
 LOG_DIR=./logs
@@ -31,7 +31,14 @@ TIMESTAMP=$(date "+%Y_%m%d_%H%M")
 #nohup python main.py --config config_RETO_plus_pressure.yml > ${LOG_DIR}/RETO_plus_DrivAerNet_pressure_${TIMESTAMP}.log 2>&1 &
 #nohup python main.py --config config_LinearNO_pressure.yml > ${LOG_DIR}/LinearNO_DrivAerNet_pressure_${TIMESTAMP}.log 2>&1 &
 #nohup python main.py --config config_SATO_pressure.yml > ${LOG_DIR}/SATO_DrivAerNet_pressure_${TIMESTAMP}.log 2>&1 &
-nohup python main.py --config config_RETO.yml > ${LOG_DIR}/RETO_DrivAerNet_pressure_${TIMESTAMP}.log 2>&1 &
+#nohup python main.py --config config_RETO.yml > ${LOG_DIR}/RETO_DrivAerNet_pressure_${TIMESTAMP}.log 2>&1 &
+
+# DrivAerNet velocity
+#nohup python main.py --config config_CANO_volume_velocity.yml > ${LOG_DIR}/CANO_DrivAerNet_velocity_${TIMESTAMP}.log 2>&1 &
+nohup python main.py --config config_Transolver_volume_velocity.yml > ${LOG_DIR}/Transolver_DrivAerNet_velocity_${TIMESTAMP}.log 2>&1 &
+nohup python main.py --config config_RETO_plus_v2_volume_velocity.yml > ${LOG_DIR}/RETO_plus_v2_DrivAerNet_velocity_${TIMESTAMP}.log 2>&1 &
+#nohup python main.py --config config_LinearNO_volume_velocity.yml > ${LOG_DIR}/LinearNO_DrivAerNet_velocity_${TIMESTAMP}.log 2>&1 &
+#nohup python main.py --config config_SATO_volume_velocity.yml > ${LOG_DIR}/SATO_DrivAerNet_velocity_${TIMESTAMP}.log 2>&1 &
 
 
 # 获取训练脚本 PID

@@ -47,9 +47,38 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  data_path: /data/zhangbojun/DrivAerNet-CFD/volume_velocity_pklFile
+  dataset_root: /data/zhangbojun/NetCFD/ 
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.6
   val_ratio: 0.3
   test_ratio: 0.1
+  vehicle_datasets:
+    E_S_WWC_WM_part1:
+      path: E_S_WWC_WM_part1_pklFile_10k
+      count: 300
+      enabled: true
+    E_S_WWC_WM_part2:
+      path: E_S_WWC_WM_part2_pklFile_10k
+      count: 300
+      enabled: true
+    E_S_WW_WM_part1:
+      path: E_S_WW_WM_part1_pklFile_10k
+      count: 300
+      enabled: true
+    E_S_WW_WM_part2:
+      path: E_S_WW_WM_part2_pklFile_10k
+      count: 300
+      enabled: true
+    F_D_WM_WW_1_part1:
+      path: F_D_WM_WW_1_part2_pklFile_10k
+      count: 150
+      enabled: true
+    F_D_WM_WW_1_part1:
+      path: F_D_WM_WW_1_part1_pklFile_10k 
+      count: 150
+      enabled: true
+      
+
+
+

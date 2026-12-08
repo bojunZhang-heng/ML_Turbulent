@@ -27,9 +27,9 @@ checkpoint:
   checkpoint_segment_size: 2
   checkpoint_num_blocks: 6
 training:
-  coordinate_scale: 1000.0
+  coordinate_scale: 1.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
-  training_protocol: adam_onecycle
+  training_protocol: adamw_step
   weight_decay: 0.0
   min_learning_rate: 1.0e-6
   warmup_epochs: 10

@@ -25,7 +25,7 @@ checkpoint:
   checkpoint_segment_size: 2
   checkpoint_num_blocks: 6
 training:
-  coordinate_scale: 1000.0
+  coordinate_scale: 1.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
   training_protocol: adam_onecycle
   weight_decay: 0.0
@@ -45,9 +45,38 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  data_path: /data/zhangbojun/DrivAerNet-CFD/volume_velocity_pklFile
+  dataset_root: /data/zhangbojun/NetCFD/ 
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.6
   val_ratio: 0.3
   test_ratio: 0.1
+  vehicle_datasets:
+    E_S_WWC_WM_part1:
+      path: E_S_WWC_WM_part1_pklFile_10k
+      count: 100
+      enabled: true
+    E_S_WWC_WM_part2:
+      path: E_S_WWC_WM_part2_pklFile_10k
+      count: 100
+      enabled: true
+    E_S_WW_WM_part1:
+      path: E_S_WW_WM_part1_pklFile_10k
+      count: 100
+      enabled: true
+    E_S_WW_WM_part2:
+      path: E_S_WW_WM_part2_pklFile_10k
+      count: 100
+      enabled: true
+    F_D_WM_WW_1_part1:
+      path: F_D_WM_WW_1_part2_pklFile_10k
+      count: 100
+      enabled: true
+    F_D_WM_WW_1_part1:
+      path: F_D_WM_WW_1_part1_pklFile_10k 
+      count: 100
+      enabled: true
+      
+
+
+
