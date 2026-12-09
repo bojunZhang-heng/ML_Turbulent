@@ -1,0 +1,133 @@
+🚀 Starting VTK Data Processing Pipeline
+
+📋 Configuration: config_RETO.yml
+experiment:
+  exp: ShapeNet_RETO
+  model_name: RETO
+  predicted_feature_name: p_and_v
+  phase: restart_train
+model:
+  space_dim: 7
+  out_dim: 4
+  n_layers: 8
+  n_hidden: 256
+  dropout: 0.0
+  act: gelu
+  mlp_ratio: 2
+position_encoding:
+  sincos_max_wavelength: 10000
+  rope_max_wavelength: 10000
+checkpoint:
+  checkpoint_segment_size: 2
+  checkpoint_num_blocks: 6
+training:
+  num_epochs: 200
+  eval_freq: 1
+  learning_rate: 0.001
+  training_protocol: adam_onecycle
+  coordinate_scale: 1000.0
+  weight_decay: 0.0001
+  min_learning_rate: 1.0e-06
+  warmup_epochs: 10
+  warmup_start_factor: 0.1
+  onecycle_pct_start: 0.3
+  onecycle_div_factor: 25.0
+  onecycle_final_div_factor: 1000.0
+  plateau_factor: 0.5
+  plateau_patience: 10
+  scheduler_step: 30
+  scheduler_gamma: 0.5
+  pressure_weight: 0.5
+  batch_size: 1
+  shuffle: true
+data:
+  data_path: /data/zhangbojun/mlcfd_data/pkl_data_v2
+  vtk_data_path: /data/zhangbojun/mlcfd_data/raw_data
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+
+
+🔄 Creating data loaders...
+Total samples found in /data/zhangbojun/mlcfd_data/pkl_data_v2/: 889
+Data split: mode=random, seed=42, ratios=(0.8, 0.1, 0.1)
+Train: 711, Val: 88, Test: 90
+Task: combined | input=(32186, 7) | target=(32186, 4) | normalization=output_mean/output_std
+Per-file data root(s): /data/zhangbojun/mlcfd_data/pkl_data_v2/
+Data split:
+  - Training: 711 simulations (indices: [422, 93, 291, 459, 751, 677, 721, 852, 250, 294, 808, 836, 803, 596, 725, 636, 537, 314, 713, 50, 696, 37, 382, 630, 415, 695, 445, 668, 771, 265, 130, 355, 228, 248, 545, 524, 151, 588, 621, 538, 517, 153, 796, 684, 452, 540, 756, 317, 111, 593, 443, 717, 392, 468, 412, 856, 194, 29, 729, 665, 685, 862, 832, 335, 201, 240, 679, 691, 25, 426, 230, 202, 794, 586, 149, 34, 46, 269, 711, 843, 807, 312, 714, 661, 743, 86, 200, 642, 633, 173, 712, 765, 727, 32, 609, 689, 718, 432, 500, 833, 436, 703, 885, 79, 602, 175, 399, 744, 749, 508, 387, 369, 815, 242, 818, 448, 578, 199, 484, 106, 54, 709, 831, 444, 483, 800, 562, 321, 185, 89, 356, 872, 652, 496, 842, 386, 51, 511, 627, 447, 607, 866, 625, 257, 560, 646, 840, 801, 820, 385, 582, 30, 456, 394, 62, 694, 572, 654, 472, 302, 11, 18, 475, 740, 14, 273, 476, 397, 455, 65, 337, 817, 233, 203, 252, 752, 548, 440, 278, 486, 673, 816, 516, 35, 681, 326, 610, 222, 529, 145, 346, 370, 853, 424, 514, 823, 357, 43, 186, 809, 174, 784, 319, 398, 650, 720, 615, 558, 551, 381, 57, 336, 328, 365, 189, 192, 868, 334, 494, 366, 237, 193, 732, 290, 728, 764, 373, 148, 419, 407, 637, 6, 179, 150, 375, 232, 300, 330, 214, 523, 597, 799, 120, 139, 85, 507, 532, 17, 686, 181, 263, 178, 467, 376, 875, 528, 42, 739, 690, 140, 313, 331, 40, 813, 141, 555, 631, 367, 491, 127, 133, 762, 305, 423, 883, 478, 502, 767, 163, 531, 477, 69, 303, 781, 492, 606, 887, 238, 266, 504, 742, 766, 55, 822, 309, 125, 431, 660, 613, 626, 295, 213, 814, 38, 640, 126, 24, 429, 830, 102, 116, 351, 121, 495, 172, 264, 146, 44, 87, 595, 427, 825, 539, 481, 810, 165, 608, 812, 361, 473, 886, 156, 509, 281, 208, 155, 525, 316, 876, 576, 359, 216, 543, 461, 284, 152, 207, 787, 790, 450, 577, 260, 154, 64, 340, 482, 667, 393, 341, 402, 462, 458, 600, 344, 745, 276, 267, 726, 526, 704, 490, 131, 98, 296, 198, 733, 262, 311, 870, 161, 804, 177, 574, 707, 420, 418, 503, 298, 497, 134, 573, 15, 675, 772, 616, 405, 261, 329, 867, 403, 396, 36, 758, 587, 205, 99, 338, 435, 692, 117, 457, 779, 180, 653, 535, 114, 557, 879, 196, 620, 360, 404, 811, 137, 451, 438, 377, 343, 589, 211, 401, 488, 378, 92, 13, 212, 91, 416, 410, 881, 122, 80, 384, 318, 209, 287, 584, 182, 53, 342, 828, 350, 510, 184, 21, 441, 408, 187, 158, 783, 658, 844, 534, 731, 299, 190, 428, 19, 280, 77, 662, 354, 453, 39, 777, 5, 288, 533, 362, 283, 227, 802, 561, 730, 327, 67, 863, 594, 2, 23, 789, 425, 670, 505, 48, 27, 580, 849, 464, 680, 708, 259, 663, 437, 325, 352, 841, 791, 837, 108, 746, 289, 279, 845, 110, 119, 834, 138, 107, 307, 9, 310, 795, 601, 292, 379, 788, 860, 358, 635, 565, 519, 590, 76, 103, 761, 10, 75, 549, 469, 308, 135, 763, 583, 245, 579, 210, 268, 774, 536, 859, 84, 41, 757, 123, 414, 241, 645, 682, 191, 83, 521, 569, 716, 698, 515, 489, 753, 59, 322, 618, 556, 688, 223, 304, 612, 159, 499, 570, 623, 293, 466, 674, 400, 3, 785, 169, 648, 773, 219, 493, 638, 629, 171, 243, 871, 16, 554, 52, 835, 564, 454, 78, 256, 786, 639, 188, 737, 144, 857, 723, 628, 819, 255, 112, 348, 413, 63, 101, 56, 479, 421, 671, 363, 442, 838, 97, 195, 417, 632, 249, 485, 591, 585, 136, 669, 220, 683, 286, 244, 527, 649, 339, 775, 70, 776, 61, 647, 73, 8, 858, 706, 236, 568, 603, 22, 347, 735, 231, 254, 124, 463, 530, 449, 701, 750, 320, 206, 724, 770, 434, 622, 541, 878, 170, 563, 487, 676, 132, 129, 546, 71, 498, 88, 851, 769, 247, 60, 246, 315, 372, 797, 20, 501, 332, 614, 1, 544, 553, 166, 383, 741, 864, 793, 710, 889, 306, 641, 109, 520, 183])
+  - Validation: 88 simulations (indices: [513, 754, 4, 806, 162, 446, 824, 888, 847, 657, 798, 854, 699, 118, 738, 12, 567, 258, 542, 480, 768, 391, 395, 66, 611, 848, 697, 850, 643, 157, 113, 49, 94, 506, 522, 142, 780, 821, 409, 598, 439, 599, 270, 552, 865, 253, 882, 272, 147, 470, 659, 406, 512, 672, 218, 323, 736, 581, 217, 68, 275, 411, 324, 873, 235, 58, 333, 702, 225, 571, 705, 656, 277, 389, 474, 168, 884, 747, 547, 176, 805, 624, 74, 664, 700, 861, 274, 687])
+  - Testing: 90 simulations (indices: [215, 364, 380, 167, 374, 651, 465, 846, 839, 104, 869, 82, 297, 792, 234, 678, 47, 72, 722, 197, 592, 371, 634, 644, 301, 566, 81, 388, 128, 550, 471, 748, 45, 827, 271, 619, 353, 368, 100, 390, 95, 880, 345, 782, 221, 160, 855, 349, 874, 715, 164, 826, 778, 7, 829, 285, 604, 460, 226, 430, 877, 719, 666, 734, 204, 575, 28, 617, 518, 239, 224, 96, 31, 33, 433, 605, 90, 559, 759, 693, 105, 755, 143, 229, 251, 282, 760, 26, 115, 655])
+  - Predicting: p_and_v
+
+🏗️  Creating model...
+Model parameters: 4481540
+
+🎯 Starting training...
+Using device: cuda
+Coordinate scale: XYZ x 1000; SDF/normals unchanged; SATO serialization uses unscaled XYZ
+Training protocol: adam_onecycle (optimizer=Adam, scheduler=OneCycleLR, scheduler_step=batch)
+Epoch 1/200 - Train:   0%|          | 0/711 [00:00<?, ?batch/s]                                                               
+====================================================================================================
+layer                                              module             output_shape             out_MB  alloc_GB
+----------------------------------------------------------------------------------------------------
+rope                                               RopeFrequency      (1, 32186, 128)            31.4      0.06
+pos_embed                                          ContinuousSincosEm (1, 32186, 256)            31.4      0.09
+preprocess.linear_pre.0                            Linear             (1, 32186, 512)            31.4      0.13
+preprocess.linear_pre.1                            GELU               (1, 32186, 512)            31.4      0.16
+preprocess.linear_post                             Linear             (1, 32186, 256)            15.7      0.18
+blocks.0.norm1                                     LayerNorm          (1, 32186, 256)            31.4      0.18
+blocks.0.attn.rope_x                               Linear             (1, 32186, 768)            47.1      0.23
+
+Largest output tensors:
+  blocks.0.attn.rope_x                                         out=    47.1MB shape=(1, 32186, 768) alloc=0.23GB
+  rope                                                         out=    31.4MB shape=(1, 32186, 128) alloc=0.06GB
+  pos_embed                                                    out=    31.4MB shape=(1, 32186, 256) alloc=0.09GB
+  preprocess.linear_pre.0                                      out=    31.4MB shape=(1, 32186, 512) alloc=0.13GB
+  preprocess.linear_pre.1                                      out=    31.4MB shape=(1, 32186, 512) alloc=0.16GB
+  blocks.0.norm1                                               out=    31.4MB shape=(1, 32186, 256) alloc=0.18GB
+  preprocess.linear_post                                       out=    15.7MB shape=(1, 32186, 256) alloc=0.18GB
+====================================================================================================
+
+Traceback (most recent call last):
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/main.py", line 457, in <module>
+    main()
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/main.py", line 427, in main
+    history = train(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/utils/ml.py", line 622, in train
+    output = _forward_model(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/utils/ml.py", line 262, in _forward_model
+    output = model(model_input)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/models/RETO.py", line 274, in forward
+    features = self._forward_with_checkpoint(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/models/RETO.py", line 256, in _forward_with_checkpoint
+    features = checkpoint(
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/_compile.py", line 32, in inner
+    return disable_fn(*args, **kwargs)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/_dynamo/eval_frame.py", line 632, in _fn
+    return fn(*args, **kwargs)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/utils/checkpoint.py", line 496, in checkpoint
+    ret = function(*args, **kwargs)
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/models/RETO.py", line 252, in run_segment
+    return self._forward_block_range(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/models/RETO.py", line 239, in _forward_block_range
+    features = self.blocks[block_index](features, freqs)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/models/RETO.py", line 171, in forward
+    x = x + self.attn(self.norm1(x), freqs)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zhangbojun/ML_Turbulent/RETO++/ShapeNet/models/RETO.py", line 152, in forward
+    out = F.scaled_dot_product_attention(
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 30.88 GiB. GPU 0 has a total capacity of 31.73 GiB of which 28.64 GiB is free. Process 66454 has 2.29 GiB memory in use. Including non-PyTorch memory, this process has 816.00 MiB memory in use. Of the allocated memory 420.38 MiB is allocated by PyTorch, and 19.62 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
