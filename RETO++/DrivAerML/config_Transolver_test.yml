@@ -12,14 +12,14 @@ model:
   out_dim: 1
   n_layers: 5
   n_hidden: 256
-  dropout: 0.0
+  dropout: 0.1
   act: gelu
   fun_dim: 0
   ref: 8
   unified_pos: false
 attention:
   n_head: 8
-  mlp_ratio: 2
+  mlp_ratio: 1.5
   slice_num: 32
 training:
   coordinate_scale: 1000.0

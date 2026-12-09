@@ -39,7 +39,7 @@ class Physics_Attention_Irregular_Mesh(nn.Module):
         ### (1) Slice
         fx_mid = self.in_project_fx(x).reshape(B, N, self.heads, self.dim_head) \
             .permute(0, 2, 1, 3).contiguous()  # B H N C
-        
+
         '''
         Compute the slice weights and slice tokens
         '''
@@ -113,14 +113,16 @@ class Transolver_block(nn.Module):
         self.Attn = Physics_Attention_Irregular_Mesh(hidden_dim, heads=num_heads, dim_head=hidden_dim // num_heads,
                                                      dropout=dropout, slice_num=slice_num)
         self.ln_2 = nn.LayerNorm(hidden_dim)
-        self.mlp = MLP(hidden_dim, hidden_dim * mlp_ratio, hidden_dim, n_layers=0, res=False, act=act)
+        self.mlp = MLP(hidden_dim,
+                    int(hidden_dim * mlp_ratio),
+                    hidden_dim, n_layers=0, res=False, act=act)
         if self.last_layer:
             self.ln_3 = nn.LayerNorm(hidden_dim)
             self.mlp2 = nn.Linear(hidden_dim, out_dim)
 
     def forward(self, fx):
         fx = self.Attn(self.ln_1(fx)) + fx
-        
+
         fx = self.mlp(self.ln_2(fx)) + fx
         if self.last_layer:
             return self.mlp2(self.ln_3(fx))
