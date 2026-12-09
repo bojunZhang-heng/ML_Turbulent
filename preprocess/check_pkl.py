@@ -1,5 +1,5 @@
 import pickle
-file_path="/Users/zhangbojun/ML_Turbulent/preprocess/drivaerML_N100_000/1.pkl"
+file_path="/Users/zhangbojun/ML_Turbulent/preprocess/DrivAerML/drivaerML_N10k_surface_scale/1.pkl"
 with open(file_path, "rb") as f:
     data = pickle.load(f)
 
