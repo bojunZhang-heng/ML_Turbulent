@@ -1,0 +1,212 @@
+/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+🚀 Starting VTK Data Processing Pipeline
+
+📋 Configuration: config_LinearNO_volume_velocity.yml
+experiment:
+  exp: DrivAerStar_LinearNO_volume_velocity
+  model_name: LinearNO
+  predicted_feature_name: volume_velocity
+  phase: restart_train
+model:
+  space_dim: 3
+  out_dim: 3
+  n_layers: 8
+  n_hidden: 256
+  dropout: 0.0
+  act: gelu
+  fun_dim: 0
+  ref: 8
+  time_input: false
+  unified_pos: false
+  isregular: false
+attention:
+  n_head: 8
+  mlp_ratio: 2
+  key_ratio: 1
+training:
+  num_epochs: 200
+  eval_freq: 1
+  learning_rate: 0.001
+  batch_size: 1
+  shuffle: true
+data:
+  data_path: /data/zhangbojun/DrivAerStar/pklFile_10k
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.6
+  val_ratio: 0.3
+  test_ratio: 0.1
+
+
+🔄 Creating data loaders...
+Usable samples in /data/zhangbojun/DrivAerStar/pklFile_10k/: 568 (skipped for missing/corrupt task fields: 0)
+Train: 340, Val: 170, Test: 58
+Per-file data root(s): /data/zhangbojun/DrivAerStar/pklFile_10k/
+Data split:
+  - Training: 340 simulations (indices: [732, 1198, 1040, 664, 894, 859, 916, 512, 988, 1226, 564, 73, 941, 1124, 514, 537, 1128, 823, 438, 636, 1223, 998, 468, 1191, 783, 1094, 1236, 694, 1125, 1134, 815, 444, 667, 983, 1035, 454, 509, 386, 746, 1235, 83, 1278, 418, 608, 597, 1075, 1039, 912, 1051, 417, 831, 621, 827, 641, 1077, 60, 945, 921, 1143, 774, 964, 547, 602, 614, 751, 1200, 1081, 536, 660, 1243, 980, 721, 969, 1029, 400, 935, 1204, 440, 804, 54, 1199, 485, 373, 1037, 567, 738, 812, 991, 1207, 992, 757, 785, 914, 29, 820, 648, 1186, 772, 900, 741, 486, 870, 613, 754, 475, 352, 1017, 3211, 1173, 513, 84, 730, 887, 1069, 610, 1238, 753, 1279, 842, 577, 1041, 557, 789, 1217, 357, 919, 745, 874, 579, 959, 680, 833, 962, 1302, 1129, 500, 102, 1169, 1070, 920, 782, 79, 1118, 603, 551, 1079, 596, 506, 349, 1091, 624, 771, 931, 58, 1043, 890, 85, 71, 968, 1144, 1016, 1275, 1059, 1150, 376, 565, 617, 406, 105, 599, 1014, 963, 1038, 847, 89, 1109, 769, 549, 589, 1271, 1114, 583, 569, 423, 604, 545, 854, 768, 413, 1221, 391, 989, 1295, 663, 665, 534, 1120, 1131, 888, 1082, 979, 885, 658, 3, 78, 623, 668, 1156, 422, 925, 898, 1099, 939, 953, 873, 706, 609, 590, 375, 397, 978, 538, 552, 734, 585, 1167, 715, 571, 863, 710, 558, 392, 554, 686, 1146, 1183, 388, 893, 592, 711, 946, 75, 778, 670, 80, 535, 719, 72, 1145, 756, 673, 704, 1010, 918, 560, 1180, 987, 574, 805, 917, 503, 562, 795, 425, 724, 788, 556, 973, 895, 637, 1028, 1136, 896, 881, 1102, 837, 720, 851, 822, 437, 1151, 359, 52, 1030, 3210, 807, 897, 685, 103, 1054, 1137, 840, 457, 814, 1073, 691, 990, 821, 472, 1203, 378, 867, 657, 94, 372, 1273, 1013, 661, 1163, 1168, 1227, 364, 363, 469, 659, 829, 524, 713, 790, 787, 399, 889, 499, 911, 1301, 517, 749, 852, 588, 1111, 98, 856, 1280, 839, 1155, 4, 1044, 860, 1161, 999])
+  - Validation: 170 simulations (indices: [803, 57, 593, 1244, 508, 1071, 389, 696, 750, 683, 1182, 850, 1166, 1049, 1231, 477, 884, 1202, 1089, 1122, 816, 1012, 1074, 436, 1305, 714, 855, 395, 393, 762, 99, 723, 354, 347, 1095, 523, 92, 520, 570, 1045, 981, 56, 1304, 580, 810, 1, 760, 767, 434, 622, 1031, 476, 1153, 956, 1130, 563, 834, 377, 742, 445, 938, 736, 1061, 904, 996, 2, 699, 1201, 681, 561, 383, 595, 844, 1121, 1164, 927, 765, 1159, 384, 907, 1234, 40, 775, 532, 1212, 708, 1021, 630, 634, 1286, 808, 669, 1233, 971, 1185, 836, 424, 382, 86, 933, 1192, 731, 744, 409, 1126, 612, 655, 797, 678, 801, 924, 539, 766, 780, 922, 527, 1197, 540, 414, 701, 845, 1068, 651, 735, 853, 1098, 1105, 1215, 1053, 784, 1093, 498, 96, 543, 656, 575, 986, 74, 997, 510, 91, 954, 943, 1024, 1171, 880, 505, 777, 1213, 843, 1101, 544, 625, 705, 435, 525, 1172, 763, 439, 841, 817, 101, 849, 879, 1116, 892, 541, 868, 491, 607])
+  - Testing: 58 simulations (indices: [620, 582, 913, 1088, 1232, 1218, 479, 1277, 432, 794, 700, 358, 412, 633, 908, 802, 431, 934, 529, 1096, 356, 758, 883, 903, 473, 936, 458, 1298, 869, 679, 573, 1237, 876, 1297, 578, 51, 776, 1076, 684, 1018, 654, 90, 1184, 707, 682, 463, 93, 95, 1025, 442, 1294, 480, 550, 690, 725, 773, 87, 507])
+  - Predicting: volume_velocity
+
+🏗️  Creating model...
+Model parameters: 3850115
+
+🎯 Starting training...
+Using device: cuda
+AMP enabled with dtype=torch.bfloat16
+Starting training for 200 epochs (model_name='LinearNO')...
+Epoch 1/200 - Train:   0%|          | 0/340 [00:00<?, ?batch/s]
+====================================================================================================
+layer                                              module             output_shape             out_MB  alloc_GB
+----------------------------------------------------------------------------------------------------
+preprocess.linear_pre.0                            Linear             (1, 100000, 512)           97.7      0.12
+preprocess.linear_pre.1                            GELU               (1, 100000, 512)           97.7      0.22
+preprocess.linear_post                             Linear             (1, 100000, 256)           48.8      0.26
+blocks.0.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      0.41
+blocks.0.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      0.50
+blocks.0.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      0.60
+blocks.0.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      0.69
+blocks.0.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      0.79
+blocks.0.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      1.17
+blocks.0.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      1.22
+blocks.0.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      1.27
+blocks.0.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      1.27
+blocks.0.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      1.27
+blocks.0.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      1.41
+blocks.0.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      1.51
+blocks.0.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      1.55
+blocks.1.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      1.60
+blocks.1.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      1.70
+blocks.1.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      1.79
+blocks.1.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      1.89
+blocks.1.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      1.98
+blocks.1.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      2.37
+blocks.1.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      2.41
+blocks.1.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      2.46
+blocks.1.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      2.46
+blocks.1.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      2.46
+blocks.1.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      2.61
+blocks.1.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      2.70
+blocks.1.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      2.75
+blocks.2.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      2.80
+blocks.2.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      2.89
+blocks.2.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      2.99
+blocks.2.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      3.08
+blocks.2.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      3.18
+blocks.2.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      3.56
+blocks.2.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      3.61
+blocks.2.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      3.66
+blocks.2.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      3.66
+blocks.2.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      3.66
+blocks.2.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      3.80
+blocks.2.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      3.90
+blocks.2.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      3.94
+blocks.3.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      3.99
+blocks.3.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      4.09
+blocks.3.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      4.18
+blocks.3.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      4.28
+blocks.3.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      4.37
+blocks.3.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      4.76
+blocks.3.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      4.80
+blocks.3.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      4.85
+blocks.3.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      4.85
+blocks.3.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      4.85
+blocks.3.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      4.99
+blocks.3.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      5.09
+blocks.3.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      5.14
+blocks.4.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      5.19
+blocks.4.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      5.28
+blocks.4.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      5.38
+blocks.4.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      5.47
+blocks.4.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      5.57
+blocks.4.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      5.95
+blocks.4.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      6.00
+blocks.4.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      6.05
+blocks.4.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      6.05
+blocks.4.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      6.05
+blocks.4.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      6.19
+blocks.4.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      6.28
+blocks.4.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      6.33
+blocks.5.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      6.38
+blocks.5.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      6.48
+blocks.5.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      6.57
+blocks.5.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      6.67
+blocks.5.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      6.76
+blocks.5.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      7.14
+blocks.5.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      7.19
+blocks.5.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      7.24
+blocks.5.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      7.24
+blocks.5.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      7.24
+blocks.5.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      7.38
+blocks.5.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      7.48
+blocks.5.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      7.53
+blocks.6.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      7.58
+blocks.6.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      7.67
+blocks.6.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      7.77
+blocks.6.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      7.86
+blocks.6.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      7.96
+blocks.6.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      8.34
+blocks.6.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      8.39
+blocks.6.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      8.43
+blocks.6.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      8.43
+blocks.6.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      8.43
+blocks.6.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      8.58
+blocks.6.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      8.67
+blocks.6.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      8.72
+blocks.7.ln_1                                      LayerNorm          (1, 100000, 256)           97.7      8.77
+blocks.7.Attn.in_project_x                         Linear             (1, 100000, 256)           48.8      8.87
+blocks.7.Attn.to_q                                 Linear             (1, 8, 100000, 32)         48.8      8.96
+blocks.7.Attn.to_k                                 Linear             (1, 8, 100000, 32)         48.8      9.06
+blocks.7.Attn.to_v                                 Linear             (1, 8, 100000, 32)         48.8      9.15
+blocks.7.Attn.to_out.0                             Linear             (1, 100000, 256)           48.8      9.53
+blocks.7.Attn.to_out.1                             GELU               (1, 100000, 256)           48.8      9.58
+blocks.7.Attn.to_out.2                             Linear             (1, 100000, 256)           48.8      9.63
+blocks.7.Attn.to_out.3                             Dropout            (1, 100000, 256)           48.8      9.63
+blocks.7.ln_2                                      LayerNorm          (1, 100000, 256)           97.7      9.63
+blocks.7.mlp.linear_pre.0                          Linear             (1, 100000, 512)           97.7      9.77
+blocks.7.mlp.linear_pre.1                          GELU               (1, 100000, 512)           97.7      9.87
+blocks.7.mlp.linear_post                           Linear             (1, 100000, 256)           48.8      9.92
+blocks.7.ln_3                                      LayerNorm          (1, 100000, 256)           97.7      9.96
+blocks.7.mlp2                                      Linear             (1, 100000, 3)              0.6     10.01
+----------------------------------------------------------------------------------------------------
+
+>>> Top output-size layers:
+  preprocess.linear_pre.0                                      out=    97.7MB shape=(1, 100000, 512) alloc=0.12GB
+  preprocess.linear_pre.1                                      out=    97.7MB shape=(1, 100000, 512) alloc=0.22GB
+  blocks.0.ln_1                                                out=    97.7MB shape=(1, 100000, 256) alloc=0.41GB
+  blocks.0.ln_2                                                out=    97.7MB shape=(1, 100000, 256) alloc=1.27GB
+  blocks.0.mlp.linear_pre.0                                    out=    97.7MB shape=(1, 100000, 512) alloc=1.41GB
+  blocks.0.mlp.linear_pre.1                                    out=    97.7MB shape=(1, 100000, 512) alloc=1.51GB
+  blocks.1.ln_1                                                out=    97.7MB shape=(1, 100000, 256) alloc=1.60GB
+  blocks.1.ln_2                                                out=    97.7MB shape=(1, 100000, 256) alloc=2.46GB
+  blocks.1.mlp.linear_pre.0                                    out=    97.7MB shape=(1, 100000, 512) alloc=2.61GB
+  blocks.1.mlp.linear_pre.1                                    out=    97.7MB shape=(1, 100000, 512) alloc=2.70GB
+  blocks.2.ln_1                                                out=    97.7MB shape=(1, 100000, 256) alloc=2.80GB
+  blocks.2.ln_2                                                out=    97.7MB shape=(1, 100000, 256) alloc=3.66GB
+  blocks.2.mlp.linear_pre.0                                    out=    97.7MB shape=(1, 100000, 512) alloc=3.80GB
+  blocks.2.mlp.linear_pre.1                                    out=    97.7MB shape=(1, 100000, 512) alloc=3.90GB
+  blocks.3.ln_1                                                out=    97.7MB shape=(1, 100000, 256) alloc=3.99GB
+  blocks.3.ln_2                                                out=    97.7MB shape=(1, 100000, 256) alloc=4.85GB
+  blocks.3.mlp.linear_pre.0                                    out=    97.7MB shape=(1, 100000, 512) alloc=4.99GB
+  blocks.3.mlp.linear_pre.1                                    out=    97.7MB shape=(1, 100000, 512) alloc=5.09GB
+  blocks.4.ln_1                                                out=    97.7MB shape=(1, 100000, 256) alloc=5.19GB
+  blocks.4.ln_2                                                out=    97.7MB shape=(1, 100000, 256) alloc=6.05GB
+
+>>> Biggest alloc jumps (per-layer, ordered):
+  blocks.0.Attn.to_out.0                                       Δ=+0.38GB  (累计 1.17GB)
+  blocks.1.Attn.to_out.0                                       Δ=+0.38GB  (累计 2.37GB)
+  blocks.2.Attn.to_out.0                                       Δ=+0.38GB  (累计 3.56GB)
+  blocks.3.Attn.to_out.0                                       Δ=+0.38GB  (累计 4.76GB)
+  blocks.4.Attn.to_out.0                                       Δ=+0.38GB  (累计 5.95GB)
+  blocks.5.Attn.to_out.0                                       Δ=+0.38GB  (累计 7.14GB)
+  blocks.6.Attn.to_out.0                                       Δ=+0.38GB  (累计 8.34GB)
+  blocks.7.Attn.to_out.0                                       Δ=+0.38GB  (累计 9.53GB)
+  blocks.0.ln_1                                                Δ=+0.14GB  (累计 0.41GB)
+  blocks.0.mlp.linear_pre.0                                    Δ=+0.14GB  (累计 1.41GB)
+  blocks.1.mlp.linear_pre.0                                    Δ=+0.14GB  (累计 2.61GB)
+  blocks.2.mlp.linear_pre.0                                    Δ=+0.14GB  (累计 3.80GB)
+  blocks.3.mlp.linear_pre.0                                    Δ=+0.14GB  (累计 4.99GB)
+  blocks.4.mlp.linear_pre.0                                    Δ=+0.14GB  (累计 6.19GB)
+  blocks.5.mlp.linear_pre.0                                    Δ=+0.14GB  (累计 7.38GB)
+Epoch 1/200 - Train:   0%|          | 0/340 [00:10<?, ?batch/s, loss=9.9669e-01]Epoch 1/200 - Train:   0%|          | 1/340 [00:10<1:01:56, 10.96s/batch, loss=9.9669e-01]Epoch 1/200 - Train:   0%|          | 1/340 [00:21<1:01:56, 10.96s/batch, loss=1.1222e+00]Epoch 1/200 - Train:   1%|          | 2/340 [00:21<59:18, 10.53s/batch, loss=1.1222e+00]  Epoch 1/200 - Train:   1%|          | 2/340 [00:31<59:18, 10.53s/batch, loss=1.1630e+00]Epoch 1/200 - Train:   1%|          | 3/340 [00:31<58:25, 10.40s/batch, loss=1.1630e+00]Epoch 1/200 - Train:   1%|          | 3/340 [00:41<58:25, 10.40s/batch, loss=8.2906e-01]Epoch 1/200 - Train:   1%|          | 4/340 [00:41<57:52, 10.33s/batch, loss=8.2906e-01]Epoch 1/200 - Train:   1%|          | 4/340 [00:51<57:52, 10.33s/batch, loss=1.0416e+00]Epoch 1/200 - Train:   1%|▏         | 5/340 [00:51<57:30, 10.30s/batch, loss=1.0416e+00]Epoch 1/200 - Train:   1%|▏         | 5/340 [01:02<57:30, 10.30s/batch, loss=1.0060e+00]Epoch 1/200 - Train:   2%|▏         | 6/340 [01:02<57:11, 10.27s/batch, loss=1.0060e+00]Epoch 1/200 - Train:   2%|▏         | 6/340 [01:12<57:11, 10.27s/batch, loss=9.9182e-01]Epoch 1/200 - Train:   2%|▏         | 7/340 [01:12<56:56, 10.26s/batch, loss=9.9182e-01]

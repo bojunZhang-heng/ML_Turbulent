@@ -1,0 +1,83 @@
+/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+
+======================== POSTPROCESS CONFIGURATION ========================
+{
+  "runs": [
+    {
+      "label": "RETO_plus_v2",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_RETO_plus_v2.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_RETO_plus_v2/best_model_RETO_plus_v2_surface_pressure_20261105_0915.pth"
+    }
+  ],
+  "data_path_override": null,
+  "output_dir": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess_results",
+  "max_test_samples": "all",
+  "device": "cuda",
+  "amp_requested": true,
+  "bootstrap_samples": 2000,
+  "print_per_case": true,
+  "save_predictions": false,
+  "plot_case_id": null,
+  "coefficient_csv": null,
+  "attention_npz": null,
+  "scaling_csv": null,
+  "ablation_csv": null,
+  "seed": 42
+}
+Traceback (most recent call last):
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/data_split.py", line 30, in load_config
+    raw = yaml.safe_load(text) or {}
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/__init__.py", line 125, in safe_load
+    return load(stream, SafeLoader)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/__init__.py", line 81, in load
+    return loader.get_single_data()
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/constructor.py", line 49, in get_single_data
+    node = self.get_single_node()
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/composer.py", line 36, in get_single_node
+    document = self.compose_document()
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/composer.py", line 55, in compose_document
+    node = self.compose_node(None, None)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/composer.py", line 84, in compose_node
+    node = self.compose_mapping_node(anchor)
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/composer.py", line 127, in compose_mapping_node
+    while not self.check_event(MappingEndEvent):
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/parser.py", line 98, in check_event
+    self.current_event = self.state()
+  File "/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/yaml/parser.py", line 438, in parse_block_mapping_key
+    raise ParserError("while parsing a block mapping", self.marks[-1],
+yaml.parser.ParserError: while parsing a block mapping
+  in "<unicode string>", line 2, column 1:
+    experiment:
+    ^
+expected <block end>, but found '<block mapping start>'
+  in "<unicode string>", line 40, column 3:
+      selection_mode: random
+      ^
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/evaluate_models.py", line 235, in <module>
+    raise SystemExit(main())
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/evaluate_models.py", line 152, in main
+    raw_cfg, cfg = load_config(config_path)
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/data_split.py", line 44, in load_config
+    raise ValueError(
+ValueError: Invalid YAML syntax in config_RETO_plus_v2.yml. YAML hierarchy must use spaces consistently (this project uses two spaces per level).
+Context around the parser error:
+   37: 'data:'
+   38: '  data_path:/data/zhangbojun/DrivAerStar/pklFile_10k'
+   39: '  #data_path: /Users/zhangbojun/ML_Turbulent/preprocess/DrivAerStar'
+   40: '  selection_mode: random'
+   41: '  selection_seed: 42'
+   42: '  train_ratio: 0.6'
+   43: '  val_ratio: 0.3'
+Original parser message: while parsing a block mapping
+  in "<unicode string>", line 2, column 1:
+    experiment:
+    ^
+expected <block end>, but found '<block mapping start>'
+  in "<unicode string>", line 40, column 3:
+      selection_mode: random
+      ^

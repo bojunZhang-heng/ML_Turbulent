@@ -1,0 +1,657 @@
+/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+
+======================== POSTPROCESS CONFIGURATION ========================
+{
+  "runs": [
+    {
+      "label": "Transolver",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_Transolver.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_Transolver/best_model_Transolver_surface_pressure_20261101_1301.pth"
+    },
+    {
+      "label": "CANO",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_CANO.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_CANO/best_model_CANO_surface_pressure_20261101_1301.pth"
+    },
+    {
+      "label": "RETO_plus_v2",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_RETO_plus_v2.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_RETO_plus_v2/best_model_RETO_plus_v2_surface_pressure_20261105_0915.pth.pth"
+    }
+  ],
+  "data_path_override": null,
+  "output_dir": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess_results",
+  "max_test_samples": "all",
+  "device": "auto",
+  "amp_requested": true,
+  "bootstrap_samples": 2000,
+  "print_per_case": true,
+  "save_predictions": false,
+  "plot_case_id": null,
+  "coefficient_csv": null,
+  "attention_npz": null,
+  "scaling_csv": null,
+  "ablation_csv": null,
+  "seed": 42
+}
+
+======================== FLATTENED YAML: Transolver ========================
+{
+  "exp": "DrivAerStar_Transolver",
+  "model_name": "Transolver",
+  "predicted_feature_name": "surface_pressure",
+  "phase": "restart_train",
+  "space_dim": 3,
+  "out_dim": 1,
+  "n_layers": 8,
+  "n_hidden": 256,
+  "dropout": 0.0,
+  "act": "gelu",
+  "fun_dim": 0,
+  "ref": 8,
+  "unified_pos": false,
+  "n_head": 8,
+  "mlp_ratio": 2,
+  "slice_num": 64,
+  "num_epochs": 200,
+  "eval_freq": 1,
+  "learning_rate": 0.001,
+  "batch_size": 1,
+  "shuffle": true,
+  "data_path": "/data/zhangbojun/DrivAerStar/pklFile_10k/",
+  "selection_mode": "random",
+  "selection_seed": 42,
+  "train_ratio": 0.6,
+  "val_ratio": 0.3,
+  "test_ratio": 0.1
+}
+Per-file data root(s): /data/zhangbojun/DrivAerStar/pklFile_10k
+Data split:
+  - Training: 0 simulations (indices: [])
+  - Validation: 0 simulations (indices: [])
+  - Testing: 58 simulations (indices: [620, 582, 913, 1088, 1232, 1218, 479, 1277, 432, 794, 700, 358, 412, 633, 908, 802, 431, 934, 529, 1096, 356, 758, 883, 903, 473, 936, 458, 1298, 869, 679, 573, 1237, 876, 1297, 578, 51, 776, 1076, 684, 1018, 654, 90, 1184, 707, 682, 463, 93, 95, 1025, 442, 1294, 480, 550, 690, 725, 773, 87, 507])
+  - Predicting: surface_pressure
+
+======================== RUN START: Transolver ========================
+model_name          : Transolver
+task                : surface_pressure
+config              : /home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_Transolver.yml
+checkpoint          : /home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_Transolver/best_model_Transolver_surface_pressure_20261101_1301.pth
+data_source         : /data/zhangbojun/DrivAerStar/pklFile_10k
+device              : cuda
+amp_enabled         : True
+parameter_count     : 3865923
+test_case_count     : 58
+test_case_ids       : [620, 582, 913, 1088, 1232, 1218, 479, 1277, 432, 794, 700, 358, 412, 633, 908, 802, 431, 934, 529, 1096, 356, 758, 883, 903, 473, 936, 458, 1298, 869, 679, 573, 1237, 876, 1297, 578, 51, 776, 1076, 684, 1018, 654, 90, 1184, 707, 682, 463, 93, 95, 1025, 442, 1294, 480, 550, 690, 725, 773, 87, 507]
+Transolver (Transolver):   0%|          | 0/58 [00:00<?, ?case/s][case][Transolver] case_id=620  points=10000  relative_l2=0.23223656  r2=0.9335658  mae=31.402779  rmse=69.415314  bias=-4.4250801  pearson_r=0.96675954  max_absolute_error=2189.5087
+Transolver (Transolver):   2%|▏         | 1/58 [00:00<00:10,  5.39case/s][case][Transolver] case_id=582  points=10000  relative_l2=0.23016741  r2=0.93085431  mae=36.050225  rmse=74.386916  bias=3.3377354  pearson_r=0.96495279  max_absolute_error=1963.1653
+[case][Transolver] case_id=913  points=10000  relative_l2=0.19236306  r2=0.95367156  mae=30.731433  rmse=61.473598  bias=1.1442539  pearson_r=0.97657242  max_absolute_error=1221.9293
+[case][Transolver] case_id=1088  points=10000  relative_l2=0.21479353  r2=0.94188671  mae=30.706171  rmse=64.857031  bias=-5.1500268  pearson_r=0.97069965  max_absolute_error=1327.0511
+Transolver (Transolver):   7%|▋         | 4/58 [00:00<00:03, 14.71case/s][case][Transolver] case_id=1232  points=10000  relative_l2=0.22957869  r2=0.93881522  mae=35.318073  rmse=69.050864  bias=-1.4840577  pearson_r=0.96895343  max_absolute_error=1032.1821
+[case][Transolver] case_id=1218  points=10000  relative_l2=0.26261866  r2=0.91753972  mae=37.124551  rmse=77.727487  bias=-1.0803226  pearson_r=0.9581211  max_absolute_error=2178.2296
+[case][Transolver] case_id=479  points=10000  relative_l2=0.24236906  r2=0.92803347  mae=34.883615  rmse=71.199516  bias=5.2647888  pearson_r=0.9638756  max_absolute_error=1867.9596
+Transolver (Transolver):  12%|█▏        | 7/58 [00:00<00:02, 18.36case/s][case][Transolver] case_id=1277  points=10000  relative_l2=0.20878404  r2=0.94618059  mae=29.132634  rmse=59.222488  bias=-5.6168436  pearson_r=0.97297129  max_absolute_error=1207.6829
+[case][Transolver] case_id=432  points=10000  relative_l2=0.20183304  r2=0.9457659  mae=32.091771  rmse=62.638473  bias=3.8951853  pearson_r=0.97265248  max_absolute_error=941.1402
+[case][Transolver] case_id=794  points=10000  relative_l2=0.27938634  r2=0.9032336  mae=44.115553  rmse=87.999226  bias=2.7745558  pearson_r=0.9504553  max_absolute_error=1653.9193
+Transolver (Transolver):  17%|█▋        | 10/58 [00:00<00:02, 20.27case/s][case][Transolver] case_id=700  points=10000  relative_l2=0.23525151  r2=0.9365458  mae=36.758719  rmse=74.784402  bias=6.4333059  pearson_r=0.96806423  max_absolute_error=1554.1213
+[case][Transolver] case_id=358  points=10000  relative_l2=0.23488682  r2=0.92922505  mae=33.732769  rmse=68.972711  bias=-5.722158  pearson_r=0.96430761  max_absolute_error=2115.0188
+[case][Transolver] case_id=412  points=10000  relative_l2=0.21297909  r2=0.94313768  mae=30.158103  rmse=62.095213  bias=-6.7566486  pearson_r=0.97154913  max_absolute_error=1385.8672
+Transolver (Transolver):  22%|██▏       | 13/58 [00:00<00:02, 21.76case/s][case][Transolver] case_id=633  points=10000  relative_l2=0.22600093  r2=0.93560396  mae=37.373528  rmse=66.665222  bias=-5.2655768  pearson_r=0.96768355  max_absolute_error=970.40598
+[case][Transolver] case_id=908  points=10000  relative_l2=0.21193471  r2=0.94397735  mae=31.439157  rmse=63.425098  bias=-0.45523007  pearson_r=0.97163947  max_absolute_error=1463.8252
+[case][Transolver] case_id=802  points=10000  relative_l2=0.23823306  r2=0.93110282  mae=35.231895  rmse=69.410398  bias=-3.3652327  pearson_r=0.96534866  max_absolute_error=1350.0099
+Transolver (Transolver):  28%|██▊       | 16/58 [00:00<00:01, 22.88case/s][case][Transolver] case_id=431  points=10000  relative_l2=0.21771778  r2=0.94251031  mae=32.920637  rmse=62.298224  bias=-2.1612197  pearson_r=0.97086591  max_absolute_error=1433.9297
+[case][Transolver] case_id=934  points=10000  relative_l2=0.2138621  r2=0.94211151  mae=32.107332  rmse=65.167935  bias=3.2305936  pearson_r=0.97071285  max_absolute_error=1256.2346
+[case][Transolver] case_id=529  points=10000  relative_l2=0.2465218  r2=0.92938361  mae=40.751456  rmse=79.330575  bias=0.29219758  pearson_r=0.96430448  max_absolute_error=1554.6548
+Transolver (Transolver):  33%|███▎      | 19/58 [00:00<00:01, 22.97case/s][case][Transolver] case_id=1096  points=10000  relative_l2=0.21534176  r2=0.94129328  mae=34.658229  rmse=62.398543  bias=-6.8764163  pearson_r=0.97064129  max_absolute_error=946.07629
+[case][Transolver] case_id=356  points=10000  relative_l2=0.26289692  r2=0.91379401  mae=37.235905  rmse=76.785911  bias=6.4725261  pearson_r=0.9565239  max_absolute_error=1564.4057
+[case][Transolver] case_id=758  points=10000  relative_l2=0.19887389  r2=0.94951497  mae=30.424898  rmse=60.056827  bias=2.5075561  pearson_r=0.97453888  max_absolute_error=942.97455
+Transolver (Transolver):  38%|███▊      | 22/58 [00:01<00:01, 23.20case/s][case][Transolver] case_id=883  points=10000  relative_l2=0.21674766  r2=0.94126423  mae=32.094743  rmse=63.352507  bias=1.2687435  pearson_r=0.97027551  max_absolute_error=961.11517
+[case][Transolver] case_id=903  points=10000  relative_l2=0.19538378  r2=0.94824814  mae=30.394086  rmse=60.017969  bias=2.4686204  pearson_r=0.97402875  max_absolute_error=895.34732
+[case][Transolver] case_id=473  points=10000  relative_l2=0.22030949  r2=0.93877302  mae=32.534406  rmse=64.959319  bias=-4.1418544  pearson_r=0.96903159  max_absolute_error=1550.8472
+Transolver (Transolver):  43%|████▎     | 25/58 [00:01<00:01, 23.80case/s][case][Transolver] case_id=936  points=10000  relative_l2=0.23789076  r2=0.92948382  mae=34.985569  rmse=71.775536  bias=5.4545654  pearson_r=0.96437056  max_absolute_error=1269.3223
+[case][Transolver] case_id=458  points=10000  relative_l2=0.22504006  r2=0.93573702  mae=32.630197  rmse=64.547352  bias=-6.2317711  pearson_r=0.96786877  max_absolute_error=1168.2615
+[case][Transolver] case_id=1298  points=10000  relative_l2=0.22734273  r2=0.93624443  mae=33.879412  rmse=65.073545  bias=-6.5110705  pearson_r=0.96815998  max_absolute_error=1244.4713
+Transolver (Transolver):  48%|████▊     | 28/58 [00:01<00:01, 23.84case/s][case][Transolver] case_id=869  points=10000  relative_l2=0.21149467  r2=0.94719076  mae=32.644963  rmse=66.732886  bias=-0.70342665  pearson_r=0.97329372  max_absolute_error=1286.8174
+[case][Transolver] case_id=679  points=10000  relative_l2=0.20527098  r2=0.94298993  mae=32.145323  rmse=61.076893  bias=-0.01515367  pearson_r=0.97109501  max_absolute_error=935.63464
+[case][Transolver] case_id=573  points=10000  relative_l2=0.21082327  r2=0.94217631  mae=32.969627  rmse=66.475561  bias=-3.3876713  pearson_r=0.97073609  max_absolute_error=1790.3378
+Transolver (Transolver):  53%|█████▎    | 31/58 [00:01<00:01, 24.14case/s][case][Transolver] case_id=1237  points=10000  relative_l2=0.24912418  r2=0.92407339  mae=35.686078  rmse=73.41609  bias=8.0888145  pearson_r=0.96177539  max_absolute_error=1725.8038
+[case][Transolver] case_id=876  points=10000  relative_l2=0.25290838  r2=0.92689502  mae=38.663541  rmse=80.271775  bias=-3.3321907  pearson_r=0.96286445  max_absolute_error=1747.8386
+[case][Transolver] case_id=1297  points=10000  relative_l2=0.24108449  r2=0.93221941  mae=35.35027  rmse=72.281859  bias=-0.059003099  pearson_r=0.96552795  max_absolute_error=1813.3118
+Transolver (Transolver):  59%|█████▊    | 34/58 [00:01<00:01, 23.90case/s][case][Transolver] case_id=578  points=10000  relative_l2=0.2182335  r2=0.93839199  mae=30.035583  rmse=63.503137  bias=-0.05929151  pearson_r=0.96875831  max_absolute_error=1746.0594
+[case][Transolver] case_id=51  points=10000  relative_l2=0.22359762  r2=0.93823686  mae=31.248335  rmse=63.16053  bias=-9.0482753  pearson_r=0.96928038  max_absolute_error=1303.3521
+[case][Transolver] case_id=776  points=10000  relative_l2=0.26343061  r2=0.91920705  mae=39.08586  rmse=76.834543  bias=-11.582346  pearson_r=0.9599134  max_absolute_error=1506.4286
+Transolver (Transolver):  64%|██████▍   | 37/58 [00:01<00:00, 23.78case/s][case][Transolver] case_id=1076  points=10000  relative_l2=0.22110008  r2=0.94019278  mae=34.259204  rmse=66.975192  bias=0.95239649  pearson_r=0.96969639  max_absolute_error=1214.3883
+[case][Transolver] case_id=684  points=10000  relative_l2=0.2129337  r2=0.94072861  mae=30.99218  rmse=62.626251  bias=-3.9399673  pearson_r=0.97023732  max_absolute_error=1140.5775
+[case][Transolver] case_id=1018  points=10000  relative_l2=0.24402388  r2=0.92917998  mae=38.656474  rmse=73.187424  bias=-7.4200699  pearson_r=0.96432007  max_absolute_error=934.92584
+Transolver (Transolver):  69%|██████▉   | 40/58 [00:01<00:00, 24.18case/s][case][Transolver] case_id=654  points=10000  relative_l2=0.24451962  r2=0.91925091  mae=36.929526  rmse=70.912463  bias=-4.6870022  pearson_r=0.95904301  max_absolute_error=1288.0244
+[case][Transolver] case_id=90  points=10000  relative_l2=0.20481553  r2=0.9449638  mae=31.061037  rmse=62.241875  bias=1.3089702  pearson_r=0.97216838  max_absolute_error=874.5769
+[case][Transolver] case_id=1184  points=10000  relative_l2=0.22796535  r2=0.93409279  mae=33.866082  rmse=70.368538  bias=-7.3522422  pearson_r=0.96689146  max_absolute_error=1652.9684
+Transolver (Transolver):  74%|███████▍  | 43/58 [00:01<00:00, 23.94case/s][case][Transolver] case_id=707  points=10000  relative_l2=0.2006912  r2=0.94825617  mae=30.051356  rmse=57.156101  bias=2.2602938  pearson_r=0.97383402  max_absolute_error=924.6991
+[case][Transolver] case_id=682  points=10000  relative_l2=0.19971918  r2=0.95018619  mae=29.624081  rmse=60.223489  bias=-3.7074429  pearson_r=0.97487341  max_absolute_error=1001.8993
+[case][Transolver] case_id=463  points=10000  relative_l2=0.200287  r2=0.94535891  mae=31.847014  rmse=61.783002  bias=3.8324485  pearson_r=0.97271446  max_absolute_error=1062.5466
+Transolver (Transolver):  79%|███████▉  | 46/58 [00:02<00:00, 24.32case/s][case][Transolver] case_id=93  points=10000  relative_l2=0.21793495  r2=0.94161135  mae=32.087618  rmse=61.49584  bias=-9.1602842  pearson_r=0.97117486  max_absolute_error=1531.4075
+[case][Transolver] case_id=95  points=10000  relative_l2=0.20383578  r2=0.94842399  mae=30.833388  rmse=61.293515  bias=-4.8905311  pearson_r=0.97404397  max_absolute_error=1986.0949
+[case][Transolver] case_id=1025  points=10000  relative_l2=0.22506805  r2=0.93405401  mae=32.039525  rmse=69.450799  bias=-0.14806436  pearson_r=0.9665499  max_absolute_error=2053.3762
+Transolver (Transolver):  84%|████████▍ | 49/58 [00:02<00:00, 24.38case/s][case][Transolver] case_id=442  points=10000  relative_l2=0.22617109  r2=0.92947109  mae=32.724813  rmse=65.914208  bias=6.6637498  pearson_r=0.96488301  max_absolute_error=1347.0261
+[case][Transolver] case_id=1294  points=10000  relative_l2=0.21378046  r2=0.94456499  mae=32.058339  rmse=65.923328  bias=5.3848015  pearson_r=0.97208662  max_absolute_error=1513.1884
+[case][Transolver] case_id=480  points=10000  relative_l2=0.20068792  r2=0.94587211  mae=31.357346  rmse=61.063937  bias=-1.6310212  pearson_r=0.97258212  max_absolute_error=1257.2441
+Transolver (Transolver):  90%|████████▉ | 52/58 [00:02<00:00, 24.33case/s][case][Transolver] case_id=550  points=10000  relative_l2=0.23818588  r2=0.92674659  mae=32.474634  rmse=69.818079  bias=-0.49051993  pearson_r=0.96269445  max_absolute_error=1526.4312
+[case][Transolver] case_id=690  points=10000  relative_l2=0.21807282  r2=0.93593259  mae=31.567026  rmse=61.877867  bias=2.4432042  pearson_r=0.9675975  max_absolute_error=968.25607
+[case][Transolver] case_id=725  points=10000  relative_l2=0.2282398  r2=0.93838739  mae=31.552943  rmse=67.860814  bias=-7.2199567  pearson_r=0.9690844  max_absolute_error=1673.4165
+Transolver (Transolver):  95%|█████████▍| 55/58 [00:02<00:00, 24.49case/s][case][Transolver] case_id=773  points=10000  relative_l2=0.19716056  r2=0.94808507  mae=33.058624  rmse=60.376622  bias=6.715814  pearson_r=0.97426329  max_absolute_error=813.96155
+[case][Transolver] case_id=87  points=10000  relative_l2=0.21920227  r2=0.93683466  mae=32.009236  rmse=63.484225  bias=1.0877892  pearson_r=0.96826651  max_absolute_error=1052.3741
+[case][Transolver] case_id=507  points=10000  relative_l2=0.23138687  r2=0.93761196  mae=33.340817  rmse=66.413309  bias=-6.2266252  pearson_r=0.96864779  max_absolute_error=1388.5132
+Transolver (Transolver): 100%|██████████| 58/58 [00:02<00:00, 24.56case/s]Transolver (Transolver): 100%|██████████| 58/58 [00:02<00:00, 22.87case/s]
+
+[run complete] Transolver: cases=58, points=580000, inference_seconds=2.1526698
+
+======================== MODEL RESULT: Transolver ========================
+{
+  "label": "Transolver",
+  "model": "Transolver",
+  "task": "surface_pressure",
+  "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_Transolver.yml",
+  "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_Transolver/best_model_Transolver_surface_pressure_20261101_1301.pth",
+  "test_case_ids": {
+    "count": 58,
+    "values": [
+      "620",
+      "582",
+      "913",
+      "1088",
+      "1232",
+      "1218",
+      "479",
+      "1277",
+      "432",
+      "794",
+      "700",
+      "358",
+      "412",
+      "633",
+      "908",
+      "802",
+      "431",
+      "934",
+      "529",
+      "1096",
+      "356",
+      "758",
+      "883",
+      "903",
+      "473",
+      "936",
+      "458",
+      "1298",
+      "869",
+      "679",
+      "573",
+      "1237",
+      "876",
+      "1297",
+      "578",
+      "51",
+      "776",
+      "1076",
+      "684",
+      "1018",
+      "654",
+      "90",
+      "1184",
+      "707",
+      "682",
+      "463",
+      "93",
+      "95",
+      "1025",
+      "442",
+      "1294",
+      "480",
+      "550",
+      "690",
+      "725",
+      "773",
+      "87",
+      "507"
+    ]
+  },
+  "test_cases": 58,
+  "test_points": 580000,
+  "normalized_mse": 0.055982371520996096,
+  "physical_metrics": {
+    "overall": {
+      "relative_l2": 0.22462169062475612,
+      "r2": 0.936951427457182,
+      "mae": 33.467046392585495,
+      "rmse": 67.23341064187986,
+      "nrmse_std": 0.251094748138662,
+      "nrmse_range": 0.011546257502867556,
+      "bias": -1.1555462825643605,
+      "pearson_r": 0.9679953524156983,
+      "max_absolute_error": 2189.5086669921875
+    },
+    "components": {
+      "pressure": {
+        "relative_l2": 0.22462169062475612,
+        "r2": 0.936951427457182,
+        "mae": 33.467046392585495,
+        "rmse": 67.23341064187986,
+        "nrmse_std": 0.251094748138662,
+        "nrmse_range": 0.011546257502867556,
+        "bias": -1.1555462825643605,
+        "pearson_r": 0.9679953524156983,
+        "max_absolute_error": 2189.5086669921875
+      }
+    },
+    "case_equal_weighted": {
+      "relative_l2": {
+        "mean": 0.2238464639305242,
+        "std": 0.019069327083311036,
+        "median": 0.22070478262776894,
+        "p95": 0.26266039830421667,
+        "worst": 0.2793863378709417
+      },
+      "r2": {
+        "mean": 0.9368738715700144,
+        "std": 0.00985711140120893,
+        "median": 0.9383896940846603,
+        "p95": 0.9485876361380751,
+        "worst": 0.9032336027319038
+      },
+      "mae": {
+        "mean": 33.46704639258549,
+        "std": 3.0036363715509053,
+        "median": 32.582301229476926,
+        "p95": 38.72688882587433,
+        "worst": 44.11555308303833
+      },
+      "rmse": {
+        "mean": 66.95324744776555,
+        "std": 6.184958322625922,
+        "median": 65.54107143020731,
+        "p95": 77.96795000095057,
+        "worst": 87.99922570297086
+      },
+      "bias": {
+        "mean": -1.1555462825643605,
+        "std": 4.751288066144909,
+        "median": -0.5969732887268067,
+        "p95": 6.50120962688446,
+        "worst": 8.088814498901368
+      },
+      "pearson_r": {
+        "mean": 0.9681866610697145,
+        "std": 0.005035598639577872,
+        "median": 0.9689925113007093,
+        "p95": 0.9743046321010042,
+        "worst": 0.950455302381811
+      },
+      "max_absolute_error": {
+        "mean": 1383.9851201813797,
+        "std": 366.7531388675391,
+        "median": 1337.0386047363281,
+        "p95": 2062.622607421875,
+        "worst": 2189.5086669921875
+      }
+    },
+    "relative_l2_bootstrap_ci95": {
+      "mean": 0.2238464639305242,
+      "lower": 0.21921411562194276,
+      "upper": 0.22874150688345926,
+      "confidence": 0.95,
+      "bootstrap_samples": 2000
+    }
+  },
+  "efficiency": {
+    "parameter_count": 3865923,
+    "trainable_parameter_count": 3865923,
+    "checkpoint_size_mb": 14.813851356506348,
+    "device": "cuda",
+    "amp_enabled": true,
+    "inference_seconds": 2.1526698172092438,
+    "milliseconds_per_case": 37.11499684843524,
+    "points_per_second": 269432.8667421562,
+    "peak_cuda_memory_gb": 0.11049842834472656
+  }
+}
+
+======================== FLATTENED YAML: CANO ========================
+{
+  "exp": "DrivAerStar_CANO",
+  "model_name": "CANO",
+  "predicted_feature_name": "surface_pressure",
+  "phase": "restart_train",
+  "space_dim": 3,
+  "out_dim": 1,
+  "n_layers": 8,
+  "n_hidden": 256,
+  "dropout": 0.0,
+  "act": "gelu",
+  "fun_dim": 0,
+  "time_input": false,
+  "unified_pos": false,
+  "isregular": false,
+  "n_head": 8,
+  "mlp_ratio": 2,
+  "key_ratio": 1,
+  "cluster_num": 64,
+  "cluster_temperature_init": 1.0,
+  "layer_scale_init": 0.1,
+  "checkpoint_segment_size": 2,
+  "num_epochs": 200,
+  "eval_freq": 1,
+  "learning_rate": 0.001,
+  "batch_size": 1,
+  "shuffle": true,
+  "data_path": "/data/zhangbojun/DrivAerStar/pklFile_10k/",
+  "selection_mode": "random",
+  "selection_seed": 42,
+  "train_ratio": 0.6,
+  "val_ratio": 0.3,
+  "test_ratio": 0.1
+}
+Per-file data root(s): /data/zhangbojun/DrivAerStar/pklFile_10k
+Data split:
+  - Training: 0 simulations (indices: [])
+  - Validation: 0 simulations (indices: [])
+  - Testing: 58 simulations (indices: [620, 582, 913, 1088, 1232, 1218, 479, 1277, 432, 794, 700, 358, 412, 633, 908, 802, 431, 934, 529, 1096, 356, 758, 883, 903, 473, 936, 458, 1298, 869, 679, 573, 1237, 876, 1297, 578, 51, 776, 1076, 684, 1018, 654, 90, 1184, 707, 682, 463, 93, 95, 1025, 442, 1294, 480, 550, 690, 725, 773, 87, 507])
+  - Predicting: surface_pressure
+
+======================== RUN START: CANO ========================
+model_name          : CANO
+task                : surface_pressure
+config              : /home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_CANO.yml
+checkpoint          : /home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_CANO/best_model_CANO_surface_pressure_20261101_1301.pth
+data_source         : /data/zhangbojun/DrivAerStar/pklFile_10k
+device              : cuda
+amp_enabled         : True
+parameter_count     : 5006657
+test_case_count     : 58
+test_case_ids       : [620, 582, 913, 1088, 1232, 1218, 479, 1277, 432, 794, 700, 358, 412, 633, 908, 802, 431, 934, 529, 1096, 356, 758, 883, 903, 473, 936, 458, 1298, 869, 679, 573, 1237, 876, 1297, 578, 51, 776, 1076, 684, 1018, 654, 90, 1184, 707, 682, 463, 93, 95, 1025, 442, 1294, 480, 550, 690, 725, 773, 87, 507]
+CANO (CANO):   0%|          | 0/58 [00:00<?, ?case/s][case][CANO] case_id=620  points=10000  relative_l2=0.22679339  r2=0.93664348  mae=31.206355  rmse=67.788356  bias=-1.8076215  pearson_r=0.96793632  max_absolute_error=1325.9154
+CANO (CANO):   2%|▏         | 1/58 [00:00<00:10,  5.22case/s][case][CANO] case_id=582  points=10000  relative_l2=0.2340918  r2=0.92847632  mae=34.663769  rmse=75.655224  bias=5.0611042  pearson_r=0.96385909  max_absolute_error=2207.3633
+[case][CANO] case_id=913  points=10000  relative_l2=0.19863235  r2=0.95060258  mae=30.568193  rmse=63.477078  bias=0.30670624  pearson_r=0.97499104  max_absolute_error=1301.8486
+CANO (CANO):   5%|▌         | 3/58 [00:00<00:05, 10.47case/s][case][CANO] case_id=1088  points=10000  relative_l2=0.20519002  r2=0.94696709  mae=29.087749  rmse=61.957243  bias=-1.644368  pearson_r=0.97318907  max_absolute_error=1103.9491
+[case][CANO] case_id=1232  points=10000  relative_l2=0.23852787  r2=0.93395217  mae=35.003481  rmse=71.742529  bias=1.3645277  pearson_r=0.9664383  max_absolute_error=997.45209
+CANO (CANO):   9%|▊         | 5/58 [00:00<00:04, 12.98case/s][case][CANO] case_id=1218  points=10000  relative_l2=0.26754021  r2=0.9144201  mae=36.371466  rmse=79.184123  bias=-1.1692655  pearson_r=0.95672793  max_absolute_error=2346.9484
+[case][CANO] case_id=479  points=10000  relative_l2=0.24005287  r2=0.92940238  mae=33.674352  rmse=70.519102  bias=6.2518892  pearson_r=0.96444348  max_absolute_error=1528.6369
+CANO (CANO):  12%|█▏        | 7/58 [00:00<00:03, 14.19case/s][case][CANO] case_id=1277  points=10000  relative_l2=0.22080732  r2=0.93980349  mae=30.176576  rmse=62.632943  bias=-7.623284  pearson_r=0.96995009  max_absolute_error=1300.8152
+[case][CANO] case_id=432  points=10000  relative_l2=0.20475331  r2=0.94418514  mae=31.783477  rmse=63.544774  bias=5.7924464  pearson_r=0.97194139  max_absolute_error=994.4198
+CANO (CANO):  16%|█▌        | 9/58 [00:00<00:03, 15.36case/s][case][CANO] case_id=794  points=10000  relative_l2=0.2831304  r2=0.90062268  mae=45.676103  rmse=89.178506  bias=5.8648009  pearson_r=0.94925101  max_absolute_error=1283.6634
+[case][CANO] case_id=700  points=10000  relative_l2=0.23455492  r2=0.93692102  mae=37.390596  rmse=74.562964  bias=-4.3839609  pearson_r=0.96806628  max_absolute_error=1607.4008
+CANO (CANO):  19%|█▉        | 11/58 [00:00<00:03, 15.60case/s][case][CANO] case_id=358  points=10000  relative_l2=0.22556599  r2=0.93473061  mae=34.361506  rmse=66.235722  bias=-5.1386894  pearson_r=0.96701924  max_absolute_error=1345.7527
+[case][CANO] case_id=412  points=10000  relative_l2=0.21133727  r2=0.94401099  mae=28.639429  rmse=61.61653  bias=-4.3341138  pearson_r=0.97176315  max_absolute_error=1261.5481
+CANO (CANO):  22%|██▏       | 13/58 [00:00<00:02, 15.97case/s][case][CANO] case_id=633  points=10000  relative_l2=0.22908671  r2=0.93383345  mae=35.134065  rmse=67.57546  bias=0.062975131  pearson_r=0.96645196  max_absolute_error=1344.0276
+[case][CANO] case_id=908  points=10000  relative_l2=0.21732768  r2=0.94108993  mae=31.972794  rmse=65.039037  bias=2.1690289  pearson_r=0.97014144  max_absolute_error=1392.7856
+CANO (CANO):  26%|██▌       | 15/58 [00:01<00:02, 16.25case/s][case][CANO] case_id=802  points=10000  relative_l2=0.23045459  r2=0.93552845  mae=33.385702  rmse=67.144101  bias=-0.69438277  pearson_r=0.96737756  max_absolute_error=1310.1232
+[case][CANO] case_id=431  points=10000  relative_l2=0.20876155  r2=0.94714291  mae=31.434409  rmse=59.735469  bias=-2.5034591  pearson_r=0.97326164  max_absolute_error=1043.2126
+CANO (CANO):  29%|██▉       | 17/58 [00:01<00:02, 16.44case/s][case][CANO] case_id=934  points=10000  relative_l2=0.22454679  r2=0.93618272  mae=32.929785  rmse=68.423767  bias=2.7574265  pearson_r=0.96791972  max_absolute_error=1284.8815
+[case][CANO] case_id=529  points=10000  relative_l2=0.22756536  r2=0.93982624  mae=37.823636  rmse=73.230403  bias=1.0011084  pearson_r=0.96945226  max_absolute_error=1145.7577
+CANO (CANO):  33%|███▎      | 19/58 [00:01<00:02, 16.57case/s][case][CANO] case_id=1096  points=10000  relative_l2=0.2353112  r2=0.92990025  mae=36.968022  rmse=68.18499  bias=-9.9421598  pearson_r=0.96521114  max_absolute_error=1213.7537
+[case][CANO] case_id=356  points=10000  relative_l2=0.28981811  r2=0.8952347  mae=41.800348  rmse=84.648948  bias=10.68976  pearson_r=0.94793019  max_absolute_error=1648.4095
+CANO (CANO):  36%|███▌      | 21/58 [00:01<00:02, 16.65case/s][case][CANO] case_id=758  points=10000  relative_l2=0.219332  r2=0.93859396  mae=32.01256  rmse=66.23486  bias=1.5678429  pearson_r=0.96898298  max_absolute_error=1254.444
+[case][CANO] case_id=883  points=10000  relative_l2=0.22407582  r2=0.93722542  mae=32.882976  rmse=65.494433  bias=0.69527886  pearson_r=0.96811599  max_absolute_error=981.87268
+CANO (CANO):  40%|███▉      | 23/58 [00:01<00:02, 16.72case/s][case][CANO] case_id=903  points=10000  relative_l2=0.1989499  r2=0.94634177  mae=30.46673  rmse=61.11341  bias=2.7360523  pearson_r=0.97289116  max_absolute_error=1447.9865
+[case][CANO] case_id=473  points=10000  relative_l2=0.21433986  r2=0.94204615  mae=31.215855  rmse=63.199145  bias=-0.45832019  pearson_r=0.97062284  max_absolute_error=1430.585
+CANO (CANO):  43%|████▎     | 25/58 [00:01<00:01, 17.00case/s][case][CANO] case_id=936  points=10000  relative_l2=0.26367273  r2=0.91337085  mae=38.481999  rmse=79.554378  bias=6.886544  pearson_r=0.95638582  max_absolute_error=2512.5125
+[case][CANO] case_id=458  points=10000  relative_l2=0.22821716  r2=0.93390968  mae=32.30676  rmse=65.45863  bias=-2.4041005  pearson_r=0.96685029  max_absolute_error=1394.6996
+CANO (CANO):  47%|████▋     | 27/58 [00:01<00:01, 17.09case/s][case][CANO] case_id=1298  points=10000  relative_l2=0.23607355  r2=0.93125349  mae=33.175577  rmse=67.572615  bias=-4.7229089  pearson_r=0.96520368  max_absolute_error=1137.9121
+[case][CANO] case_id=869  points=10000  relative_l2=0.20621477  r2=0.94979458  mae=32.342971  rmse=65.066919  bias=-1.0561416  pearson_r=0.97458698  max_absolute_error=1797.3486
+CANO (CANO):  50%|█████     | 29/58 [00:01<00:01, 17.05case/s][case][CANO] case_id=679  points=10000  relative_l2=0.21461659  r2=0.93768064  mae=31.003385  rmse=63.857611  bias=-3.0723831  pearson_r=0.96854921  max_absolute_error=1747.7106
+[case][CANO] case_id=573  points=10000  relative_l2=0.21396128  r2=0.94044214  mae=31.470544  rmse=67.46502  bias=-0.64627615  pearson_r=0.96977287  max_absolute_error=2398.6129
+CANO (CANO):  53%|█████▎    | 31/58 [00:01<00:01, 17.02case/s][case][CANO] case_id=1237  points=10000  relative_l2=0.26286608  r2=0.91546602  mae=36.842184  rmse=77.465781  bias=9.720964  pearson_r=0.95750022  max_absolute_error=1767.9928
+[case][CANO] case_id=876  points=10000  relative_l2=0.26754625  r2=0.91818776  mae=40.394055  rmse=84.91776  bias=-0.42284304  pearson_r=0.95824181  max_absolute_error=1556.0105
+CANO (CANO):  57%|█████▋    | 33/58 [00:02<00:01, 16.96case/s][case][CANO] case_id=1297  points=10000  relative_l2=0.24852447  r2=0.92797138  mae=34.831848  rmse=74.512509  bias=2.0155416  pearson_r=0.96336767  max_absolute_error=1859.9314
+[case][CANO] case_id=578  points=10000  relative_l2=0.21793168  r2=0.93856229  mae=29.895869  rmse=63.415311  bias=1.3654918  pearson_r=0.96896948  max_absolute_error=1652.8201
+CANO (CANO):  60%|██████    | 35/58 [00:02<00:01, 16.92case/s][case][CANO] case_id=51  points=10000  relative_l2=0.24152318  r2=0.92793695  mae=31.885452  rmse=68.224035  bias=-5.151107  pearson_r=0.96353764  max_absolute_error=1391.0413
+[case][CANO] case_id=776  points=10000  relative_l2=0.25145381  r2=0.92638651  mae=36.518617  rmse=73.341282  bias=-6.1246601  pearson_r=0.96281281  max_absolute_error=1310.2885
+CANO (CANO):  64%|██████▍   | 37/58 [00:02<00:01, 16.91case/s][case][CANO] case_id=1076  points=10000  relative_l2=0.24016934  r2=0.92943149  mae=35.671685  rmse=72.751616  bias=-5.3997077  pearson_r=0.96430056  max_absolute_error=1020.9906
+[case][CANO] case_id=684  points=10000  relative_l2=0.21403322  r2=0.94011491  mae=30.806593  rmse=62.949632  bias=-4.4568276  pearson_r=0.96986488  max_absolute_error=1406.9755
+CANO (CANO):  67%|██████▋   | 39/58 [00:02<00:01, 17.14case/s][case][CANO] case_id=1018  points=10000  relative_l2=0.2570724  r2=0.92140366  mae=39.293382  rmse=77.100923  bias=-4.043008  pearson_r=0.96002372  max_absolute_error=1117.868
+[case][CANO] case_id=654  points=10000  relative_l2=0.24516945  r2=0.91882114  mae=36.218518  rmse=71.100918  bias=-0.54918462  pearson_r=0.95860354  max_absolute_error=1155.4348
+CANO (CANO):  71%|███████   | 41/58 [00:02<00:00, 17.11case/s][case][CANO] case_id=90  points=10000  relative_l2=0.20222976  r2=0.94634468  mae=31.190764  rmse=61.456079  bias=-1.9170006  pearson_r=0.97283099  max_absolute_error=923.25427
+[case][CANO] case_id=1184  points=10000  relative_l2=0.22224067  r2=0.93736136  mae=33.014947  rmse=68.601439  bias=-5.7278295  pearson_r=0.96840133  max_absolute_error=1533.0894
+CANO (CANO):  74%|███████▍  | 43/58 [00:02<00:00, 17.09case/s][case][CANO] case_id=707  points=10000  relative_l2=0.20528037  r2=0.94586268  mae=30.559849  rmse=58.463079  bias=5.1273641  pearson_r=0.97277912  max_absolute_error=1113.4392
+[case][CANO] case_id=682  points=10000  relative_l2=0.20368764  r2=0.9481869  mae=29.838976  rmse=61.420141  bias=-2.1346183  pearson_r=0.9738048  max_absolute_error=1170.618
+CANO (CANO):  78%|███████▊  | 45/58 [00:02<00:00, 16.76case/s][case][CANO] case_id=463  points=10000  relative_l2=0.21423495  r2=0.93748352  mae=32.721157  rmse=66.085557  bias=3.1800525  pearson_r=0.96858302  max_absolute_error=1335.7565
+[case][CANO] case_id=93  points=10000  relative_l2=0.22533885  r2=0.93757669  mae=31.73052  rmse=63.585036  bias=-7.128329  pearson_r=0.96895297  max_absolute_error=1382.7894
+CANO (CANO):  81%|████████  | 47/58 [00:02<00:00, 16.75case/s][case][CANO] case_id=95  points=10000  relative_l2=0.19719711  r2=0.95172881  mae=30.616069  rmse=59.297266  bias=-0.82223121  pearson_r=0.97576026  max_absolute_error=1311.4264
+[case][CANO] case_id=1025  points=10000  relative_l2=0.22446906  r2=0.93440456  mae=31.739801  rmse=69.265963  bias=1.5950363  pearson_r=0.96666861  max_absolute_error=1760.7274
+CANO (CANO):  84%|████████▍ | 49/58 [00:03<00:00, 16.54case/s][case][CANO] case_id=442  points=10000  relative_l2=0.22156825  r2=0.93231256  mae=34.474711  rmse=64.572779  bias=11.203846  pearson_r=0.96680739  max_absolute_error=1152.3804
+[case][CANO] case_id=1294  points=10000  relative_l2=0.20722038  r2=0.94791495  mae=31.54927  rmse=63.9004  bias=5.3152108  pearson_r=0.97379954  max_absolute_error=1437.0357
+CANO (CANO):  88%|████████▊ | 51/58 [00:03<00:00, 16.87case/s][case][CANO] case_id=480  points=10000  relative_l2=0.20877087  r2=0.94142416  mae=30.902089  rmse=63.523362  bias=2.7518513  pearson_r=0.97033414  max_absolute_error=1392.663
+[case][CANO] case_id=550  points=10000  relative_l2=0.23799094  r2=0.92686645  mae=32.793312  rmse=69.760937  bias=4.7186474  pearson_r=0.96295357  max_absolute_error=1399.8923
+CANO (CANO):  91%|█████████▏| 53/58 [00:03<00:00, 16.84case/s][case][CANO] case_id=690  points=10000  relative_l2=0.22896788  r2=0.92937097  mae=33.915263  rmse=64.969325  bias=7.377636  pearson_r=0.96453282  max_absolute_error=927.60638
+[case][CANO] case_id=725  points=10000  relative_l2=0.23393978  r2=0.93527158  mae=31.602929  rmse=69.555547  bias=-3.7561587  pearson_r=0.96719445  max_absolute_error=1774.0342
+CANO (CANO):  95%|█████████▍| 55/58 [00:03<00:00, 16.54case/s][case][CANO] case_id=773  points=10000  relative_l2=0.20725609  r2=0.94263238  mae=34.824197  rmse=63.468183  bias=9.2136667  pearson_r=0.97212556  max_absolute_error=1099.5005
+[case][CANO] case_id=87  points=10000  relative_l2=0.2309487  r2=0.92988357  mae=33.529052  rmse=66.886168  bias=2.3306549  pearson_r=0.96484119  max_absolute_error=992.36827
+CANO (CANO):  98%|█████████▊| 57/58 [00:03<00:00, 16.93case/s][case][CANO] case_id=507  points=10000  relative_l2=0.24655681  r2=0.92916336  mae=33.469113  rmse=70.767427  bias=-2.9884317  pearson_r=0.96406451  max_absolute_error=1965.7087
+CANO (CANO): 100%|██████████| 58/58 [00:03<00:00, 16.21case/s]
+
+[run complete] CANO: cases=58, points=580000, inference_seconds=3.2508681
+
+======================== MODEL RESULT: CANO ========================
+{
+  "label": "CANO",
+  "model": "CANO",
+  "task": "surface_pressure",
+  "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/config_CANO.yml",
+  "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/experiment_DrivAerStar_CANO/best_model_CANO_surface_pressure_20261101_1301.pth",
+  "test_case_ids": {
+    "count": 58,
+    "values": [
+      "620",
+      "582",
+      "913",
+      "1088",
+      "1232",
+      "1218",
+      "479",
+      "1277",
+      "432",
+      "794",
+      "700",
+      "358",
+      "412",
+      "633",
+      "908",
+      "802",
+      "431",
+      "934",
+      "529",
+      "1096",
+      "356",
+      "758",
+      "883",
+      "903",
+      "473",
+      "936",
+      "458",
+      "1298",
+      "869",
+      "679",
+      "573",
+      "1237",
+      "876",
+      "1297",
+      "578",
+      "51",
+      "776",
+      "1076",
+      "684",
+      "1018",
+      "654",
+      "90",
+      "1184",
+      "707",
+      "682",
+      "463",
+      "93",
+      "95",
+      "1025",
+      "442",
+      "1294",
+      "480",
+      "550",
+      "690",
+      "725",
+      "773",
+      "87",
+      "507"
+    ]
+  },
+  "test_cases": 58,
+  "test_points": 580000,
+  "normalized_mse": 0.058209744210078795,
+  "physical_metrics": {
+    "overall": {
+      "relative_l2": 0.229046622035489,
+      "r2": 0.9344429115205406,
+      "mae": 33.55588602869757,
+      "rmse": 68.55787414214329,
+      "nrmse_std": 0.25604118512352536,
+      "nrmse_range": 0.011773712818330388,
+      "bias": 0.2913807459732582,
+      "pearson_r": 0.9666862193465712,
+      "max_absolute_error": 2512.512451171875
+    },
+    "components": {
+      "pressure": {
+        "relative_l2": 0.229046622035489,
+        "r2": 0.9344429115205406,
+        "mae": 33.55588602869757,
+        "rmse": 68.55787414214329,
+        "nrmse_std": 0.25604118512352536,
+        "nrmse_range": 0.011773712818330388,
+        "bias": 0.2913807459732582,
+        "pearson_r": 0.9666862193465712,
+        "max_absolute_error": 2512.512451171875
+      }
+    },
+    "case_equal_weighted": {
+      "relative_l2": {
+        "mean": 0.22823260939931397,
+        "std": 0.020995671115227422,
+        "median": 0.22545241862591414,
+        "p95": 0.2675411180011479,
+        "worst": 0.2898181092510534
+      },
+      "r2": {
+        "mean": 0.9342794260680861,
+        "std": 0.011463187704095877,
+        "median": 0.9364131007275809,
+        "p95": 0.9484280534604189,
+        "worst": 0.8952346963733855
+      },
+      "mae": {
+        "mean": 33.55588602869757,
+        "std": 3.269921355735171,
+        "median": 32.838143957900996,
+        "p95": 39.458483172569274,
+        "worst": 45.676102996063236
+      },
+      "rmse": {
+        "mean": 68.24918526378904,
+        "std": 6.55528102051232,
+        "median": 67.01513463356986,
+        "p95": 80.31856376073735,
+        "worst": 89.17850642089249
+      },
+      "bias": {
+        "mean": 0.2913807459732584,
+        "std": 4.781259366641799,
+        "median": -0.44058161392211914,
+        "p95": 9.289761311569212,
+        "worst": 11.203845890045166
+      },
+      "pearson_r": {
+        "mean": 0.9668438049278408,
+        "std": 0.005807007172744843,
+        "median": 0.9679280193384805,
+        "p95": 0.9739221227483619,
+        "worst": 0.9479301882075195
+      },
+      "max_absolute_error": {
+        "mean": 1413.8619526830212,
+        "std": 360.7287603033809,
+        "median": 1339.8920288085938,
+        "p95": 2228.3010955810546,
+        "worst": 2512.512451171875
+      }
+    },
+    "relative_l2_bootstrap_ci95": {
+      "mean": 0.22823260939931397,
+      "lower": 0.22328541553287504,
+      "upper": 0.23361192925263372,
+      "confidence": 0.95,
+      "bootstrap_samples": 2000
+    }
+  },
+  "efficiency": {
+    "parameter_count": 5006657,
+    "trainable_parameter_count": 5006657,
+    "checkpoint_size_mb": 19.16047954559326,
+    "device": "cuda",
+    "amp_enabled": true,
+    "inference_seconds": 3.2508681416511536,
+    "milliseconds_per_case": 56.04945071812334,
+    "points_per_second": 178413.8804551486,
+    "peak_cuda_memory_gb": 0.16922283172607422
+  }
+}
+
+======================== FLATTENED YAML: RETO_plus_v2 ========================
+{
+  "exp": "DrivAerStar_RETO_plus_v2",
+  "model_name": "RETO_plus_v2",
+  "predicted_feature_name": "surface_pressure",
+  "phase": "restart_train",
+  "space_dim": 3,
+  "out_dim": 1,
+  "n_layers": 8,
+  "n_hidden": 256,
+  "dropout": 0.0,
+  "act": "gelu",
+  "fun_dim": 0,
+  "time_input": false,
+  "unified_pos": false,
+  "isregular": false,
+  "n_head": 8,
+  "mlp_ratio": 2,
+  "key_ratio": 1,
+  "cluster_num": 64,
+  "cluster_temperature_init": 1.0,
+  "layer_scale_init": 0.1,
+  "num_position_frequencies": 6,
+  "sincos_max_wavelength": 10000,
+  "checkpoint_segment_size": 2,
+  "checkpoint_num_blocks": 6,
+  "num_epochs": 3,
+  "eval_freq": 1,
+  "learning_rate": 0.001,
+  "batch_size": 1,
+  "shuffle": true,
+  "data_path": "/data/zhangbojun/DrivAerStar/pklFile_10k",
+  "selection_mode": "random",
+  "selection_seed": 42,
+  "train_ratio": 0.6,
+  "val_ratio": 0.3,
+  "test_ratio": 0.1
+}
+Per-file data root(s): /data/zhangbojun/DrivAerStar/pklFile_10k
+Data split:
+  - Training: 0 simulations (indices: [])
+  - Validation: 0 simulations (indices: [])
+  - Testing: 58 simulations (indices: [620, 582, 913, 1088, 1232, 1218, 479, 1277, 432, 794, 700, 358, 412, 633, 908, 802, 431, 934, 529, 1096, 356, 758, 883, 903, 473, 936, 458, 1298, 869, 679, 573, 1237, 876, 1297, 578, 51, 776, 1076, 684, 1018, 654, 90, 1184, 707, 682, 463, 93, 95, 1025, 442, 1294, 480, 550, 690, 725, 773, 87, 507])
+  - Predicting: surface_pressure
+Traceback (most recent call last):
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/evaluate_models.py", line 235, in <module>
+    raise SystemExit(main())
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/evaluate_models.py", line 154, in main
+    summary, rows, selected_case = evaluate_run(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/inference.py", line 114, in evaluate_run
+    load_checkpoint(model, checkpoint, expected_model_name=model_name)
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerStar/postprocess/model_registry.py", line 129, in load_checkpoint
+    raise FileNotFoundError(f"Checkpoint not found: {path}")
+FileNotFoundError: Checkpoint not found: experiment_DrivAerStar_RETO_plus_v2/best_model_RETO_plus_v2_surface_pressure_20261105_0915.pth.pth
