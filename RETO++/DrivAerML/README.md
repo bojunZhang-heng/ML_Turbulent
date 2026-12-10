@@ -6,6 +6,7 @@
 
 # cuda 1 pressure RETO 复现
 379072 1210-1146 完全一致
+381211 1210-1257
 
 
 ### DrivAerML pressure 500组

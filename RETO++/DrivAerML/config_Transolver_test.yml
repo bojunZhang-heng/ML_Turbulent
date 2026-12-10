@@ -19,8 +19,8 @@ model:
   unified_pos: false
 attention:
   n_head: 8
-  mlp_ratio: 1.5
-  slice_num: 32
+  mlp_ratio: 2
+  slice_num: 64
 training:
   amp: false
   coordinate_scale: 1000.0
@@ -37,7 +37,7 @@ training:
   plateau_patience: 10
   scheduler_step: 50
   scheduler_gamma: 0.5
-  num_epochs: 200
+  num_epochs: 250
   eval_freq: 1
   learning_rate: 0.001
   batch_size: 1
