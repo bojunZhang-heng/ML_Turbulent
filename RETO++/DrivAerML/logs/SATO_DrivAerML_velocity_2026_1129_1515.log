@@ -1,0 +1,72 @@
+/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+🚀 Starting VTK Data Processing Pipeline
+
+📋 Configuration: config_SATO_volume_velocity.yml
+experiment:
+  exp: DrivAerML_SATO_volume_velocity
+  model_name: SATO
+  predicted_feature_name: volume_velocity
+  phase: restart_train
+model:
+  space_dim: 3
+  out_dim: 3
+  n_layers: 8
+  n_hidden: 256
+  dropout: 0.0
+  act: gelu
+  fun_dim: 0
+attention:
+  n_head: 8
+  mlp_ratio: 2
+  slice_num: 64
+serialization:
+  patch_size: 20
+  shift: 2
+  n_iter: 1
+training:
+  num_epochs: 200
+  eval_freq: 1
+  learning_rate: 0.001
+  batch_size: 1
+  shuffle: true
+data:
+  data_path: /data/zhangbojun/DrivAerML/pklFile_10k/
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+
+
+🔄 Creating data loaders...
+Usable samples in /data/zhangbojun/DrivAerML/pklFile_10k/: 465 (skipped for missing/corrupt task fields: 19)
+Train: 372, Val: 46, Test: 47
+Per-file data root(s): /data/zhangbojun/DrivAerML/pklFile_10k/
+Data split:
+  - Training: 372 simulations (indices: [42, 336, 427, 161, 96, 438, 488, 174, 428, 311, 299, 182, 309, 61, 479, 186, 196, 207, 418, 77, 22, 279, 272, 192, 97, 159, 165, 435, 383, 467, 112, 271, 154, 402, 440, 91, 289, 130, 95, 267, 55, 292, 304, 38, 181, 3, 188, 217, 319, 5, 8, 390, 158, 278, 47, 132, 384, 375, 136, 214, 191, 330, 331, 219, 184, 341, 398, 328, 12, 7, 430, 228, 357, 397, 79, 396, 27, 80, 103, 35, 233, 92, 202, 146, 109, 305, 225, 393, 98, 343, 230, 407, 168, 394, 302, 123, 216, 72, 255, 135, 401, 459, 32, 245, 486, 380, 471, 399, 332, 71, 166, 156, 75, 453, 213, 254, 293, 99, 147, 249, 39, 372, 88, 264, 52, 234, 148, 163, 449, 69, 283, 491, 433, 11, 203, 31, 244, 444, 142, 247, 448, 21, 133, 152, 321, 276, 326, 288, 252, 157, 314, 173, 183, 421, 15, 57, 78, 392, 40, 177, 415, 194, 356, 451, 70, 102, 297, 100, 179, 205, 273, 465, 351, 237, 224, 43, 240, 424, 461, 235, 385, 497, 359, 495, 116, 20, 200, 121, 470, 340, 215, 405, 493, 457, 275, 446, 436, 28, 263, 212, 106, 250, 26, 443, 171, 450, 475, 412, 419, 108, 274, 93, 452, 172, 222, 339, 50, 107, 210, 464, 204, 64, 124, 150, 149, 232, 468, 439, 391, 306, 127, 175, 354, 62, 134, 253, 277, 227, 9, 477, 18, 257, 481, 489, 409, 19, 347, 431, 261, 322, 144, 485, 476, 89, 382, 118, 353, 63, 238, 231, 301, 358, 162, 105, 373, 335, 423, 87, 251, 68, 67, 425, 256, 45, 460, 126, 30, 125, 160, 345, 318, 10, 260, 169, 1, 281, 287, 85, 195, 337, 472, 307, 155, 56, 269, 94, 266, 350, 2, 414, 83, 229, 432, 498, 455, 406, 437, 60, 6, 296, 131, 280, 246, 334, 199, 201, 33, 320, 456, 458, 81, 58, 25, 48, 262, 270, 73, 387, 429, 208, 312, 226, 313, 137, 286, 474, 129, 492, 441, 76, 241, 346, 206, 265, 352, 377, 426, 303, 111, 34, 140, 209, 164, 482, 120, 29, 170, 379, 466, 298, 381, 499, 141, 417, 243, 411, 494, 284, 90, 413, 327, 37])
+  - Validation: 46 simulations (indices: [348, 378, 469, 139, 371, 110, 185, 193, 86, 190, 342, 239, 454, 462, 53, 478, 434, 151, 119, 355, 24, 36, 389, 101, 308, 189, 333, 338, 153, 294, 41, 197, 65, 285, 242, 404, 23, 138, 324, 180, 187, 51, 198, 480, 490, 176])
+  - Testing: 47 simulations (indices: [422, 113, 82, 463, 178, 483, 386, 84, 445, 420, 4, 447, 145, 315, 236, 115, 220, 487, 388, 349, 395, 104, 300, 14, 323, 268, 122, 114, 49, 16, 17, 223, 317, 46, 290, 496, 374, 54, 408, 74, 117, 128, 143, 410, 13, 59, 344])
+  - Predicting: volume_velocity
+
+🏗️  Creating model...
+Model parameters: 5978443
+
+🎯 Starting training...
+Using device: cuda
+AMP enabled with dtype=torch.bfloat16
+Starting training for 200 epochs (model_name='SATO')...
+Scaling normalized surface/volume XYZ before model input: coordinate_scale=1000
+Saving independent best checkpoints for val_loss and relative_error
+Epoch 1/200 - Train:   0%|          | 0/372 [00:00<?, ?batch/s]                                                               Traceback (most recent call last):
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/main.py", line 449, in <module>
+    main()
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/main.py", line 394, in main
+    history = train(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/utils/ml_SATO.py", line 371, in train
+    order, inverse = pos_to_order_inverse_index(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/SATO_dataset/Dataset.py", line 34, in pos_to_order_inverse_index
+    point.serialization(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/SATO_dataset/serialize.py", line 77, in serialization
+    assert depth <= 16
+AssertionError

@@ -1,0 +1,50 @@
+/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+🚀 Starting VTK Data Processing Pipeline
+
+📋 Configuration: config_SATO_surface_pressure.yml
+experiment:
+  exp: DrivAerML_SATO_surface_pressure
+  model_name: SATO
+  predicted_feature_name: surface_pressure
+  phase: restart_train
+model:
+  space_dim: 3
+  out_dim: 1
+  n_layers: 8
+  n_hidden: 256
+  dropout: 0.0
+  act: gelu
+  fun_dim: 0
+attention:
+  n_head: 8
+  mlp_ratio: 2
+  slice_num: 64
+serialization:
+  patch_size: 20
+  shift: 2
+  n_iter: 1
+training:
+  num_epochs: 200
+  eval_freq: 1
+  learning_rate: 0.001
+  batch_size: 1
+  shuffle: true
+data:
+  data_path: /Users/zhangbojun/ML_Turbulent/preprocess/drivaerML_N100_000_v2
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.6
+  val_ratio: 0.3
+  test_ratio: 0.1
+
+
+🔄 Creating data loaders...
+Traceback (most recent call last):
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/main.py", line 507, in <module>
+    main()
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/main.py", line 179, in main
+    ALL_INDEX, skipped = discover_drivaerml_samples(
+  File "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/dataloader.py", line 44, in discover_drivaerml_samples
+    raise NotADirectoryError(f"DrivAerML data directory not found: {root}")
+NotADirectoryError: DrivAerML data directory not found: /Users/zhangbojun/ML_Turbulent/preprocess/drivaerML_N100_000_v2
