@@ -19,6 +19,7 @@ attention:
   mlp_ratio: 2
   slice_num: 64
 training:
+  amp: false
   coordinate_scale: 1000.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
   training_protocol: adam_onecycle
@@ -39,7 +40,7 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  data_path: /data/zhangbojun/DrivAerML/pklFile_10k/
+  data_path: /Users/zhangbojun/ML_Turbulent/preprocess/DrivAerML/DrivAerML_paperScale_N10k
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.8

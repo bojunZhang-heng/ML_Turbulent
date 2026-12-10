@@ -34,6 +34,7 @@ checkpoint:
   checkpoint_num_blocks: 6
 
 training:
+  amp: false
   coordinate_scale: 1000.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
   training_protocol: adam_onecycle

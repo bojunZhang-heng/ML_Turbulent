@@ -21,6 +21,7 @@ serialization:
   shift: 2
   n_iter: 1
 training:
+  amp: false
   coordinate_scale: 1000.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
   training_protocol: adam_onecycle

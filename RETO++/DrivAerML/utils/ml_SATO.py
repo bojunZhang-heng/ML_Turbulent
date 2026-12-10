@@ -256,16 +256,27 @@ def forward_model(model_name, model, coorf, raw_coords, seg_matrix, order, inver
     raise ValueError(f"Model name {model_name} not supported")
 
 
-def configure_amp(device):
-    amp_enabled = device.type == "cuda"
+def configure_amp(device, amp_enabled=False):
+    """Configure automatic mixed precision (AMP).
+
+    ``amp_enabled`` is the master switch, driven by the yml ``training.amp``
+    option through ``main.py``. It defaults to ``False`` so training runs in
+    plain float32, matching the RETO reference (RETO casts every tensor to
+    ``torch.float32`` and uses no AMP). When enabled on CUDA, bfloat16 is
+    preferred and falls back to float16 with ``GradScaler``.
+    """
+    amp_enabled = bool(amp_enabled) and device.type == "cuda"
+    if not amp_enabled:
+        return False, torch.float32, GradScaler(device="cuda", enabled=False)
+
     amp_dtype = (
         torch.bfloat16
-        if amp_enabled and torch.cuda.is_bf16_supported()
+        if torch.cuda.is_bf16_supported()
         else torch.float16
     )
     scaler = GradScaler(
         device="cuda",
-        enabled=amp_enabled and amp_dtype == torch.float16,
+        enabled=amp_dtype == torch.float16,
     )
     return amp_enabled, amp_dtype, scaler
 
@@ -391,9 +402,13 @@ def train(model_name, model, train_loader, val_loader,
     """
     device = select_device()
     print(f"Using device: {device}")
-    amp_enabled, amp_dtype, scaler = configure_amp(device)
+    amp_enabled, amp_dtype, scaler = configure_amp(
+        device, amp_enabled=getattr(args, "amp", False)
+    )
     if amp_enabled:
         print(f"AMP enabled with dtype={amp_dtype}")
+    else:
+        print("AMP disabled (float32, matching the RETO reference)")
 
     model = model.float().to(device)
     criterion = nn.MSELoss()
@@ -616,7 +631,7 @@ def train(model_name, model, train_loader, val_loader,
 
 def test(model_name, model, test_loader, normalization_scalars,
          model_path="models/best_model.pth", predicted_feature_name="pressure",
-         coordinate_scale=1000.0):
+         coordinate_scale=1000.0, amp_enabled=False):
     """
     Test the trained model on test data.
 
@@ -630,7 +645,7 @@ def test(model_name, model, test_loader, normalization_scalars,
         dict: Test results
     """
     device = select_device()
-    amp_enabled, amp_dtype, _ = configure_amp(device)
+    amp_enabled, amp_dtype, _ = configure_amp(device, amp_enabled=amp_enabled)
 
     # Load the best model
     if os.path.exists(model_path):
