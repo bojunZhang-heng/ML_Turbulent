@@ -63,12 +63,12 @@ class AbuptCollator(MultiStageCollator):
 #                    mean=stats.volume_pMeanTrim_mean,
 #                    std=stats.volume_pMeanTrim_std,
 #                ),
-                # normalize volume velocity
-                MomentNormalizationPreprocessor(
-                    item="volume_velocity",
-                    mean=stats.volume_velocity_mean,
-                    std=stats.volume_velocity_std,
-                ),
+                # normalize volume velocity  (不用体速度，注释掉)
+#                MomentNormalizationPreprocessor(
+#                    item="volume_velocity",
+#                    mean=stats.volume_velocity_mean,
+#                    std=stats.volume_velocity_std,
+#                ),
                 # normalize volume vorticity
 #                MomentNormalizationPreprocessor(
 #                    item="volume_vorticity",
@@ -120,14 +120,15 @@ class AbuptCollator(MultiStageCollator):
 #                    to_prefix_midfix_postfix=lambda item: item.split("_") if len(item.split("_")) == 3 else [None] * 3,
 #                    seed=None if seed is None else seed + 4,
 #                ),
-                AnchorPointSamplingPreprocessor(
-                    items={"volume_position", "volume_velocity"},
-                    num_points=num_volume_anchor_points,
-                    keep_queries=use_query_positions,
-                    to_prefix_and_postfix=to_prefix_and_postfix,  # 使用定义的函数
-                    to_prefix_midfix_postfix=to_prefix_midfix_postfix,  # 使用定义的函数
-                    seed=None if seed is None else seed + 4,
-                ),
+                # 体场锚点采样注释掉（不用体坐标）
+#                AnchorPointSamplingPreprocessor(
+#                    items={"volume_position", "volume_velocity"},
+#                    num_points=num_volume_anchor_points,
+#                    keep_queries=use_query_positions,
+#                    to_prefix_and_postfix=to_prefix_and_postfix,
+#                    to_prefix_midfix_postfix=to_prefix_midfix_postfix,
+#                    seed=None if seed is None else seed + 4,
+#                ),
             ],
             collators=[
                 # collate geometry positions (remains sparse for supernode_pooling)
@@ -142,24 +143,23 @@ class AbuptCollator(MultiStageCollator):
                     position_item="surface_anchor_position",
                     target_items=["surface_anchor_pressure", "surface_anchor_wallshearstress"],
                 ),
-                # collate volume data
-                FieldDecoderCollator(
-                    position_item="volume_anchor_position",
-                #    target_items=["volume_anchor_pMeanTrim", "volume_anchor_velocity", "volume_anchor_vorticity"],
-                    target_items=["volume_anchor_velocity"],
-                ),
+                # collate volume data  (注释掉，不用体场)
+#                FieldDecoderCollator(
+#                    position_item="volume_anchor_position",
+#                    target_items=["volume_anchor_velocity"],
+#                ),
                 # collate auxiliary data
                 FieldDecoderCollator(
                     position_item="surface_query_position",
                     target_items=["surface_query_pressure", "surface_query_wallshearstress"],
                     optional=True,
                 ),
-                FieldDecoderCollator(
-                    position_item="volume_query_position",
-             #       target_items=["volume_query_pMeanTrim", "volume_query_velocity", "volume_query_vorticity"],
-                    target_items=["volume_query_velocity"],
-                    optional=True,
-                ),
+                # 体 query collator 注释掉（不用体场）
+#                FieldDecoderCollator(
+#                    position_item="volume_query_position",
+#                    target_items=["volume_query_velocity"],
+#                    optional=True,
+#                ),
             ],
             postprocessors=[],
             dataset=dataset,
