@@ -13,6 +13,9 @@
 1209-1125 完全一致
 1209-1039 数据集归一化尺度不一致，其余完全一致
 
+# cuda 1 pressure RETO 复现
+386605 Transolver npy格式数据集
+
 ### DrivAerML pressure 500组
 #### 100k
 0.135239 best_model_RETO_plus_surface_pressure_20261101_1229.pth

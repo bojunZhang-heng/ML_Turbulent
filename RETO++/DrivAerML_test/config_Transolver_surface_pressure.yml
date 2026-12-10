@@ -37,13 +37,14 @@ training:
   plateau_patience: 10
   scheduler_step: 50
   scheduler_gamma: 0.5
-  num_epochs: 200
+  num_epochs: 250
   eval_freq: 1
   learning_rate: 0.001
   batch_size: 1
   shuffle: true
 data:
-  data_path: /Users/zhangbojun/ML_Turbulent/preprocess/DrivAerML/DrivAerML_run_10k
+  #data_path: /Users/zhangbojun/ML_Turbulent/preprocess/DrivAerML/DrivAerML_run_10k
+  data_path: /data/zhangbojun/DrivAerML/DrivAerML_run_10k
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.8
