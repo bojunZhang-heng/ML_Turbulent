@@ -1,0 +1,53 @@
+# Auto-generated task configuration for DrivAerML.
+# Model: SATO; task: surface_pressure; input XYZ -> 1 output channel(s).
+# Run from RETO++/DrivAerML: python main.py --config config_SATO_surface_pressure.yml
+
+experiment:
+  exp: DrivAerML_SATO_surface_pressure
+  model_name: SATO
+  predicted_feature_name: surface_pressure
+  phase: restart_train
+model:
+  space_dim: 3
+  out_dim: 1
+  n_layers: 8
+  n_hidden: 256
+  dropout: 0.0
+  act: gelu
+  fun_dim: 0
+attention:
+  n_head: 8
+  mlp_ratio: 2
+  slice_num: 64
+serialization:
+  patch_size: 20
+  shift: 2
+  n_iter: 1
+training:
+  amp: false
+  coordinate_scale: 1000.0
+  # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
+  training_protocol: adam_onecycle
+  weight_decay: 0.0
+  min_learning_rate: 1.0e-6
+  warmup_epochs: 10
+  warmup_start_factor: 0.1
+  onecycle_pct_start: 0.3
+  onecycle_div_factor: 25.0
+  onecycle_final_div_factor: 1000.0
+  plateau_factor: 0.5
+  plateau_patience: 10
+  scheduler_step: 30
+  scheduler_gamma: 0.5
+  num_epochs: 200
+  eval_freq: 1
+  learning_rate: 0.001
+  batch_size: 1
+  shuffle: true
+data:
+  data_path: /data/zhangbojun/DrivAerML/pklFile_10k/
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1

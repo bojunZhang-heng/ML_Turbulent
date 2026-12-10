@@ -1,0 +1,902 @@
+{
+  "models": {
+    "RETO_plus_v2": {
+      "label": "RETO_plus_v2",
+      "model": "RETO_plus_v2",
+      "task": "surface_pressure",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/config_RETO_plus_v2_surface_pressure.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/experiment_DrivAerML_RETO_plus_v2_surface_pressure/best_model_RETO_plus_v2_surface_pressure_20261116_0941_relative_error.pth",
+      "test_case_ids": [
+        "406",
+        "111",
+        "80",
+        "464",
+        "176",
+        "484",
+        "371",
+        "82",
+        "428",
+        "404",
+        "4",
+        "461",
+        "430",
+        "143",
+        "310",
+        "234",
+        "113",
+        "217",
+        "487",
+        "373",
+        "344",
+        "381",
+        "102",
+        "296",
+        "14",
+        "318",
+        "264",
+        "120",
+        "112",
+        "48",
+        "16",
+        "17",
+        "220",
+        "311",
+        "45",
+        "286",
+        "472",
+        "497",
+        "358",
+        "53",
+        "392",
+        "72",
+        "115",
+        "126",
+        "141",
+        "394",
+        "13",
+        "58",
+        "339"
+      ],
+      "test_cases": 49,
+      "test_points": 490000,
+      "normalized_mse": 1.2310452367665816,
+      "input_coordinate_scale": 1000.0,
+      "physical_metrics": {
+        "overall": {
+          "relative_l2": 0.8491449892322825,
+          "r2": -0.2498620834324723,
+          "mae": 208.9548622057545,
+          "rmse": 299.0004732336638,
+          "nrmse_std": 1.1179723088844697,
+          "nrmse_range": 0.08793288789227457,
+          "bias": -53.52829331129424,
+          "pearson_r": 0.17561437347250208,
+          "max_absolute_error": 2236.1932525634766
+        },
+        "components": {
+          "pressure": {
+            "relative_l2": 0.8491449892322825,
+            "r2": -0.2498620834324723,
+            "mae": 208.9548622057545,
+            "rmse": 299.0004732336638,
+            "nrmse_std": 1.1179723088844697,
+            "nrmse_range": 0.08793288789227457,
+            "bias": -53.52829331129424,
+            "pearson_r": 0.17561437347250208,
+            "max_absolute_error": 2236.1932525634766
+          }
+        },
+        "case_equal_weighted": {
+          "relative_l2": {
+            "mean": 0.8480488397982155,
+            "std": 0.056607970183488884,
+            "median": 0.8364552012722906,
+            "p95": 0.9114078404240238,
+            "worst": 1.1388858236760595
+          },
+          "r2": {
+            "mean": -0.2520921258704543,
+            "std": 0.16751195570983873,
+            "median": -0.2335357557142217,
+            "p95": -0.10847186803825733,
+            "worst": -1.190710670333325
+          },
+          "mae": {
+            "mean": 208.95486220575452,
+            "std": 21.9692907438534,
+            "median": 205.94854103469848,
+            "p95": 236.0236681134033,
+            "worst": 312.1005647598267
+          },
+          "rmse": {
+            "mean": 298.218004406054,
+            "std": 21.841253617131155,
+            "median": 297.19051811037286,
+            "p95": 332.44941332138296,
+            "worst": 397.2635312246567
+          },
+          "bias": {
+            "mean": -53.528293311294235,
+            "std": 49.293515448739704,
+            "median": -54.703386448669434,
+            "p95": 23.27650355468747,
+            "worst": 54.18997168426514
+          },
+          "pearson_r": {
+            "mean": 0.18319533559625892,
+            "std": 0.041285690652128566,
+            "median": 0.19104188719952983,
+            "p95": 0.2362011021852932,
+            "worst": 0.07591681644061772
+          },
+          "max_absolute_error": {
+            "mean": 1771.0777692210918,
+            "std": 178.3440639135361,
+            "median": 1752.1341552734375,
+            "p95": 2089.336502075195,
+            "worst": 2236.1932525634766
+          }
+        },
+        "relative_l2_bootstrap_ci95": {
+          "mean": 0.8480488397982155,
+          "lower": 0.8337644413701317,
+          "upper": 0.8663933886889096,
+          "confidence": 0.95,
+          "bootstrap_samples": 2000
+        }
+      },
+      "efficiency": {
+        "parameter_count": 4873665,
+        "trainable_parameter_count": 4873665,
+        "checkpoint_size_mb": 18.656232833862305,
+        "device": "cuda",
+        "amp_enabled": true,
+        "inference_seconds": 1.9180730618536472,
+        "milliseconds_per_case": 39.14434820109484,
+        "points_per_second": 255464.72120642712,
+        "peak_cuda_memory_gb": 0.19708967208862305
+      }
+    },
+    "CANO": {
+      "label": "CANO",
+      "model": "CANO",
+      "task": "surface_pressure",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/config_CANO_surface_pressure.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/experiment_DrivAerML_CANO_surface_pressure/best_model_CANO_surface_pressure_20261115_2002_relative_error.pth",
+      "test_case_ids": [
+        "406",
+        "111",
+        "80",
+        "464",
+        "176",
+        "484",
+        "371",
+        "82",
+        "428",
+        "404",
+        "4",
+        "461",
+        "430",
+        "143",
+        "310",
+        "234",
+        "113",
+        "217",
+        "487",
+        "373",
+        "344",
+        "381",
+        "102",
+        "296",
+        "14",
+        "318",
+        "264",
+        "120",
+        "112",
+        "48",
+        "16",
+        "17",
+        "220",
+        "311",
+        "45",
+        "286",
+        "472",
+        "497",
+        "358",
+        "53",
+        "392",
+        "72",
+        "115",
+        "126",
+        "141",
+        "394",
+        "13",
+        "58",
+        "339"
+      ],
+      "test_cases": 49,
+      "test_points": 490000,
+      "normalized_mse": 1.8261280811543368,
+      "input_coordinate_scale": 1000.0,
+      "physical_metrics": {
+        "overall": {
+          "relative_l2": 1.0342141095331094,
+          "r2": -0.8540408886282336,
+          "mae": 304.7143418541266,
+          "rmse": 364.1669115364023,
+          "nrmse_std": 1.361631700801738,
+          "nrmse_range": 0.10709765058191562,
+          "bias": -248.69664187642312,
+          "pearson_r": 0.1420521330856593,
+          "max_absolute_error": 1987.7615966796875
+        },
+        "components": {
+          "pressure": {
+            "relative_l2": 1.0342141095331094,
+            "r2": -0.8540408886282336,
+            "mae": 304.7143418541266,
+            "rmse": 364.1669115364023,
+            "nrmse_std": 1.361631700801738,
+            "nrmse_range": 0.10709765058191562,
+            "bias": -248.69664187642312,
+            "pearson_r": 0.1420521330856593,
+            "max_absolute_error": 1987.7615966796875
+          }
+        },
+        "case_equal_weighted": {
+          "relative_l2": {
+            "mean": 1.0372671670269529,
+            "std": 0.05743323502951911,
+            "median": 1.0451902166844724,
+            "p95": 1.1167522916368442,
+            "worst": 1.1423655789305198
+          },
+          "r2": {
+            "mean": -0.8681947533082516,
+            "std": 0.1536990666909016,
+            "median": -0.8801417005945273,
+            "p95": -0.5712548031325559,
+            "worst": -1.1291824326544608
+          },
+          "mae": {
+            "mean": 304.7143418541266,
+            "std": 8.572629000678885,
+            "median": 305.52491808929443,
+            "p95": 317.1103495956421,
+            "worst": 318.6360025756836
+          },
+          "rmse": {
+            "mean": 364.0939329875553,
+            "std": 7.365776097878145,
+            "median": 365.353410408353,
+            "p95": 373.7778921141831,
+            "worst": 378.54362391191347
+          },
+          "bias": {
+            "mean": -248.69664187642314,
+            "std": 14.358725780545342,
+            "median": -250.6288868736267,
+            "p95": -220.17538848037725,
+            "worst": -208.69249255905152
+          },
+          "pearson_r": {
+            "mean": 0.14274892499927264,
+            "std": 0.040006799136198666,
+            "median": 0.1384308372668081,
+            "p95": 0.22255838127898964,
+            "worst": 0.0761775913224165
+          },
+          "max_absolute_error": {
+            "mean": 1587.4173714773995,
+            "std": 155.3571985137217,
+            "median": 1596.8399047851562,
+            "p95": 1821.0100952148437,
+            "worst": 1987.7615966796875
+          }
+        },
+        "relative_l2_bootstrap_ci95": {
+          "mean": 1.0372671670269529,
+          "lower": 1.0211691308584163,
+          "upper": 1.053650271729089,
+          "confidence": 0.95,
+          "bootstrap_samples": 2000
+        }
+      },
+      "efficiency": {
+        "parameter_count": 5006657,
+        "trainable_parameter_count": 5006657,
+        "checkpoint_size_mb": 19.162900924682617,
+        "device": "cuda",
+        "amp_enabled": true,
+        "inference_seconds": 1.768039744347334,
+        "milliseconds_per_case": 36.082443762190486,
+        "points_per_second": 277143.0911361565,
+        "peak_cuda_memory_gb": 0.16922283172607422
+      }
+    },
+    "LinearNO": {
+      "label": "LinearNO",
+      "model": "LinearNO",
+      "task": "surface_pressure",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/config_LinearNO_surface_pressure.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/experiment_DrivAerML_LinearNO_surface_pressure/best_model_LinearNO_surface_pressure_20261115_2002_relative_error.pth",
+      "test_case_ids": [
+        "406",
+        "111",
+        "80",
+        "464",
+        "176",
+        "484",
+        "371",
+        "82",
+        "428",
+        "404",
+        "4",
+        "461",
+        "430",
+        "143",
+        "310",
+        "234",
+        "113",
+        "217",
+        "487",
+        "373",
+        "344",
+        "381",
+        "102",
+        "296",
+        "14",
+        "318",
+        "264",
+        "120",
+        "112",
+        "48",
+        "16",
+        "17",
+        "220",
+        "311",
+        "45",
+        "286",
+        "472",
+        "497",
+        "358",
+        "53",
+        "392",
+        "72",
+        "115",
+        "126",
+        "141",
+        "394",
+        "13",
+        "58",
+        "339"
+      ],
+      "test_cases": 49,
+      "test_points": 490000,
+      "normalized_mse": 1.6069291414221938,
+      "input_coordinate_scale": 1000.0,
+      "physical_metrics": {
+        "overall": {
+          "relative_l2": 0.9701596501577878,
+          "r2": -0.6314914672615513,
+          "mae": 258.8483950767984,
+          "rmse": 341.6120900291078,
+          "nrmse_std": 1.2772985035854194,
+          "nrmse_range": 0.10046451529091803,
+          "bias": 191.93156202433062,
+          "pearson_r": 0.2014658447547868,
+          "max_absolute_error": 2673.053955078125
+        },
+        "components": {
+          "pressure": {
+            "relative_l2": 0.9701596501577878,
+            "r2": -0.6314914672615513,
+            "mae": 258.8483950767984,
+            "rmse": 341.6120900291078,
+            "nrmse_std": 1.2772985035854194,
+            "nrmse_range": 0.10046451529091803,
+            "bias": 191.93156202433062,
+            "pearson_r": 0.2014658447547868,
+            "max_absolute_error": 2673.053955078125
+          }
+        },
+        "case_equal_weighted": {
+          "relative_l2": {
+            "mean": 0.9704135375275724,
+            "std": 0.022178545033254508,
+            "median": 0.9702422434732259,
+            "p95": 1.004309163171631,
+            "worst": 1.013357993671488
+          },
+          "r2": {
+            "mean": -0.6349323195589173,
+            "std": 0.06255730171636904,
+            "median": -0.628487007193731,
+            "p95": -0.5337774127024995,
+            "worst": -0.7635548122519047
+          },
+          "mae": {
+            "mean": 258.8483950767984,
+            "std": 12.710004383723092,
+            "median": 257.6670436233521,
+            "p95": 281.88409889373776,
+            "worst": 301.0225138298035
+          },
+          "rmse": {
+            "mean": 341.30357949125977,
+            "std": 14.665469182829462,
+            "median": 339.471615098472,
+            "p95": 364.4977400020211,
+            "worst": 375.80854289968636
+          },
+          "bias": {
+            "mean": 191.9315620243306,
+            "std": 15.663657628809533,
+            "median": 189.11250740890503,
+            "p95": 223.58899807693473,
+            "worst": 236.24665753555297
+          },
+          "pearson_r": {
+            "mean": 0.20229849571062897,
+            "std": 0.0452154056817608,
+            "median": 0.19800885094858003,
+            "p95": 0.29150313541705003,
+            "worst": 0.11954025822079684
+          },
+          "max_absolute_error": {
+            "mean": 2076.921872820173,
+            "std": 191.5753273400955,
+            "median": 2050.794387817383,
+            "p95": 2366.6382904052734,
+            "worst": 2673.053955078125
+          }
+        },
+        "relative_l2_bootstrap_ci95": {
+          "mean": 0.9704135375275724,
+          "lower": 0.963814894010925,
+          "upper": 0.976783585812089,
+          "confidence": 0.95,
+          "bootstrap_samples": 2000
+        }
+      },
+      "efficiency": {
+        "parameter_count": 3849601,
+        "trainable_parameter_count": 3849601,
+        "checkpoint_size_mb": 14.750627517700195,
+        "device": "cuda",
+        "amp_enabled": true,
+        "inference_seconds": 1.5138157941401005,
+        "milliseconds_per_case": 30.894199880410213,
+        "points_per_second": 323685.3531960517,
+        "peak_cuda_memory_gb": 0.09226465225219727
+      }
+    },
+    "Transolver": {
+      "label": "Transolver",
+      "model": "Transolver",
+      "task": "surface_pressure",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/config_Transolver_surface_pressure.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/experiment_DrivAerML_Transolver_surface_pressure/best_model_Transolver_surface_pressure_20261116_0941_relative_error.pth",
+      "test_case_ids": [
+        "406",
+        "111",
+        "80",
+        "464",
+        "176",
+        "484",
+        "371",
+        "82",
+        "428",
+        "404",
+        "4",
+        "461",
+        "430",
+        "143",
+        "310",
+        "234",
+        "113",
+        "217",
+        "487",
+        "373",
+        "344",
+        "381",
+        "102",
+        "296",
+        "14",
+        "318",
+        "264",
+        "120",
+        "112",
+        "48",
+        "16",
+        "17",
+        "220",
+        "311",
+        "45",
+        "286",
+        "472",
+        "497",
+        "358",
+        "53",
+        "392",
+        "72",
+        "115",
+        "126",
+        "141",
+        "394",
+        "13",
+        "58",
+        "339"
+      ],
+      "test_cases": 49,
+      "test_points": 490000,
+      "normalized_mse": 1.0071600366709184,
+      "input_coordinate_scale": 1000.0,
+      "physical_metrics": {
+        "overall": {
+          "relative_l2": 0.7680581233671255,
+          "r2": -0.0225547360108318,
+          "mae": 181.83571158072024,
+          "rmse": 270.44820998750527,
+          "nrmse_std": 1.0112144856610945,
+          "nrmse_range": 0.07953596819531773,
+          "bias": 7.517147099973718,
+          "pearson_r": -0.021919420181590637,
+          "max_absolute_error": 2358.4163513183594
+        },
+        "components": {
+          "pressure": {
+            "relative_l2": 0.7680581233671255,
+            "r2": -0.0225547360108318,
+            "mae": 181.83571158072024,
+            "rmse": 270.44820998750527,
+            "nrmse_std": 1.0112144856610945,
+            "nrmse_range": 0.07953596819531773,
+            "bias": 7.517147099973718,
+            "pearson_r": -0.021919420181590637,
+            "max_absolute_error": 2358.4163513183594
+          }
+        },
+        "case_equal_weighted": {
+          "relative_l2": {
+            "mean": 0.7687070517005139,
+            "std": 0.013105295883682873,
+            "median": 0.7697015413478336,
+            "p95": 0.7859680571014808,
+            "worst": 0.7965880718014796
+          },
+          "r2": {
+            "mean": -0.025435866074635823,
+            "std": 0.008141489089437827,
+            "median": -0.024718939554764674,
+            "p95": -0.012995418758006246,
+            "worst": -0.0542878340545867
+          },
+          "mae": {
+            "mean": 181.83571158072024,
+            "std": 6.596351837032332,
+            "median": 181.4583474281311,
+            "p95": 196.64771408523555,
+            "worst": 200.7785556968689
+          },
+          "rmse": {
+            "mean": 270.2985597469776,
+            "std": 9.088937098209696,
+            "median": 269.5017648631164,
+            "p95": 287.9995146616113,
+            "worst": 293.00812567173375
+          },
+          "bias": {
+            "mean": 7.517147099973718,
+            "std": 14.92832314821793,
+            "median": 5.264044618988037,
+            "p95": 35.89338687515253,
+            "worst": 53.930908838653565
+          },
+          "pearson_r": {
+            "mean": -0.02240768612051324,
+            "std": 0.029015365503096007,
+            "median": -0.02454853863997189,
+            "p95": 0.025242514651917014,
+            "worst": -0.08212326027381277
+          },
+          "max_absolute_error": {
+            "mean": 1871.5129939488002,
+            "std": 166.47059636649558,
+            "median": 1886.9224243164062,
+            "p95": 2108.7430725097656,
+            "worst": 2358.4163513183594
+          }
+        },
+        "relative_l2_bootstrap_ci95": {
+          "mean": 0.7687070517005139,
+          "lower": 0.765119202397744,
+          "upper": 0.772446436784821,
+          "confidence": 0.95,
+          "bootstrap_samples": 2000
+        }
+      },
+      "efficiency": {
+        "parameter_count": 3866435,
+        "trainable_parameter_count": 3866435,
+        "checkpoint_size_mb": 14.819366455078125,
+        "device": "cuda",
+        "amp_enabled": true,
+        "inference_seconds": 1.2040617782622576,
+        "milliseconds_per_case": 24.572689352290972,
+        "points_per_second": 406955.86293519294,
+        "peak_cuda_memory_gb": 0.11050033569335938
+      }
+    },
+    "SATO": {
+      "label": "SATO",
+      "model": "SATO",
+      "task": "surface_pressure",
+      "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/config_SATO_surface_pressure.yml",
+      "checkpoint": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/experiment_DrivAerML_SATO_surface_pressure/best_model_SATO_surface_pressure_20261120_1704_relative_error.pth",
+      "test_case_ids": [
+        "406",
+        "111",
+        "80",
+        "464",
+        "176",
+        "484",
+        "371",
+        "82",
+        "428",
+        "404",
+        "4",
+        "461",
+        "430",
+        "143",
+        "310",
+        "234",
+        "113",
+        "217",
+        "487",
+        "373",
+        "344",
+        "381",
+        "102",
+        "296",
+        "14",
+        "318",
+        "264",
+        "120",
+        "112",
+        "48",
+        "16",
+        "17",
+        "220",
+        "311",
+        "45",
+        "286",
+        "472",
+        "497",
+        "358",
+        "53",
+        "392",
+        "72",
+        "115",
+        "126",
+        "141",
+        "394",
+        "13",
+        "58",
+        "339"
+      ],
+      "test_cases": 49,
+      "test_points": 490000,
+      "normalized_mse": 1.0915065011160714,
+      "input_coordinate_scale": 1000.0,
+      "physical_metrics": {
+        "overall": {
+          "relative_l2": 0.7995727924476846,
+          "r2": -0.10819045764797419,
+          "mae": 191.6891281006638,
+          "rmse": 281.54513817807117,
+          "nrmse_std": 1.0527062542076848,
+          "nrmse_range": 0.08279945782119232,
+          "bias": 84.62814954446287,
+          "pearson_r": 0.054549934879248,
+          "max_absolute_error": 2406.0499572753906
+        },
+        "components": {
+          "pressure": {
+            "relative_l2": 0.7995727924476846,
+            "r2": -0.10819045764797419,
+            "mae": 191.6891281006638,
+            "rmse": 281.54513817807117,
+            "nrmse_std": 1.0527062542076848,
+            "nrmse_range": 0.08279945782119232,
+            "bias": 84.62814954446287,
+            "pearson_r": 0.054549934879248,
+            "max_absolute_error": 2406.0499572753906
+          }
+        },
+        "case_equal_weighted": {
+          "relative_l2": {
+            "mean": 0.7994555609259729,
+            "std": 0.008262147102478894,
+            "median": 0.8005209473996833,
+            "p95": 0.8104964198327185,
+            "worst": 0.8183944260536956
+          },
+          "r2": {
+            "mean": -0.10977475045402639,
+            "std": 0.0337327581038622,
+            "median": -0.10767815428795124,
+            "p95": -0.06752432701009768,
+            "worst": -0.201815906600314
+          },
+          "mae": {
+            "mean": 191.6891281006638,
+            "std": 10.975856336965544,
+            "median": 190.39196723556518,
+            "p95": 213.6767428926086,
+            "worst": 222.08072856674195
+          },
+          "rmse": {
+            "mean": 281.2616692933987,
+            "std": 12.76173698502677,
+            "median": 280.70749855495234,
+            "p95": 305.8560336258466,
+            "worst": 312.0495162020192
+          },
+          "bias": {
+            "mean": 84.62814954446287,
+            "std": 14.587452599362246,
+            "median": 81.52213865203858,
+            "p95": 112.83040831497186,
+            "worst": 128.91043245315552
+          },
+          "pearson_r": {
+            "mean": 0.05562583508856844,
+            "std": 0.03702701930266481,
+            "median": 0.05840786603186018,
+            "p95": 0.11076305291844425,
+            "worst": -0.050549285802997064
+          },
+          "max_absolute_error": {
+            "mean": 1949.9341176869918,
+            "std": 164.45929153674143,
+            "median": 1936.0951538085938,
+            "p95": 2227.3490631103514,
+            "worst": 2406.0499572753906
+          }
+        },
+        "relative_l2_bootstrap_ci95": {
+          "mean": 0.7994555609259729,
+          "lower": 0.7971316238074296,
+          "upper": 0.8017264676450483,
+          "confidence": 0.95,
+          "bootstrap_samples": 2000
+        }
+      },
+      "efficiency": {
+        "parameter_count": 5977929,
+        "trainable_parameter_count": 5977929,
+        "checkpoint_size_mb": 22.904630661010742,
+        "device": "cuda",
+        "amp_enabled": true,
+        "inference_seconds": 2.674095258116722,
+        "milliseconds_per_case": 54.57337261462698,
+        "points_per_second": 183239.54560432935,
+        "peak_cuda_memory_gb": 0.1376972198486328
+      }
+    }
+  },
+  "paired_relative_l2": {
+    "RETO_plus_v2_minus_CANO": {
+      "mean_difference": -0.18921832722873738,
+      "ci95": [
+        -0.20865460554447152,
+        -0.1696381098977656
+      ],
+      "probability_first_better": 1.0
+    },
+    "RETO_plus_v2_minus_LinearNO": {
+      "mean_difference": -0.122364697729357,
+      "ci95": [
+        -0.1354757158746784,
+        -0.10538110205155213
+      ],
+      "probability_first_better": 1.0
+    },
+    "RETO_plus_v2_minus_Transolver": {
+      "mean_difference": 0.07934178809770147,
+      "ci95": [
+        0.06605148529102998,
+        0.09626679822415696
+      ],
+      "probability_first_better": 0.0
+    },
+    "RETO_plus_v2_minus_SATO": {
+      "mean_difference": 0.04859327887224251,
+      "ci95": [
+        0.03523330843669574,
+        0.06615093453653294
+      ],
+      "probability_first_better": 0.0
+    },
+    "CANO_minus_LinearNO": {
+      "mean_difference": 0.06685362949938037,
+      "ci95": [
+        0.052444086920535815,
+        0.08169276809305719
+      ],
+      "probability_first_better": 0.0
+    },
+    "CANO_minus_Transolver": {
+      "mean_difference": 0.26856011532643886,
+      "ci95": [
+        0.25579277988066235,
+        0.28170033955866375
+      ],
+      "probability_first_better": 0.0
+    },
+    "CANO_minus_SATO": {
+      "mean_difference": 0.23781160610097987,
+      "ci95": [
+        0.22209378568590035,
+        0.2542065508207506
+      ],
+      "probability_first_better": 0.0
+    },
+    "LinearNO_minus_Transolver": {
+      "mean_difference": 0.20170648582705844,
+      "ci95": [
+        0.19638371877287752,
+        0.20705754736009788
+      ],
+      "probability_first_better": 0.0
+    },
+    "LinearNO_minus_SATO": {
+      "mean_difference": 0.17095797660159953,
+      "ci95": [
+        0.16613701866866684,
+        0.17610444825592303
+      ],
+      "probability_first_better": 0.0
+    },
+    "Transolver_minus_SATO": {
+      "mean_difference": -0.030748509225458954,
+      "ci95": [
+        -0.03393244525347753,
+        -0.027475893721135472
+      ],
+      "probability_first_better": 1.0
+    }
+  },
+  "notes": {
+    "physical_units": true,
+    "global_aggregation": "node weighted",
+    "case_aggregation": "each vehicle has equal weight"
+  },
+  "final_test_metrics": {
+    "metric_space": "physical_units",
+    "aggregation": "equal_case_mean",
+    "models": {
+      "RETO_plus_v2": {
+        "relative_l2": 0.8480488397982155,
+        "r2": -0.2520921258704543
+      },
+      "CANO": {
+        "relative_l2": 1.0372671670269529,
+        "r2": -0.8681947533082516
+      },
+      "LinearNO": {
+        "relative_l2": 0.9704135375275724,
+        "r2": -0.6349323195589173
+      },
+      "Transolver": {
+        "relative_l2": 0.7687070517005139,
+        "r2": -0.025435866074635823
+      },
+      "SATO": {
+        "relative_l2": 0.7994555609259729,
+        "r2": -0.10977475045402639
+      }
+    }
+  }
+}

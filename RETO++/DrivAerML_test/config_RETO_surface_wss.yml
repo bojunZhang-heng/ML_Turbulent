@@ -1,0 +1,51 @@
+# Auto-generated task configuration for DrivAerML.
+# Model: RETO; task: surface_wss; input XYZ -> 3 output channel(s).
+# Run from RETO++/DrivAerML: python main.py --config config_RETO_surface_wss.yml
+
+experiment:
+  exp: DrivAerML_RETO_surface_wss
+  model_name: RETO
+  predicted_feature_name: surface_wss
+  phase: restart_train
+model:
+  space_dim: 3
+  out_dim: 3
+  n_layers: 8
+  n_hidden: 256
+  dropout: 0.0
+  act: gelu
+  mlp_ratio: 2
+position_encoding:
+  sincos_max_wavelength: 10000
+  rope_max_wavelength: 10000
+checkpoint:
+  checkpoint_segment_size: 2
+  checkpoint_num_blocks: 6
+training:
+  amp: false
+  coordinate_scale: 1000.0
+  # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
+  training_protocol: adam_onecycle
+  weight_decay: 0.0
+  min_learning_rate: 1.0e-6
+  warmup_epochs: 10
+  warmup_start_factor: 0.1
+  onecycle_pct_start: 0.3
+  onecycle_div_factor: 25.0
+  onecycle_final_div_factor: 1000.0
+  plateau_factor: 0.5
+  plateau_patience: 10
+  scheduler_step: 30
+  scheduler_gamma: 0.5
+  num_epochs: 200
+  eval_freq: 1
+  learning_rate: 0.001
+  batch_size: 1
+  shuffle: true
+data:
+  data_path: /data/zhangbojun/DrivAerML/pklFile_10k/
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
