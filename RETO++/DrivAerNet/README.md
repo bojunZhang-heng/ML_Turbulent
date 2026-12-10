@@ -42,26 +42,33 @@ python main.py --config config_RETO_plus_volume_velocity.yml
 222528 1205-1715 adamw_step 1000倍   效果更好
 222687 1205-1716 adamw_step 1倍
 
+### "cuda 1"  1209-1017 组
+velocity RETO++
+
 ### "cuda 1"  1207-1017 组
 278072 Transolver
 
 ### "cuda 4"  1202-1556 800组
 83818 RETO
-### "cuda 5"  1205 800组
+
+### "cuda 3"  1209-1611 pressure 1600组
+354689 RETO
+
+### "cuda 5"  1205 pressure 800组
 214817
 214818
 214819
 214820
 214821
 
-### "cuda 5"  1205 1600组
+### "cuda 5"  1205 pressure 1600组
 215504
 215505
 215506
 215507
 215508
 
-### "cuda 5"  1205 2400组
+### "cuda 5"  1205 pressure 2400组
 216189
 216190
 216191

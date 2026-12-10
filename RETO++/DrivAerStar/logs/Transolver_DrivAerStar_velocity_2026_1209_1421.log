@@ -1,0 +1,239 @@
+/home/zhangbojun/.conda/envs/pgd-no/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+🚀 Starting VTK Data Processing Pipeline
+
+📋 Configuration: config_Transolver_volume_velocity.yml
+experiment:
+  exp: DrivAerStar_Transolver_volume_velocity
+  model_name: Transolver
+  predicted_feature_name: volume_velocity
+  phase: restart_train
+model:
+  space_dim: 3
+  out_dim: 3
+  n_layers: 8
+  n_hidden: 256
+  dropout: 0.0
+  act: gelu
+  fun_dim: 0
+  ref: 8
+  unified_pos: false
+attention:
+  n_head: 8
+  mlp_ratio: 2
+  slice_num: 64
+training:
+  coordinate_scale: 1000.0
+  training_protocol: adam_onecycle
+  num_epochs: 200
+  eval_freq: 1
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  min_learning_rate: 1.0e-06
+  warmup_epochs: 10
+  warmup_start_factor: 0.1
+  onecycle_pct_start: 0.3
+  onecycle_div_factor: 25.0
+  onecycle_final_div_factor: 1000.0
+  plateau_factor: 0.5
+  plateau_patience: 10
+  scheduler_step: 30
+  scheduler_gamma: 0.5
+  batch_size: 1
+  shuffle: true
+data:
+  dataset_root: /data/zhangbojun/DrivAerStar
+  selection_mode: random
+  selection_seed: 42
+  train_ratio: 0.6
+  val_ratio: 0.3
+  test_ratio: 0.1
+  vehicle_datasets:
+    case_E:
+      path: case_E_pklFile_10k
+      count: 200
+      enabled: true
+    case_F:
+      path: case_F_pklFile_10k
+      count: 200
+      enabled: true
+    case_N:
+      path: case_N_pklFile_10k
+      count: 200
+      enabled: true
+
+
+🔄 Creating data loaders...
+
+Vehicle sampling summary:
+  case_E: available=481, selected=200, train=120, val=60, test=20
+  case_F: available=452, selected=200, train=120, val=60, test=20
+  case_N: available=496, selected=200, train=120, val=60, test=20
+Combined: train=360, val=180, test=60
+Per-file data root(s): {'case_E': PosixPath('/data/zhangbojun/DrivAerStar/case_E_pklFile_10k'), 'case_F': PosixPath('/data/zhangbojun/DrivAerStar/case_F_pklFile_10k'), 'case_N': PosixPath('/data/zhangbojun/DrivAerStar/case_N_pklFile_10k')}
+Data split:
+  - Training: 360 simulations (indices: [('case_E', 142), ('case_E', 463), ('case_E', 597), ('case_E', 9), ('case_E', 164), ('case_E', 758), ('case_E', 464), ('case_E', 91), ('case_E', 525), ('case_E', 284), ('case_E', 503), ('case_E', 736), ('case_E', 540), ('case_E', 551), ('case_E', 326), ('case_E', 281), ('case_E', 544), ('case_E', 301), ('case_E', 470), ('case_E', 468), ('case_E', 545), ('case_E', 797), ('case_E', 439), ('case_E', 359), ('case_E', 121), ('case_E', 395), ('case_E', 252), ('case_E', 386), ('case_E', 84), ('case_E', 520), ('case_E', 536), ('case_E', 578), ('case_E', 361), ('case_E', 721), ('case_E', 10), ('case_E', 234), ('case_E', 279), ('case_E', 122), ('case_E', 624), ('case_E', 389), ('case_E', 547), ('case_E', 166), ('case_E', 96), ('case_E', 372), ('case_E', 334), ('case_E', 57), ('case_E', 558), ('case_E', 534), ('case_E', 246), ('case_E', 617), ('case_E', 694), ('case_E', 658), ('case_E', 684), ('case_E', 457), ('case_E', 130), ('case_E', 199), ('case_E', 58), ('case_E', 22), ('case_E', 701), ('case_E', 337), ('case_E', 17), ('case_E', 500), ('case_E', 204), ('case_E', 690), ('case_E', 23), ('case_E', 607), ('case_E', 446), ('case_E', 667), ('case_E', 274), ('case_E', 364), ('case_E', 427), ('case_E', 422), ('case_E', 52), ('case_E', 669), ('case_E', 564), ('case_E', 141), ('case_E', 133), ('case_E', 783), ('case_E', 397), ('case_E', 723), ('case_E', 444), ('case_E', 499), ('case_E', 708), ('case_E', 307), ('case_E', 92), ('case_E', 131), ('case_E', 741), ('case_E', 549), ('case_E', 661), ('case_E', 227), ('case_E', 782), ('case_E', 362), ('case_E', 201), ('case_E', 182), ('case_E', 763), ('case_E', 202), ('case_E', 776), ('case_E', 194), ('case_E', 738), ('case_E', 80), ('case_E', 24), ('case_E', 713), ('case_E', 707), ('case_E', 706), ('case_E', 472), ('case_E', 245), ('case_E', 550), ('case_E', 651), ('case_E', 320), ('case_E', 767), ('case_E', 272), ('case_E', 700), ('case_E', 681), ('case_E', 557), ('case_E', 453), ('case_E', 670), ('case_E', 211), ('case_E', 90), ('case_E', 363), ('case_E', 435), ('case_F', 2), ('case_F', 364), ('case_F', 281), ('case_F', 374), ('case_F', 28), ('case_F', 269), ('case_F', 799), ('case_F', 276), ('case_F', 149), ('case_F', 724), ('case_F', 584), ('case_F', 177), ('case_F', 654), ('case_F', 359), ('case_F', 307), ('case_F', 445), ('case_F', 278), ('case_F', 621), ('case_F', 593), ('case_F', 357), ('case_F', 475), ('case_F', 495), ('case_F', 492), ('case_F', 261), ('case_F', 507), ('case_F', 735), ('case_F', 738), ('case_F', 165), ('case_F', 586), ('case_F', 78), ('case_F', 222), ('case_F', 361), ('case_F', 13), ('case_F', 348), ('case_F', 585), ('case_F', 466), ('case_F', 119), ('case_F', 471), ('case_F', 223), ('case_F', 608), ('case_F', 145), ('case_F', 8), ('case_F', 109), ('case_F', 115), ('case_F', 638), ('case_F', 128), ('case_F', 516), ('case_F', 792), ('case_F', 35), ('case_F', 368), ('case_F', 655), ('case_F', 24), ('case_F', 576), ('case_F', 616), ('case_F', 449), ('case_F', 681), ('case_F', 367), ('case_F', 571), ('case_F', 215), ('case_F', 271), ('case_F', 441), ('case_F', 717), ('case_F', 204), ('case_F', 538), ('case_F', 32), ('case_F', 765), ('case_F', 341), ('case_F', 69), ('case_F', 467), ('case_F', 713), ('case_F', 791), ('case_F', 108), ('case_F', 208), ('case_F', 138), ('case_F', 404), ('case_F', 668), ('case_F', 402), ('case_F', 46), ('case_F', 747), ('case_F', 411), ('case_F', 646), ('case_F', 336), ('case_F', 609), ('case_F', 327), ('case_F', 796), ('case_F', 209), ('case_F', 695), ('case_F', 139), ('case_F', 477), ('case_F', 293), ('case_F', 553), ('case_F', 412), ('case_F', 788), ('case_F', 772), ('case_F', 569), ('case_F', 758), ('case_F', 641), ('case_F', 372), ('case_F', 103), ('case_F', 774), ('case_F', 542), ('case_F', 156), ('case_F', 324), ('case_F', 517), ('case_F', 326), ('case_F', 199), ('case_F', 671), ('case_F', 206), ('case_F', 414), ('case_F', 433), ('case_F', 114), ('case_F', 72), ('case_F', 408), ('case_F', 285), ('case_F', 198), ('case_F', 482), ('case_F', 776), ('case_F', 514), ('case_F', 653), ('case_F', 245), ('case_N', 530), ('case_N', 293), ('case_N', 386), ('case_N', 39), ('case_N', 754), ('case_N', 119), ('case_N', 64), ('case_N', 451), ('case_N', 483), ('case_N', 218), ('case_N', 733), ('case_N', 87), ('case_N', 604), ('case_N', 598), ('case_N', 199), ('case_N', 217), ('case_N', 443), ('case_N', 141), ('case_N', 280), ('case_N', 173), ('case_N', 261), ('case_N', 71), ('case_N', 705), ('case_N', 83), ('case_N', 125), ('case_N', 156), ('case_N', 276), ('case_N', 11), ('case_N', 495), ('case_N', 477), ('case_N', 284), ('case_N', 21), ('case_N', 591), ('case_N', 318), ('case_N', 343), ('case_N', 150), ('case_N', 497), ('case_N', 539), ('case_N', 788), ('case_N', 504), ('case_N', 186), ('case_N', 152), ('case_N', 375), ('case_N', 201), ('case_N', 269), ('case_N', 55), ('case_N', 412), ('case_N', 717), ('case_N', 345), ('case_N', 139), ('case_N', 232), ('case_N', 328), ('case_N', 236), ('case_N', 620), ('case_N', 590), ('case_N', 744), ('case_N', 564), ('case_N', 540), ('case_N', 296), ('case_N', 367), ('case_N', 363), ('case_N', 519), ('case_N', 502), ('case_N', 419), ('case_N', 708), ('case_N', 94), ('case_N', 244), ('case_N', 351), ('case_N', 231), ('case_N', 134), ('case_N', 298), ('case_N', 76), ('case_N', 610), ('case_N', 197), ('case_N', 6), ('case_N', 226), ('case_N', 628), ('case_N', 279), ('case_N', 329), ('case_N', 247), ('case_N', 37), ('case_N', 466), ('case_N', 750), ('case_N', 160), ('case_N', 698), ('case_N', 402), ('case_N', 133), ('case_N', 149), ('case_N', 191), ('case_N', 302), ('case_N', 681), ('case_N', 123), ('case_N', 22), ('case_N', 86), ('case_N', 287), ('case_N', 223), ('case_N', 475), ('case_N', 181), ('case_N', 81), ('case_N', 526), ('case_N', 31), ('case_N', 38), ('case_N', 4), ('case_N', 211), ('case_N', 260), ('case_N', 107), ('case_N', 584), ('case_N', 366), ('case_N', 162), ('case_N', 779), ('case_N', 369), ('case_N', 292), ('case_N', 743), ('case_N', 418), ('case_N', 360), ('case_N', 420), ('case_N', 732), ('case_N', 12), ('case_N', 103), ('case_N', 304)])
+  - Validation: 180 simulations (indices: [('case_E', 775), ('case_E', 685), ('case_E', 577), ('case_E', 760), ('case_E', 596), ('case_E', 265), ('case_E', 54), ('case_E', 565), ('case_E', 243), ('case_E', 184), ('case_E', 29), ('case_E', 590), ('case_E', 78), ('case_E', 580), ('case_E', 655), ('case_E', 198), ('case_E', 585), ('case_E', 392), ('case_E', 260), ('case_E', 567), ('case_E', 72), ('case_E', 648), ('case_E', 625), ('case_E', 574), ('case_E', 41), ('case_E', 452), ('case_E', 231), ('case_E', 659), ('case_E', 749), ('case_E', 654), ('case_E', 603), ('case_E', 118), ('case_E', 451), ('case_E', 356), ('case_E', 127), ('case_E', 250), ('case_E', 196), ('case_E', 614), ('case_E', 60), ('case_E', 552), ('case_E', 720), ('case_E', 215), ('case_E', 513), ('case_E', 787), ('case_E', 512), ('case_E', 126), ('case_E', 637), ('case_E', 514), ('case_E', 303), ('case_E', 573), ('case_E', 324), ('case_E', 428), ('case_E', 683), ('case_E', 437), ('case_E', 203), ('case_E', 109), ('case_E', 569), ('case_E', 83), ('case_E', 190), ('case_E', 623), ('case_F', 712), ('case_F', 771), ('case_F', 549), ('case_F', 716), ('case_F', 55), ('case_F', 334), ('case_F', 164), ('case_F', 401), ('case_F', 763), ('case_F', 294), ('case_F', 99), ('case_F', 7), ('case_F', 762), ('case_F', 126), ('case_F', 144), ('case_F', 366), ('case_F', 257), ('case_F', 737), ('case_F', 565), ('case_F', 694), ('case_F', 452), ('case_F', 58), ('case_F', 634), ('case_F', 787), ('case_F', 337), ('case_F', 741), ('case_F', 196), ('case_F', 705), ('case_F', 167), ('case_F', 297), ('case_F', 205), ('case_F', 721), ('case_F', 613), ('case_F', 574), ('case_F', 22), ('case_F', 243), ('case_F', 131), ('case_F', 44), ('case_F', 684), ('case_F', 443), ('case_F', 797), ('case_F', 312), ('case_F', 416), ('case_F', 718), ('case_F', 173), ('case_F', 45), ('case_F', 191), ('case_F', 87), ('case_F', 31), ('case_F', 434), ('case_F', 645), ('case_F', 169), ('case_F', 729), ('case_F', 333), ('case_F', 218), ('case_F', 391), ('case_F', 688), ('case_F', 728), ('case_F', 532), ('case_F', 704), ('case_N', 777), ('case_N', 290), ('case_N', 253), ('case_N', 254), ('case_N', 331), ('case_N', 474), ('case_N', 793), ('case_N', 158), ('case_N', 272), ('case_N', 769), ('case_N', 127), ('case_N', 513), ('case_N', 222), ('case_N', 337), ('case_N', 241), ('case_N', 410), ('case_N', 688), ('case_N', 291), ('case_N', 724), ('case_N', 609), ('case_N', 650), ('case_N', 736), ('case_N', 630), ('case_N', 542), ('case_N', 655), ('case_N', 774), ('case_N', 406), ('case_N', 324), ('case_N', 632), ('case_N', 17), ('case_N', 500), ('case_N', 205), ('case_N', 248), ('case_N', 57), ('case_N', 398), ('case_N', 508), ('case_N', 256), ('case_N', 341), ('case_N', 679), ('case_N', 615), ('case_N', 379), ('case_N', 797), ('case_N', 320), ('case_N', 489), ('case_N', 274), ('case_N', 441), ('case_N', 716), ('case_N', 703), ('case_N', 62), ('case_N', 204), ('case_N', 509), ('case_N', 549), ('case_N', 694), ('case_N', 606), ('case_N', 438), ('case_N', 601), ('case_N', 629), ('case_N', 562), ('case_N', 718), ('case_N', 551)])
+  - Testing: 60 simulations (indices: [('case_E', 216), ('case_E', 679), ('case_E', 539), ('case_E', 12), ('case_E', 175), ('case_E', 94), ('case_E', 342), ('case_E', 291), ('case_E', 40), ('case_E', 696), ('case_E', 293), ('case_E', 777), ('case_E', 554), ('case_E', 719), ('case_E', 785), ('case_E', 341), ('case_E', 556), ('case_E', 151), ('case_E', 771), ('case_E', 382), ('case_F', 463), ('case_F', 174), ('case_F', 186), ('case_F', 264), ('case_F', 168), ('case_F', 231), ('case_F', 753), ('case_F', 321), ('case_F', 66), ('case_F', 528), ('case_F', 256), ('case_F', 65), ('case_F', 142), ('case_F', 736), ('case_F', 148), ('case_F', 392), ('case_F', 786), ('case_F', 38), ('case_F', 562), ('case_F', 669), ('case_N', 662), ('case_N', 476), ('case_N', 592), ('case_N', 174), ('case_N', 674), ('case_N', 265), ('case_N', 523), ('case_N', 473), ('case_N', 294), ('case_N', 61), ('case_N', 613), ('case_N', 53), ('case_N', 24), ('case_N', 159), ('case_N', 448), ('case_N', 506), ('case_N', 138), ('case_N', 715), ('case_N', 696), ('case_N', 36)])
+  - Predicting: volume_velocity
+
+🏗️  Creating model...
+Model parameters: 3866949
+
+🎯 Starting training...
+Using device: cuda
+AMP enabled with dtype=torch.bfloat16
+Starting training for 200 epochs (model_name='Transolver')...
+Scaling normalized surface/volume XYZ before model input: coordinate_scale=1000; SATO serialization and RoPE raw_coords remain unscaled
+Training protocol: adam_onecycle (optimizer=Adam, scheduler=OneCycleLR, scheduler_step=batch)
+Initial LR=4.000000e-05, weight_decay=1.000000e-04
+Saving independent best checkpoints for val_loss and relative_error
+Epoch 1/200 - Train:   0%|          | 0/360 [00:00<?, ?batch/s]
+====================================================================================================
+layer                                              module             output_shape             out_MB  alloc_GB
+----------------------------------------------------------------------------------------------------
+preprocess.linear_pre.0                            Linear             (1, 10000, 512)             9.8      0.03
+preprocess.linear_pre.1                            GELU               (1, 10000, 512)             9.8      0.04
+preprocess.linear_post                             Linear             (1, 10000, 256)             4.9      0.05
+blocks.0.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.07
+blocks.0.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.08
+blocks.0.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.09
+blocks.0.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.09
+blocks.0.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.13
+blocks.0.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.12
+blocks.0.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.12
+blocks.0.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.12
+blocks.0.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.12
+blocks.0.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.12
+blocks.0.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.14
+blocks.0.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.14
+blocks.0.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.15
+blocks.0.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.17
+blocks.0.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.18
+blocks.0.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.18
+blocks.1.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.18
+blocks.1.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.19
+blocks.1.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.20
+blocks.1.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.21
+blocks.1.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.25
+blocks.1.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.24
+blocks.1.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.24
+blocks.1.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.24
+blocks.1.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.24
+blocks.1.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.24
+blocks.1.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.26
+blocks.1.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.26
+blocks.1.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.27
+blocks.1.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.28
+blocks.1.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.29
+blocks.1.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.30
+blocks.2.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.30
+blocks.2.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.31
+blocks.2.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.32
+blocks.2.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.33
+blocks.2.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.36
+blocks.2.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.36
+blocks.2.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.36
+blocks.2.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.36
+blocks.2.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.36
+blocks.2.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.36
+blocks.2.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.38
+blocks.2.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.38
+blocks.2.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.38
+blocks.2.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.40
+blocks.2.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.41
+blocks.2.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.41
+blocks.3.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.41
+blocks.3.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.42
+blocks.3.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.43
+blocks.3.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.44
+blocks.3.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.48
+blocks.3.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.47
+blocks.3.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.47
+blocks.3.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.47
+blocks.3.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.47
+blocks.3.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.47
+blocks.3.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.49
+blocks.3.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.49
+blocks.3.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.50
+blocks.3.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.52
+blocks.3.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.52
+blocks.3.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.53
+blocks.4.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.53
+blocks.4.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.54
+blocks.4.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.55
+blocks.4.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.56
+blocks.4.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.60
+blocks.4.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.59
+blocks.4.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.59
+blocks.4.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.59
+blocks.4.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.59
+blocks.4.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.59
+blocks.4.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.61
+blocks.4.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.61
+blocks.4.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.62
+blocks.4.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.63
+blocks.4.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.64
+blocks.4.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.65
+blocks.5.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.65
+blocks.5.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.66
+blocks.5.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.67
+blocks.5.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.67
+blocks.5.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.71
+blocks.5.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.70
+blocks.5.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.70
+blocks.5.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.70
+blocks.5.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.70
+blocks.5.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.70
+blocks.5.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.72
+blocks.5.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.72
+blocks.5.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.73
+blocks.5.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.75
+blocks.5.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.76
+blocks.5.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.76
+blocks.6.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.76
+blocks.6.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.77
+blocks.6.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.78
+blocks.6.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.79
+blocks.6.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.83
+blocks.6.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.82
+blocks.6.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.82
+blocks.6.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.82
+blocks.6.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.82
+blocks.6.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.82
+blocks.6.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.84
+blocks.6.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.84
+blocks.6.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.85
+blocks.6.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.86
+blocks.6.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.87
+blocks.6.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.88
+blocks.7.ln_1                                      LayerNorm          (1, 10000, 256)             9.8      0.88
+blocks.7.Attn.in_project_fx                        Linear             (1, 10000, 256)             4.9      0.89
+blocks.7.Attn.in_project_x                         Linear             (1, 10000, 256)             4.9      0.90
+blocks.7.Attn.in_project_slice                     Linear             (1, 8, 10000, 64)           9.8      0.91
+blocks.7.Attn.softmax                              Softmax            (1, 8, 10000, 64)          19.5      0.94
+blocks.7.Attn.to_q                                 Linear             (1, 8, 64, 32)              0.0      0.94
+blocks.7.Attn.to_k                                 Linear             (1, 8, 64, 32)              0.0      0.94
+blocks.7.Attn.to_v                                 Linear             (1, 8, 64, 32)              0.0      0.94
+blocks.7.Attn.softmax                              Softmax            (1, 8, 64, 64)              0.1      0.94
+blocks.7.Attn.dropout                              Dropout            (1, 8, 64, 64)              0.1      0.94
+blocks.7.Attn.to_out.0                             Linear             (1, 10000, 256)             4.9      0.96
+blocks.7.Attn.to_out.1                             Dropout            (1, 10000, 256)             4.9      0.96
+blocks.7.ln_2                                      LayerNorm          (1, 10000, 256)             9.8      0.96
+blocks.7.mlp.linear_pre.0                          Linear             (1, 10000, 512)             9.8      0.98
+blocks.7.mlp.linear_pre.1                          GELU               (1, 10000, 512)             9.8      0.99
+blocks.7.mlp.linear_post                           Linear             (1, 10000, 256)             4.9      0.99
+blocks.7.ln_3                                      LayerNorm          (1, 10000, 256)             9.8      1.00
+blocks.7.mlp2                                      Linear             (1, 10000, 3)               0.1      1.00
+----------------------------------------------------------------------------------------------------
+
+>>> Top output-size layers:
+  blocks.0.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.13GB
+  blocks.1.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.25GB
+  blocks.2.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.36GB
+  blocks.3.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.48GB
+  blocks.4.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.60GB
+  blocks.5.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.71GB
+  blocks.6.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.83GB
+  blocks.7.Attn.softmax                                        out=    19.5MB shape=(1, 8, 10000, 64) alloc=0.94GB
+Epoch 1/200 - Train:   0%|          | 0/360 [00:00<?, ?batch/s, loss=9.9531e-01]Epoch 1/200 - Train:   0%|          | 1/360 [00:00<05:28,  1.09batch/s, loss=9.9531e-01]Epoch 1/200 - Train:   0%|          | 1/360 [00:01<05:28,  1.09batch/s, loss=1.0771e+00]Epoch 1/200 - Train:   1%|          | 2/360 [00:01<03:41,  1.62batch/s, loss=1.0771e+00]Epoch 1/200 - Train:   1%|          | 2/360 [00:01<03:41,  1.62batch/s, loss=8.3640e-01]Epoch 1/200 - Train:   1%|          | 3/360 [00:01<03:07,  1.91batch/s, loss=8.3640e-01]Epoch 1/200 - Train:   1%|          | 3/360 [00:02<03:07,  1.91batch/s, loss=9.0567e-01]Epoch 1/200 - Train:   1%|          | 4/360 [00:02<02:50,  2.09batch/s, loss=9.0567e-01]Epoch 1/200 - Train:   1%|          | 4/360 [00:02<02:50,  2.09batch/s, loss=9.2622e-01]Epoch 1/200 - Train:   1%|▏         | 5/360 [00:02<02:40,  2.21batch/s, loss=9.2622e-01]Epoch 1/200 - Train:   1%|▏         | 5/360 [00:02<02:40,  2.21batch/s, loss=9.0057e-01]Epoch 1/200 - Train:   2%|▏         | 6/360 [00:02<02:34,  2.29batch/s, loss=9.0057e-01]Epoch 1/200 - Train:   2%|▏         | 6/360 [00:03<02:34,  2.29batch/s, loss=8.4884e-01]Epoch 1/200 - Train:   2%|▏         | 7/360 [00:03<02:30,  2.34batch/s, loss=8.4884e-01]Epoch 1/200 - Train:   2%|▏         | 7/360 [00:03<02:30,  2.34batch/s, loss=1.0544e+00]Epoch 1/200 - Train:   2%|▏         | 8/360 [00:03<02:28,  2.37batch/s, loss=1.0544e+00]Epoch 1/200 - Train:   2%|▏         | 8/360 [00:04<02:28,  2.37batch/s, loss=8.2333e-01]Epoch 1/200 - Train:   2%|▎         | 9/360 [00:04<02:26,  2.39batch/s, loss=8.2333e-01]Epoch 1/200 - Train:   2%|▎         | 9/360 [00:04<02:26,  2.39batch/s, loss=9.7221e-01]Epoch 1/200 - Train:   3%|▎         | 10/360 [00:04<02:25,  2.41batch/s, loss=9.7221e-01]Epoch 1/200 - Train:   3%|▎         | 10/360 [00:05<02:25,  2.41batch/s, loss=1.0554e+00]Epoch 1/200 - Train:   3%|▎         | 11/360 [00:05<02:24,  2.42batch/s, loss=1.0554e+00]Epoch 1/200 - Train:   3%|▎         | 11/360 [00:05<02:24,  2.42batch/s, loss=1.0324e+00]Epoch 1/200 - Train:   3%|▎         | 12/360 [00:05<02:23,  2.43batch/s, loss=1.0324e+00]Epoch 1/200 - Train:   3%|▎         | 12/360 [00:05<02:23,  2.43batch/s, loss=8.8116e-01]Epoch 1/200 - Train:   4%|▎         | 13/360 [00:05<02:22,  2.44batch/s, loss=8.8116e-01]Epoch 1/200 - Train:   4%|▎         | 13/360 [00:06<02:22,  2.44batch/s, loss=1.0990e+00]Epoch 1/200 - Train:   4%|▍         | 14/360 [00:06<02:21,  2.44batch/s, loss=1.0990e+00]Epoch 1/200 - Train:   4%|▍         | 14/360 [00:06<02:21,  2.44batch/s, loss=1.0086e+00]Epoch 1/200 - Train:   4%|▍         | 15/360 [00:06<02:21,  2.44batch/s, loss=1.0086e+00]Epoch 1/200 - Train:   4%|▍         | 15/360 [00:07<02:21,  2.44batch/s, loss=7.3769e-01]Epoch 1/200 - Train:   4%|▍         | 16/360 [00:07<02:21,  2.44batch/s, loss=7.3769e-01]Epoch 1/200 - Train:   4%|▍         | 16/360 [00:07<02:21,  2.44batch/s, loss=8.1194e-01]Epoch 1/200 - Train:   5%|▍         | 17/360 [00:07<02:20,  2.45batch/s, loss=8.1194e-01]Epoch 1/200 - Train:   5%|▍         | 17/360 [00:07<02:20,  2.45batch/s, loss=8.8268e-01]Epoch 1/200 - Train:   5%|▌         | 18/360 [00:07<02:20,  2.44batch/s, loss=8.8268e-01]Epoch 1/200 - Train:   5%|▌         | 18/360 [00:08<02:20,  2.44batch/s, loss=8.5059e-01]Epoch 1/200 - Train:   5%|▌         | 19/360 [00:08<02:19,  2.44batch/s, loss=8.5059e-01]Epoch 1/200 - Train:   5%|▌         | 19/360 [00:08<02:19,  2.44batch/s, loss=8.6596e-01]Epoch 1/200 - Train:   6%|▌         | 20/360 [00:08<02:19,  2.44batch/s, loss=8.6596e-01]Epoch 1/200 - Train:   6%|▌         | 20/360 [00:09<02:19,  2.44batch/s, loss=9.3583e-01]Epoch 1/200 - Train:   6%|▌         | 21/360 [00:09<02:19,  2.44batch/s, loss=9.3583e-01]Epoch 1/200 - Train:   6%|▌         | 21/360 [00:09<02:19,  2.44batch/s, loss=8.6453e-01]Epoch 1/200 - Train:   6%|▌         | 22/360 [00:09<02:18,  2.44batch/s, loss=8.6453e-01]Epoch 1/200 - Train:   6%|▌         | 22/360 [00:09<02:18,  2.44batch/s, loss=8.8445e-01]Epoch 1/200 - Train:   6%|▋         | 23/360 [00:09<02:18,  2.44batch/s, loss=8.8445e-01]Epoch 1/200 - Train:   6%|▋         | 23/360 [00:10<02:18,  2.44batch/s, loss=9.9808e-01]Epoch 1/200 - Train:   7%|▋         | 24/360 [00:10<02:17,  2.44batch/s, loss=9.9808e-01]Epoch 1/200 - Train:   7%|▋         | 24/360 [00:10<02:17,  2.44batch/s, loss=9.6928e-01]Epoch 1/200 - Train:   7%|▋         | 25/360 [00:10<02:17,  2.44batch/s, loss=9.6928e-01]Epoch 1/200 - Train:   7%|▋         | 25/360 [00:11<02:17,  2.44batch/s, loss=9.3246e-01]Epoch 1/200 - Train:   7%|▋         | 26/360 [00:11<02:16,  2.44batch/s, loss=9.3246e-01]Epoch 1/200 - Train:   7%|▋         | 26/360 [00:11<02:16,  2.44batch/s, loss=9.6838e-01]Epoch 1/200 - Train:   8%|▊         | 27/360 [00:11<02:16,  2.44batch/s, loss=9.6838e-01]Epoch 1/200 - Train:   8%|▊         | 27/360 [00:11<02:16,  2.44batch/s, loss=6.8709e-01]Epoch 1/200 - Train:   8%|▊         | 28/360 [00:11<02:15,  2.45batch/s, loss=6.8709e-01]Epoch 1/200 - Train:   8%|▊         | 28/360 [00:12<02:15,  2.45batch/s, loss=8.8501e-01]Epoch 1/200 - Train:   8%|▊         | 29/360 [00:12<02:14,  2.45batch/s, loss=8.8501e-01]Epoch 1/200 - Train:   8%|▊         | 29/360 [00:12<02:14,  2.45batch/s, loss=7.9765e-01]Epoch 1/200 - Train:   8%|▊         | 30/360 [00:12<02:14,  2.45batch/s, loss=7.9765e-01]Epoch 1/200 - Train:   8%|▊         | 30/360 [00:13<02:14,  2.45batch/s, loss=8.4917e-01]Epoch 1/200 - Train:   9%|▊         | 31/360 [00:13<02:01,  2.71batch/s, loss=8.4917e-01]Epoch 1/200 - Train:   9%|▊         | 31/360 [00:13<02:01,  2.71batch/s, loss=7.8525e-01]Epoch 1/200 - Train:   9%|▉         | 32/360 [00:13<02:04,  2.63batch/s, loss=7.8525e-01]Epoch 1/200 - Train:   9%|▉         | 32/360 [00:13<02:04,  2.63batch/s, loss=7.4669e-01]Epoch 1/200 - Train:   9%|▉         | 33/360 [00:13<02:07,  2.57batch/s, loss=7.4669e-01]Epoch 1/200 - Train:   9%|▉         | 33/360 [00:14<02:07,  2.57batch/s, loss=6.7456e-01]Epoch 1/200 - Train:   9%|▉         | 34/360 [00:14<02:09,  2.52batch/s, loss=6.7456e-01]Epoch 1/200 - Train:   9%|▉         | 34/360 [00:14<02:09,  2.52batch/s, loss=8.0387e-01]Epoch 1/200 - Train:  10%|▉         | 35/360 [00:14<02:09,  2.50batch/s, loss=8.0387e-01]Epoch 1/200 - Train:  10%|▉         | 35/360 [00:15<02:09,  2.50batch/s, loss=8.0533e-01]Epoch 1/200 - Train:  10%|█         | 36/360 [00:15<02:10,  2.49batch/s, loss=8.0533e-01]Epoch 1/200 - Train:  10%|█         | 36/360 [00:15<02:10,  2.49batch/s, loss=7.6853e-01]Epoch 1/200 - Train:  10%|█         | 37/360 [00:15<02:10,  2.48batch/s, loss=7.6853e-01]Epoch 1/200 - Train:  10%|█         | 37/360 [00:15<02:10,  2.48batch/s, loss=1.0843e+00]Epoch 1/200 - Train:  11%|█         | 38/360 [00:15<02:10,  2.47batch/s, loss=1.0843e+00]Epoch 1/200 - Train:  11%|█         | 38/360 [00:16<02:10,  2.47batch/s, loss=7.6220e-01]Epoch 1/200 - Train:  11%|█         | 39/360 [00:16<02:10,  2.46batch/s, loss=7.6220e-01]Epoch 1/200 - Train:  11%|█         | 39/360 [00:16<02:10,  2.46batch/s, loss=1.0106e+00]Epoch 1/200 - Train:  11%|█         | 40/360 [00:16<02:10,  2.45batch/s, loss=1.0106e+00]Epoch 1/200 - Train:  11%|█         | 40/360 [00:17<02:10,  2.45batch/s, loss=8.5014e-01]Epoch 1/200 - Train:  11%|█▏        | 41/360 [00:17<02:10,  2.45batch/s, loss=8.5014e-01]Epoch 1/200 - Train:  11%|█▏        | 41/360 [00:17<02:10,  2.45batch/s, loss=1.0225e+00]Epoch 1/200 - Train:  12%|█▏        | 42/360 [00:17<02:09,  2.45batch/s, loss=1.0225e+00]Epoch 1/200 - Train:  12%|█▏        | 42/360 [00:17<02:09,  2.45batch/s, loss=9.4594e-01]Epoch 1/200 - Train:  12%|█▏        | 43/360 [00:17<02:09,  2.45batch/s, loss=9.4594e-01]Epoch 1/200 - Train:  12%|█▏        | 43/360 [00:18<02:09,  2.45batch/s, loss=1.2163e+00]Epoch 1/200 - Train:  12%|█▏        | 44/360 [00:18<02:09,  2.44batch/s, loss=1.2163e+00]Epoch 1/200 - Train:  12%|█▏        | 44/360 [00:18<02:09,  2.44batch/s, loss=7.8820e-01]Epoch 1/200 - Train:  12%|█▎        | 45/360 [00:18<02:08,  2.45batch/s, loss=7.8820e-01]Epoch 1/200 - Train:  12%|█▎        | 45/360 [00:19<02:08,  2.45batch/s, loss=1.0343e+00]Epoch 1/200 - Train:  13%|█▎        | 46/360 [00:19<02:08,  2.45batch/s, loss=1.0343e+00]Epoch 1/200 - Train:  13%|█▎        | 46/360 [00:19<02:08,  2.45batch/s, loss=8.8115e-01]Epoch 1/200 - Train:  13%|█▎        | 47/360 [00:19<02:07,  2.45batch/s, loss=8.8115e-01]Epoch 1/200 - Train:  13%|█▎        | 47/360 [00:20<02:07,  2.45batch/s, loss=8.1594e-01]Epoch 1/200 - Train:  13%|█▎        | 48/360 [00:20<02:07,  2.45batch/s, loss=8.1594e-01]Epoch 1/200 - Train:  13%|█▎        | 48/360 [00:20<02:07,  2.45batch/s, loss=6.9415e-01]Epoch 1/200 - Train:  14%|█▎        | 49/360 [00:20<02:07,  2.45batch/s, loss=6.9415e-01]Epoch 1/200 - Train:  14%|█▎        | 49/360 [00:20<02:07,  2.45batch/s, loss=7.7432e-01]Epoch 1/200 - Train:  14%|█▍        | 50/360 [00:20<02:06,  2.45batch/s, loss=7.7432e-01]Epoch 1/200 - Train:  14%|█▍        | 50/360 [00:21<02:06,  2.45batch/s, loss=7.6834e-01]Epoch 1/200 - Train:  14%|█▍        | 51/360 [00:21<02:06,  2.45batch/s, loss=7.6834e-01]Epoch 1/200 - Train:  14%|█▍        | 51/360 [00:21<02:06,  2.45batch/s, loss=8.0760e-01]Epoch 1/200 - Train:  14%|█▍        | 52/360 [00:21<02:05,  2.45batch/s, loss=8.0760e-01]Epoch 1/200 - Train:  14%|█▍        | 52/360 [00:22<02:05,  2.45batch/s, loss=8.4710e-01]Epoch 1/200 - Train:  15%|█▍        | 53/360 [00:22<02:05,  2.45batch/s, loss=8.4710e-01]Epoch 1/200 - Train:  15%|█▍        | 53/360 [00:22<02:05,  2.45batch/s, loss=9.0186e-01]Epoch 1/200 - Train:  15%|█▌        | 54/360 [00:22<02:05,  2.44batch/s, loss=9.0186e-01]Epoch 1/200 - Train:  15%|█▌        | 54/360 [00:22<02:05,  2.44batch/s, loss=8.7091e-01]Epoch 1/200 - Train:  15%|█▌        | 55/360 [00:22<02:04,  2.45batch/s, loss=8.7091e-01]Epoch 1/200 - Train:  15%|█▌        | 55/360 [00:23<02:04,  2.45batch/s, loss=8.0438e-01]Epoch 1/200 - Train:  16%|█▌        | 56/360 [00:23<02:03,  2.45batch/s, loss=8.0438e-01]Epoch 1/200 - Train:  16%|█▌        | 56/360 [00:23<02:03,  2.45batch/s, loss=8.4923e-01]Epoch 1/200 - Train:  16%|█▌        | 57/360 [00:23<02:03,  2.45batch/s, loss=8.4923e-01]Epoch 1/200 - Train:  16%|█▌        | 57/360 [00:24<02:03,  2.45batch/s, loss=7.2611e-01]Epoch 1/200 - Train:  16%|█▌        | 58/360 [00:24<02:03,  2.45batch/s, loss=7.2611e-01]Epoch 1/200 - Train:  16%|█▌        | 58/360 [00:24<02:03,  2.45batch/s, loss=7.7520e-01]Epoch 1/200 - Train:  16%|█▋        | 59/360 [00:24<02:02,  2.45batch/s, loss=7.7520e-01]Epoch 1/200 - Train:  16%|█▋        | 59/360 [00:24<02:02,  2.45batch/s, loss=9.3301e-01]Epoch 1/200 - Train:  17%|█▋        | 60/360 [00:24<02:02,  2.45batch/s, loss=9.3301e-01]Epoch 1/200 - Train:  17%|█▋        | 60/360 [00:25<02:02,  2.45batch/s, loss=8.3436e-01]Epoch 1/200 - Train:  17%|█▋        | 61/360 [00:25<02:02,  2.45batch/s, loss=8.3436e-01]Epoch 1/200 - Train:  17%|█▋        | 61/360 [00:25<02:02,  2.45batch/s, loss=7.3307e-01]Epoch 1/200 - Train:  17%|█▋        | 62/360 [00:25<02:01,  2.45batch/s, loss=7.3307e-01]Epoch 1/200 - Train:  17%|█▋        | 62/360 [00:26<02:01,  2.45batch/s, loss=7.7199e-01]Epoch 1/200 - Train:  18%|█▊        | 63/360 [00:26<02:01,  2.45batch/s, loss=7.7199e-01]Epoch 1/200 - Train:  18%|█▊        | 63/360 [00:26<02:01,  2.45batch/s, loss=9.7580e-01]Epoch 1/200 - Train:  18%|█▊        | 64/360 [00:26<02:01,  2.45batch/s, loss=9.7580e-01]Epoch 1/200 - Train:  18%|█▊        | 64/360 [00:26<02:01,  2.45batch/s, loss=6.5699e-01]Epoch 1/200 - Train:  18%|█▊        | 65/360 [00:26<02:00,  2.45batch/s, loss=6.5699e-01]Epoch 1/200 - Train:  18%|█▊        | 65/360 [00:27<02:00,  2.45batch/s, loss=7.2055e-01]Epoch 1/200 - Train:  18%|█▊        | 66/360 [00:27<02:00,  2.45batch/s, loss=7.2055e-01]Epoch 1/200 - Train:  18%|█▊        | 66/360 [00:27<02:00,  2.45batch/s, loss=6.7229e-01]Epoch 1/200 - Train:  19%|█▊        | 67/360 [00:27<02:00,  2.44batch/s, loss=6.7229e-01]Epoch 1/200 - Train:  19%|█▊        | 67/360 [00:28<02:00,  2.44batch/s, loss=7.9036e-01]Epoch 1/200 - Train:  19%|█▉        | 68/360 [00:28<01:59,  2.44batch/s, loss=7.9036e-01]Epoch 1/200 - Train:  19%|█▉        | 68/360 [00:28<01:59,  2.44batch/s, loss=8.1471e-01]Epoch 1/200 - Train:  19%|█▉        | 69/360 [00:28<01:59,  2.44batch/s, loss=8.1471e-01]Epoch 1/200 - Train:  19%|█▉        | 69/360 [00:28<01:59,  2.44batch/s, loss=7.3405e-01]Epoch 1/200 - Train:  19%|█▉        | 70/360 [00:28<01:58,  2.44batch/s, loss=7.3405e-01]Epoch 1/200 - Train:  19%|█▉        | 70/360 [00:29<01:58,  2.44batch/s, loss=9.3461e-01]Epoch 1/200 - Train:  20%|█▉        | 71/360 [00:29<01:58,  2.44batch/s, loss=9.3461e-01]Epoch 1/200 - Train:  20%|█▉        | 71/360 [00:29<01:58,  2.44batch/s, loss=7.4224e-01]Epoch 1/200 - Train:  20%|██        | 72/360 [00:29<01:58,  2.44batch/s, loss=7.4224e-01]

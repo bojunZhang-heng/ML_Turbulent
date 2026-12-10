@@ -19,7 +19,7 @@ __pycache__/
 *.pyo
 
 **/.DS_Store
-**/logs/
+#**/logs/
 **/experiment_ShapeNet/
 **/experiment_DrivAerNet/
 **/*.yml
