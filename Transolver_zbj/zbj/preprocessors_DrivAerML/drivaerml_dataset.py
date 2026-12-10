@@ -118,7 +118,7 @@ class DrivAerMLDataset(Dataset):
             'surface_pressure': self.getitem_surface_pressure(idx),
             'surface_wallshearstress': self.getitem_surface_wallshearstress(idx),
             'volume_position': self.getitem_volume_position(idx),
-            'volume_pMeanTrim': self.getitem_volume_pMeanTrim(idx),
+            # 'volume_pMeanTrim': self.getitem_volume_pMeanTrim(idx),  # 不用体压系数，注释掉
             'volume_velocity': self.getitem_volume_velocity(idx),
         }
         return sample
