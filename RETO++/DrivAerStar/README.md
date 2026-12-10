@@ -77,6 +77,9 @@ Checkpoint test comparison:
 ### pressure-cuda1
 1209-1422 Transolver pressure
 
+### pressure-cuda0
+377787 1210-1135 Transolver pressure
+
 
 
 ### 569组-10k-pressure

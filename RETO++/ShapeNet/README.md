@@ -6,9 +6,13 @@ SATO 已适配 MLCFD 的 7 推 4 联合任务。使用 `config_SATO.yml`，模�
 ## ShapeNet
 ### cuda-5
 
+### cuda-1
+377981 测试是否是显卡1已损坏
 
 ### cuda-0
-1209-1336
+1209-1336 sacle 1.0 normal 
+
+377074 1210-1124 scale 1000 testIng
 
 ### RETO_plus_v2
 #### best_model_RETO_plus_v2_p_and_v_20261105_0918.pth
