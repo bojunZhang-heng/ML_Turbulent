@@ -33,16 +33,6 @@ SEGMENTED_SER = {"Transolver_seg_ser"}
 SERIALIZED_MODELS = LINEAR_MODEL_SE | SEGMENTED_SER
 
 
-def scale_model_coordinates(coorf, coordinate_scale):
-    """Scale normalized XYZ immediately before model input."""
-    scale = float(coordinate_scale)
-    if not math.isfinite(scale) or scale <= 0.0:
-        raise ValueError(
-            f"coordinate_scale must be finite and positive, got {scale!r}"
-        )
-    return coorf * scale
-
-
 def build_training_protocol(model, args, train_loader, num_epochs):
     """Build an optimizer and scheduler from the selected YAML protocol."""
     protocol = args.training_protocol
@@ -404,7 +394,6 @@ def train(model_name, model, train_loader, val_loader,
     optimizer, lr_scheduler, scheduler_step_mode = build_training_protocol(
         model, args, train_loader, num_epochs
     )
-    coordinate_scale = float(args.coordinate_scale)
 
     model_paths = checkpoint_paths(save_path)
     for model_path in model_paths.values():
@@ -423,11 +412,6 @@ def train(model_name, model, train_loader, val_loader,
     }
 
     print(f"Starting training for {num_epochs} epochs (model_name='{model_name}')...")
-    print(
-        "Scaling normalized surface/volume XYZ before model input: "
-        f"coordinate_scale={coordinate_scale:g}; "
-        "SATO serialization and RoPE raw_coords remain unscaled"
-    )
     print(
         f"Training protocol: {args.training_protocol} "
         f"(optimizer={optimizer.__class__.__name__}, "
@@ -466,12 +450,10 @@ def train(model_name, model, train_loader, val_loader,
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
-            serialization_coords = coorf
-            coorf = scale_model_coordinates(coorf, coordinate_scale)
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
-                    model_name, serialization_coords, raw_coords
+                    model_name, coorf, raw_coords
                 )
                 order, inverse = pos_to_order_inverse_index(
                     serialization_coords, device, tensor=True
@@ -536,12 +518,10 @@ def train(model_name, model, train_loader, val_loader,
                     coorf, raw_coords, target = (
                         coorf.to(device), raw_coords.to(device), target.to(device)
                     )
-                    serialization_coords = coorf
-                    coorf = scale_model_coordinates(coorf, coordinate_scale)
                     order = inverse = None
                     if model_name in SERIALIZED_MODELS:
                         serialization_coords = serialization_coordinates(
-                            model_name, serialization_coords, raw_coords
+                            model_name, coorf, raw_coords
                         )
                         order, inverse = pos_to_order_inverse_index(
                             serialization_coords, device, tensor=True
@@ -617,9 +597,7 @@ def train(model_name, model, train_loader, val_loader,
     print(f"  relative_error checkpoint: {model_paths['relative_error']}")
     return history
 
-def test(model_name, model, test_loader, normalization_scalars,
-         model_path="models/best_model.pth", predicted_feature_name="pressure",
-         coordinate_scale=1000.0):
+def test(model_name, model, test_loader, normalization_scalars, model_path="models/best_model.pth", predicted_feature_name="pressure"):
     """
     Test the trained model on test data.
 
@@ -646,12 +624,6 @@ def test(model_name, model, test_loader, normalization_scalars,
 
     model = model.float().to(device)
     model.eval()
-    coordinate_scale = float(coordinate_scale)
-    print(
-        "Scaling normalized surface/volume XYZ before model input: "
-        f"coordinate_scale={coordinate_scale:g}; "
-        "SATO serialization and RoPE raw_coords remain unscaled"
-    )
 
     criterion = nn.MSELoss()
     test_loss = 0.0
@@ -676,12 +648,10 @@ def test(model_name, model, test_loader, normalization_scalars,
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
-            serialization_coords = coorf
-            coorf = scale_model_coordinates(coorf, coordinate_scale)
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
-                    model_name, serialization_coords, raw_coords
+                    model_name, coorf, raw_coords
                 )
                 order, inverse = pos_to_order_inverse_index(
                     serialization_coords, device, tensor=True

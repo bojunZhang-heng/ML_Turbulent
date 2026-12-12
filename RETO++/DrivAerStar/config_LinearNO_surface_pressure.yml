@@ -24,7 +24,6 @@ attention:
   mlp_ratio: 2
   key_ratio: 1
 training:
-  coordinate_scale: 1000.0
   # 稳态场推荐测试顺序（从优先到补充）：
   # adamw_cosine_warmup -> adam_onecycle -> adamw_step -> adamw_plateau -> adamw_onecycle
   # 只需修改 training_protocol；未被选中协议的专用参数不会参与训练。
