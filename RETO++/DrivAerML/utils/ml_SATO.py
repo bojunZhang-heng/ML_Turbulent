@@ -40,6 +40,35 @@ def scale_model_coordinates(coorf, coordinate_scale):
     return coorf * scale
 
 
+def resolve_model_coords(
+    coorf,
+    raw_coords,
+    normalize=True,
+    use_coordinate_scale=True,
+    coordinate_scale=1000.0,
+):
+    """Pick and optionally rescale the XYZ tensor fed to the model.
+
+    Args:
+        coorf: Normalized XYZ (the dataset stores coordinates in [0, 1]).
+        raw_coords: Denormalized (raw physical) XYZ reconstructed from the
+            normalization scalars.
+        normalize: When True, use the normalized ``coorf`` (default). When
+            False, use ``raw_coords`` so the model trains on the original
+            physical coordinate scale.
+        use_coordinate_scale: When True, multiply by ``coordinate_scale``
+            (e.g. 1000) to reproduce the paper's [0, 1000] scale. When False,
+            leave the coordinates unscaled.
+
+    Returns:
+        The coordinate tensor for the model input.
+    """
+    coords = coorf if normalize else raw_coords
+    if use_coordinate_scale:
+        coords = scale_model_coordinates(coords, coordinate_scale)
+    return coords
+
+
 def build_training_protocol(model, args, train_loader, num_epochs):
     """Build an optimizer and scheduler from the selected YAML protocol."""
     protocol = args.training_protocol
@@ -479,7 +508,12 @@ def train(model_name, model, train_loader, val_loader,
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
             serialization_coords = coorf
-            coorf = scale_model_coordinates(coorf, coordinate_scale)
+            coorf = resolve_model_coords(
+                coorf, raw_coords,
+                normalize=getattr(args, "normalize", True),
+                use_coordinate_scale=getattr(args, "use_coordinate_scale", True),
+                coordinate_scale=coordinate_scale,
+            )
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
@@ -549,7 +583,12 @@ def train(model_name, model, train_loader, val_loader,
                         coorf.to(device), raw_coords.to(device), target.to(device)
                     )
                     serialization_coords = coorf
-                    coorf = scale_model_coordinates(coorf, coordinate_scale)
+                    coorf = resolve_model_coords(
+                        coorf, raw_coords,
+                        normalize=getattr(args, "normalize", True),
+                        use_coordinate_scale=getattr(args, "use_coordinate_scale", True),
+                        coordinate_scale=coordinate_scale,
+                    )
                     order = inverse = None
                     if model_name in SERIALIZED_MODELS:
                         serialization_coords = serialization_coordinates(
@@ -631,7 +670,8 @@ def train(model_name, model, train_loader, val_loader,
 
 def test(model_name, model, test_loader, normalization_scalars,
          model_path="models/best_model.pth", predicted_feature_name="pressure",
-         coordinate_scale=1000.0, amp_enabled=False):
+         coordinate_scale=1000.0, amp_enabled=False, normalize=True,
+         use_coordinate_scale=True):
     """
     Test the trained model on test data.
 
@@ -689,7 +729,12 @@ def test(model_name, model, test_loader, normalization_scalars,
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
             serialization_coords = coorf
-            coorf = scale_model_coordinates(coorf, coordinate_scale)
+            coorf = resolve_model_coords(
+                coorf, raw_coords,
+                normalize=normalize,
+                use_coordinate_scale=use_coordinate_scale,
+                coordinate_scale=coordinate_scale,
+            )
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(

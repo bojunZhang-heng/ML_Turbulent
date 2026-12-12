@@ -25,6 +25,8 @@ serialization:
   n_iter: 1
 training:
   amp: false
+  normalize: true
+  use_coordinate_scale: true
   coordinate_scale: 1000.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
   training_protocol: adam_onecycle
@@ -45,7 +47,7 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  data_path: /Users/zhangbojun/ML_Turbulent/preprocess/DrivAerML/DrivAerML_paperScale_N10k
+  data_path: /Users/zhangbojun/ML_Turbulent/preprocess/DrivAerML/drivaerML_N10k_surface_scale
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.8
