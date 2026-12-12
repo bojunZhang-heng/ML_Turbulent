@@ -35,6 +35,8 @@ attention:
   slice_num: 64
 
 training:
+  normalize: true
+  use_coordinate_scale: true
   num_epochs: 200
   eval_freq: 1
   learning_rate: 1.0e-3

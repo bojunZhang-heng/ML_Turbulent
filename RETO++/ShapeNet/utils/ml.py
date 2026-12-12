@@ -33,7 +33,57 @@ def scale_model_coordinates(model_input, coordinate_scale):
     return scaled_input
 
 
-def prepare_model_input(model_name, model_input, coordinate_scale):
+def coords_min_range(normalization_scalars, predicted_feature_name):
+    """Return (coords_min, coords_range) used to denormalize the XYZ channels."""
+    if normalization_scalars is None:
+        return None, None
+    task = canonical_task_name(predicted_feature_name)
+    prefix = "volume_coords" if task == "volume_velocity" else "surface_coords"
+    return (
+        normalization_scalars.get(f"{prefix}_min"),
+        normalization_scalars.get(f"{prefix}_range"),
+    )
+
+
+def resolve_model_coords(
+    model_input,
+    coords_min,
+    coords_range,
+    normalize=True,
+    use_coordinate_scale=True,
+    coordinate_scale=1000.0,
+):
+    """Denormalize (optional) and scale (optional) only the XYZ channels.
+
+    - ``normalize=False`` reconstructs the original physical XYZ from the
+      min-max statistics (``coords_min``/``coords_range``), leaving SDF and
+      normal channels untouched.
+    - ``use_coordinate_scale=True`` multiplies the XYZ by ``coordinate_scale``
+      (e.g. 1000).
+    """
+    if not normalize and coords_min is not None and coords_range is not None:
+        model_input = model_input.clone()
+        cmin = torch.as_tensor(
+            coords_min, device=model_input.device, dtype=model_input.dtype
+        )
+        crange = torch.as_tensor(
+            coords_range, device=model_input.device, dtype=model_input.dtype
+        )
+        model_input[..., :3] = model_input[..., :3] * crange + cmin
+    if use_coordinate_scale:
+        model_input = scale_model_coordinates(model_input, coordinate_scale)
+    return model_input
+
+
+def prepare_model_input(
+    model_name,
+    model_input,
+    coordinate_scale,
+    normalize=True,
+    use_coordinate_scale=True,
+    coords_min=None,
+    coords_range=None,
+):
     """Create unscaled SATO orders before scaling XYZ for model input."""
     order = inverse = None
     if model_name in SERIALIZED_MODELS:
@@ -43,7 +93,15 @@ def prepare_model_input(model_name, model_input, coordinate_scale):
             model_input.device,
             tensor=True,
         )
-    return scale_model_coordinates(model_input, coordinate_scale), order, inverse
+    model_input = resolve_model_coords(
+        model_input,
+        coords_min,
+        coords_range,
+        normalize=normalize,
+        use_coordinate_scale=use_coordinate_scale,
+        coordinate_scale=coordinate_scale,
+    )
+    return model_input, order, inverse
 
 
 def build_training_protocol(model, args, train_loader, num_epochs):
@@ -467,9 +525,14 @@ def validate(
     collect_outputs=False,
     predicted_feature_name="p_and_v",
     coordinate_scale=1000.0,
+    normalize=True,
+    use_coordinate_scale=True,
 ):
     model.eval()
     amp_enabled, amp_dtype, _ = configure_amp(device)
+    coords_min, coords_range = coords_min_range(
+        normalization_scalars, predicted_feature_name
+    )
     loss_totals = {"loss": 0.0, "velocity_loss": 0.0, "pressure_loss": 0.0}
     physics_totals = _empty_metrics()
     predictions = {}
@@ -487,7 +550,13 @@ def validate(
         model_input, seg_matrix, target, surface_mask, sim_ids, metadata = _unpack_batch(batch_data)
         model_input = model_input.to(device)
         model_input, order, inverse = prepare_model_input(
-            model_name, model_input, coordinate_scale
+            model_name,
+            model_input,
+            coordinate_scale,
+            normalize=normalize,
+            use_coordinate_scale=use_coordinate_scale,
+            coords_min=coords_min,
+            coords_range=coords_range,
         )
         target = target.to(device)
         surface_mask = surface_mask.to(device)
@@ -567,6 +636,11 @@ def train(
         model, args, train_loader, num_epochs
     )
     coordinate_scale = float(args.coordinate_scale)
+    normalize = getattr(args, "normalize", True)
+    use_coordinate_scale = getattr(args, "use_coordinate_scale", True)
+    coords_min, coords_range = coords_min_range(
+        normalization_scalars, predicted_feature_name
+    )
     print(
         f"Coordinate scale: XYZ x {coordinate_scale:g}; "
         "SDF/normals unchanged; SATO serialization uses unscaled XYZ"
@@ -605,7 +679,13 @@ def train(
             model_input, seg_matrix, target, surface_mask, _, _ = _unpack_batch(batch_data)
             model_input = model_input.to(device)
             model_input, order, inverse = prepare_model_input(
-                model_name, model_input, coordinate_scale
+                model_name,
+                model_input,
+                coordinate_scale,
+                normalize=normalize,
+                use_coordinate_scale=use_coordinate_scale,
+                coords_min=coords_min,
+                coords_range=coords_range,
             )
             target = target.to(device)
             surface_mask = surface_mask.to(device)
@@ -679,6 +759,8 @@ def train(
                 description=f"Epoch {epoch + 1}/{num_epochs} - Val",
                 predicted_feature_name=predicted_feature_name,
                 coordinate_scale=coordinate_scale,
+                normalize=normalize,
+                use_coordinate_scale=use_coordinate_scale,
             )
             history["val_loss"].append(val_results["loss"])
             history["val_velocity_relative_l2"].append(val_results["velocity_relative_l2"])
@@ -720,6 +802,8 @@ def test(
     predicted_feature_name="output",
     pressure_weight=0.5,
     coordinate_scale=1000.0,
+    normalize=True,
+    use_coordinate_scale=True,
 ):
     device = get_device()
     if os.path.exists(model_path):
@@ -739,6 +823,8 @@ def test(
         collect_outputs=True,
         predicted_feature_name=predicted_feature_name,
         coordinate_scale=coordinate_scale,
+        normalize=normalize,
+        use_coordinate_scale=use_coordinate_scale,
     )
     print("Test Results (relative errors use denormalized physical values):")
     _print_metrics("Test", results)

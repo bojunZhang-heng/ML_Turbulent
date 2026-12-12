@@ -34,6 +34,8 @@ checkpoint:
   checkpoint_num_blocks: 6
 
 training:
+  normalize: true
+  use_coordinate_scale: true
   num_epochs: 3
   eval_freq: 1
   learning_rate: 1.0e-3

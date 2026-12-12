@@ -94,6 +94,8 @@ parser.add_argument('--plateau_patience', type=int, default=config.get('plateau_
 parser.add_argument('--scheduler_step', type=int, default=config.get('scheduler_step', 30))
 parser.add_argument('--scheduler_gamma', type=float, default=config.get('scheduler_gamma', 0.5))
 parser.add_argument('--coordinate_scale', type=float, default=config.get('coordinate_scale', 1000.0))
+parser.add_argument('--normalize', action=argparse.BooleanOptionalAction, default=config.get('normalize', True))
+parser.add_argument('--use_coordinate_scale', action=argparse.BooleanOptionalAction, default=config.get('use_coordinate_scale', True))
 parser.add_argument('--pressure_weight', type=float, default=config.get('pressure_weight', 0.5))
 parser.add_argument('--data_path', type=str, default=config.get('data_path', ""))
 parser.add_argument('--vtk_data_path', type=str, default=config.get('vtk_data_path', ""))
@@ -449,6 +451,8 @@ def main():
         predicted_feature_name=predicted_feature_name,
         pressure_weight=args.pressure_weight,
         coordinate_scale=args.coordinate_scale,
+        normalize=args.normalize,
+        use_coordinate_scale=args.use_coordinate_scale,
     )
     print("\n✅ Pipeline completed!")
 
