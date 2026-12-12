@@ -62,24 +62,14 @@ Checkpoint test comparison:
 矢量任务还会分别打印三个分量的相对 L2 和 R²。旧版单一
 `best_model_*.pth` 不会自动拆分成两份，需要重新训练。
 
-### velocity-cuda3
-600组-1201-1146
-14664
-14665
-
-
+### velocity
+900组-1116-1028
+600组-1116-1049
+1200组-1116-1040
 
 ### pressure
-600组-1201-1137
-900组-1201-1141
-1200组-1201-1144
-
-### pressure-cuda1
-1209-1422 Transolver pressure
-
-### pressure-cuda0
-377787 1210-1135 Transolver pressure
-
+1200组-1116-1040
+600组-1116-1049
 
 
 ### 569组-10k-pressure
