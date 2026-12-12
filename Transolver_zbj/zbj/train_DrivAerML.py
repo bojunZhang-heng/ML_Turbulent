@@ -357,7 +357,7 @@ def test_model(model, test_dataloader, criterion, device, exp_dir, args):
     total_loss = 0
     total_L2_error = 0
 
-    output_file = "/home/mae-zhangbj/preprocess/DrivAerML/Transolver_L2_error.txt"
+    output_file = "/home/zhangbojun/ML_Turbulent/preprocess/DrivAerML/Transolver_L2_error.txt"
     with open(output_file, "w") as f:
 
         with torch.no_grad():
@@ -388,11 +388,6 @@ def test_model(model, test_dataloader, criterion, device, exp_dir, args):
         x = x.detach().cpu().numpy()
         y = y.detach().cpu().numpy()
         y_hat = y_hat.detach().cpu().numpy()
-        np.save("/home/mae-zhangbj/preprocess/DrivAerML/data_Transolver/x.npy", x)
-        np.save("/home/mae-zhangbj/preprocess/DrivAerML/data_Transolver/y.npy", y)
-        np.save("/home/mae-zhangbj/preprocess/DrivAerML/data_Transolver/y_hat.npy", y_hat)
-
-
     logging.info(f"*******************{M}L2_erro:{RESET}")
     logging.info(f" {total_L2_error / len(test_dataloader):.6f}")
 
