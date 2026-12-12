@@ -22,7 +22,7 @@ attention:
   n_head: 8
   mlp_ratio: 2
   key_ratio: 1
-  slice_num: 64
+  slice_num: 32
 training:
   num_epochs: 200
   eval_freq: 1
