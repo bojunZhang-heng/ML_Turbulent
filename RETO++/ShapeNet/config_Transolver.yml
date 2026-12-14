@@ -33,8 +33,8 @@ attention:
 
 training:
   amp: false
-  normalize: true
-  use_coordinate_scale: true
+  normalize: false
+  use_coordinate_scale: false
   num_epochs: 200
   eval_freq: 1
   learning_rate: 1.0e-3
