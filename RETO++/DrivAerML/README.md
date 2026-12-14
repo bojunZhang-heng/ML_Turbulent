@@ -14,8 +14,9 @@
 518267
 518268
 
-# cuda 1 pressure
-519309 RETO
+# cuda 1 RETO
+519564 pressure
+519784 velocity
 
 
 ### DrivAerML pressure 500组
