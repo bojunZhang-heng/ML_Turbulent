@@ -29,12 +29,12 @@ checkpoint:
   checkpoint_segment_size: 2
 training:
   amp: false
-  normalize: true
-  use_coordinate_scale: true
+  normalize: false
+  use_coordinate_scale: false
   coordinate_scale: 1000.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
-  training_protocol: adam_onecycle
-  weight_decay: 0.0
+  training_protocol: adamw_step
+  weight_decay: 1.0e-4
   min_learning_rate: 1.0e-6
   warmup_epochs: 10
   warmup_start_factor: 0.1
@@ -43,7 +43,7 @@ training:
   onecycle_final_div_factor: 1000.0
   plateau_factor: 0.5
   plateau_patience: 10
-  scheduler_step: 30
+  scheduler_step: 50
   scheduler_gamma: 0.5
   num_epochs: 200
   eval_freq: 1
