@@ -43,6 +43,26 @@ def scale_model_coordinates(coorf, coordinate_scale):
     return coorf * scale
 
 
+def resolve_model_coords(
+    coorf,
+    raw_coords,
+    normalize=True,
+    use_coordinate_scale=True,
+    coordinate_scale=1000.0,
+):
+    """Pick and optionally rescale the XYZ tensor fed to the model.
+
+    normalize=True -> use the normalized ``coorf`` (dataset stores [0,1]).
+    normalize=False -> use ``raw_coords`` (denormalized physical XYZ).
+
+    use_coordinate_scale=True -> multiply by ``coordinate_scale`` (e.g. 1000).
+    """
+    coords = coorf if normalize else raw_coords
+    if use_coordinate_scale:
+        coords = scale_model_coordinates(coords, coordinate_scale)
+    return coords
+
+
 def build_training_protocol(model, args, train_loader, num_epochs):
     """Build an optimizer and scheduler from the selected YAML protocol."""
     protocol = args.training_protocol
@@ -264,16 +284,26 @@ def forward_model(model_name, model, coorf, raw_coords, seg_matrix, order, inver
     raise ValueError(f"Model name {model_name} not supported")
 
 
-def configure_amp(device):
-    amp_enabled = device.type == "cuda"
+def configure_amp(device, amp_enabled=False):
+    """Configure automatic mixed precision (AMP).
+
+    ``amp_enabled`` is the master switch, driven by the yml ``training.amp``
+    option through ``main.py``. It defaults to ``False`` so training runs in
+    plain float32. When enabled on CUDA, bfloat16 is preferred and falls back
+    to float16 with ``GradScaler``.
+    """
+    amp_enabled = bool(amp_enabled) and device.type == "cuda"
+    if not amp_enabled:
+        return False, torch.float32, GradScaler(device="cuda", enabled=False)
+
     amp_dtype = (
         torch.bfloat16
-        if amp_enabled and torch.cuda.is_bf16_supported()
+        if torch.cuda.is_bf16_supported()
         else torch.float16
     )
     scaler = GradScaler(
         device="cuda",
-        enabled=amp_enabled and amp_dtype == torch.float16,
+        enabled=amp_dtype == torch.float16,
     )
     return amp_enabled, amp_dtype, scaler
 
@@ -399,9 +429,13 @@ def train(model_name, model, train_loader, val_loader,
     """
     device = select_device()
     print(f"Using device: {device}")
-    amp_enabled, amp_dtype, scaler = configure_amp(device)
+    amp_enabled, amp_dtype, scaler = configure_amp(
+        device, amp_enabled=getattr(args, "amp", False)
+    )
     if amp_enabled:
         print(f"AMP enabled with dtype={amp_dtype}")
+    else:
+        print("AMP disabled (float32)")
 
     model = model.float().to(device)
     criterion = nn.MSELoss()
@@ -410,6 +444,8 @@ def train(model_name, model, train_loader, val_loader,
         model, args, train_loader, num_epochs
     )
     coordinate_scale = float(args.coordinate_scale)
+    normalize = getattr(args, "normalize", True)
+    use_coordinate_scale = getattr(args, "use_coordinate_scale", True)
 
     model_paths = checkpoint_paths(save_path)
     for model_path in model_paths.values():
@@ -472,7 +508,12 @@ def train(model_name, model, train_loader, val_loader,
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
             serialization_coords = coorf
-            coorf = scale_model_coordinates(coorf, coordinate_scale)
+            coorf = resolve_model_coords(
+                coorf, raw_coords,
+                normalize=normalize,
+                use_coordinate_scale=use_coordinate_scale,
+                coordinate_scale=coordinate_scale,
+            )
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
@@ -542,7 +583,12 @@ def train(model_name, model, train_loader, val_loader,
                         coorf.to(device), raw_coords.to(device), target.to(device)
                     )
                     serialization_coords = coorf
-                    coorf = scale_model_coordinates(coorf, coordinate_scale)
+                    coorf = resolve_model_coords(
+                        coorf, raw_coords,
+                        normalize=normalize,
+                        use_coordinate_scale=use_coordinate_scale,
+                        coordinate_scale=coordinate_scale,
+                    )
                     order = inverse = None
                     if model_name in SERIALIZED_MODELS:
                         serialization_coords = serialization_coordinates(
@@ -627,7 +673,8 @@ def train(model_name, model, train_loader, val_loader,
 
 def test(model_name, model, test_loader, normalization_scalars,
          model_path="models/best_model.pth", predicted_feature_name="pressure",
-         coordinate_scale=1000.0):
+         coordinate_scale=1000.0, normalize=True, use_coordinate_scale=True,
+         amp_enabled=False):
     """
     Test the trained model on test data.
 
@@ -641,7 +688,7 @@ def test(model_name, model, test_loader, normalization_scalars,
         dict: Test results
     """
     device = select_device()
-    amp_enabled, amp_dtype, _ = configure_amp(device)
+    amp_enabled, amp_dtype, _ = configure_amp(device, amp_enabled=amp_enabled)
 
     # Load the best model
     if os.path.exists(model_path):
@@ -685,7 +732,12 @@ def test(model_name, model, test_loader, normalization_scalars,
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
             serialization_coords = coorf
-            coorf = scale_model_coordinates(coorf, coordinate_scale)
+            coorf = resolve_model_coords(
+                coorf, raw_coords,
+                normalize=normalize,
+                use_coordinate_scale=use_coordinate_scale,
+                coordinate_scale=coordinate_scale,
+            )
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
