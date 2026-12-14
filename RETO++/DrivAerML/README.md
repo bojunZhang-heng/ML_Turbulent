@@ -4,7 +4,19 @@
 # File  : README.md
 # -----------------------------------------------------------------------
 
-# cuda 0 pressure 
+# cuda 0 pressure+velocity
+518261
+518262
+518263
+518264
+518265
+518266
+518267
+518268
+
+# cuda 1 pressure
+519309 RETO
+
 
 ### DrivAerML pressure 500组
 #### 100k
