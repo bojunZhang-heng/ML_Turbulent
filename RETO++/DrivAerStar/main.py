@@ -96,6 +96,10 @@ parser.add_argument('--plateau_factor', type=float, default=config.get('plateau_
 parser.add_argument('--plateau_patience', type=int, default=config.get('plateau_patience', 10))
 parser.add_argument('--scheduler_step', type=int, default=config.get('scheduler_step', 30))
 parser.add_argument('--scheduler_gamma', type=float, default=config.get('scheduler_gamma', 0.5))
+parser.add_argument('--coordinate_scale', type=float, default=config.get('coordinate_scale', 1000.0))
+parser.add_argument('--normalize', action=argparse.BooleanOptionalAction, default=config.get('normalize', True))
+parser.add_argument('--use_coordinate_scale', action=argparse.BooleanOptionalAction, default=config.get('use_coordinate_scale', True))
+parser.add_argument('--amp', action=argparse.BooleanOptionalAction, default=config.get('amp', False))
 parser.add_argument(
     '--data_path', type=str,
     default=config.get(
@@ -460,6 +464,10 @@ def main():
             normalization_scalars=normalization_scalars,
             model_path=model_path,
             predicted_feature_name=predicted_feature_name,
+            coordinate_scale=args.coordinate_scale,
+            normalize=args.normalize,
+            use_coordinate_scale=args.use_coordinate_scale,
+            amp_enabled=args.amp,
         )
         comparison[selection_metric] = {
             'test_relative_error': result['test_relative_error'],
