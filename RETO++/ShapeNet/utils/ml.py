@@ -215,16 +215,26 @@ def get_device():
     return torch.device("cpu")
 
 
-def configure_amp(device):
-    amp_enabled = device.type == "cuda"
+def configure_amp(device, amp_enabled=False):
+    """Configure automatic mixed precision (AMP).
+
+    ``amp_enabled`` is the master switch, driven by the yml ``training.amp``
+    option through ``main.py``. It defaults to ``False`` so training runs in
+    plain float32. When enabled on CUDA, bfloat16 is preferred and falls back
+    to float16 with ``GradScaler``.
+    """
+    amp_enabled = bool(amp_enabled) and device.type == "cuda"
+    if not amp_enabled:
+        return False, torch.float32, GradScaler(device="cuda", enabled=False)
+
     amp_dtype = (
         torch.bfloat16
-        if amp_enabled and torch.cuda.is_bf16_supported()
+        if torch.cuda.is_bf16_supported()
         else torch.float16
     )
     scaler = GradScaler(
         device="cuda",
-        enabled=amp_enabled and amp_dtype == torch.float16,
+        enabled=amp_dtype == torch.float16,
     )
     return amp_enabled, amp_dtype, scaler
 
@@ -527,9 +537,10 @@ def validate(
     coordinate_scale=1000.0,
     normalize=True,
     use_coordinate_scale=True,
+    amp_enabled=False,
 ):
     model.eval()
-    amp_enabled, amp_dtype, _ = configure_amp(device)
+    amp_enabled, amp_dtype, _ = configure_amp(device, amp_enabled=amp_enabled)
     coords_min, coords_range = coords_min_range(
         normalization_scalars, predicted_feature_name
     )
@@ -630,7 +641,13 @@ def train(
     device = get_device()
     pressure_weight = getattr(args, "pressure_weight", 0.5)
     print(f"Using device: {device}")
-    amp_enabled, amp_dtype, scaler = configure_amp(device)
+    amp_enabled, amp_dtype, scaler = configure_amp(
+        device, amp_enabled=getattr(args, "amp", False)
+    )
+    if amp_enabled:
+        print(f"AMP enabled with dtype={amp_dtype}")
+    else:
+        print("AMP disabled (float32)")
     model = model.float().to(device)
     optimizer, lr_scheduler, scheduler_step_mode = build_training_protocol(
         model, args, train_loader, num_epochs
@@ -761,6 +778,7 @@ def train(
                 coordinate_scale=coordinate_scale,
                 normalize=normalize,
                 use_coordinate_scale=use_coordinate_scale,
+                amp_enabled=amp_enabled,
             )
             history["val_loss"].append(val_results["loss"])
             history["val_velocity_relative_l2"].append(val_results["velocity_relative_l2"])
@@ -804,6 +822,7 @@ def test(
     coordinate_scale=1000.0,
     normalize=True,
     use_coordinate_scale=True,
+    amp_enabled=False,
 ):
     device = get_device()
     if os.path.exists(model_path):
@@ -825,6 +844,7 @@ def test(
         coordinate_scale=coordinate_scale,
         normalize=normalize,
         use_coordinate_scale=use_coordinate_scale,
+        amp_enabled=amp_enabled,
     )
     print("Test Results (relative errors use denormalized physical values):")
     _print_metrics("Test", results)

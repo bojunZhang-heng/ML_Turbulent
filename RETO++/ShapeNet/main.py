@@ -96,6 +96,7 @@ parser.add_argument('--scheduler_gamma', type=float, default=config.get('schedul
 parser.add_argument('--coordinate_scale', type=float, default=config.get('coordinate_scale', 1000.0))
 parser.add_argument('--normalize', action=argparse.BooleanOptionalAction, default=config.get('normalize', True))
 parser.add_argument('--use_coordinate_scale', action=argparse.BooleanOptionalAction, default=config.get('use_coordinate_scale', True))
+parser.add_argument('--amp', action=argparse.BooleanOptionalAction, default=config.get('amp', False))
 parser.add_argument('--pressure_weight', type=float, default=config.get('pressure_weight', 0.5))
 parser.add_argument('--data_path', type=str, default=config.get('data_path', ""))
 parser.add_argument('--vtk_data_path', type=str, default=config.get('vtk_data_path', ""))
@@ -453,6 +454,7 @@ def main():
         coordinate_scale=args.coordinate_scale,
         normalize=args.normalize,
         use_coordinate_scale=args.use_coordinate_scale,
+        amp_enabled=args.amp,
     )
     print("\n✅ Pipeline completed!")
 

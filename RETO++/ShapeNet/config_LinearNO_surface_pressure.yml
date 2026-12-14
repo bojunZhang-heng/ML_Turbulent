@@ -27,6 +27,7 @@ attention:
   key_ratio: 1
   slice_num: 64
 training:
+  amp: false
   normalize: true
   use_coordinate_scale: true
   num_epochs: 200

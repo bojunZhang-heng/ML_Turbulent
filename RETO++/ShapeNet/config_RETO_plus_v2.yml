@@ -37,6 +37,7 @@ checkpoint:
   checkpoint_segment_size: 2
   checkpoint_num_blocks: 6
 training:
+  amp: false
   normalize: true
   use_coordinate_scale: true
   num_epochs: 200
