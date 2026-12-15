@@ -48,7 +48,10 @@ def parse_args():
     parser.add_argument("--data-path", type=Path, default=None, help="Override YAML data path for every run")
     parser.add_argument("--max-test-samples", type=int, default=0)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
-    parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--amp", action=argparse.BooleanOptionalAction, default=None,
+        help="Override the YAML training.amp flag; None means use the YAML value.",
+    )
     parser.add_argument("--plot-case-id", default=None, help="Case ID for GT/prediction/error field maps")
     parser.add_argument("--save-predictions", action="store_true")
     parser.add_argument(

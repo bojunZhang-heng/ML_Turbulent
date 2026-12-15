@@ -39,16 +39,20 @@ SEGMENTED_MODELS = {
 # ``postprocess.forward_mode: raw_coords`` in its YAML.
 RAW_COORD_MODELS = set()
 SERIALIZED_MODELS = {"LinearNO_se", "SATO", "Transolver_seg_ser"}
+DEFAULT_COORDINATE_SCALE = 1000.0
 
 
-def configure_amp(device):
-    enabled = device.type == "cuda"
+def configure_amp(device, amp_enabled=False):
+    """Configure inference AMP to match the training ``training.amp`` flag."""
+    amp_enabled = bool(amp_enabled) and device.type == "cuda"
+    if not amp_enabled:
+        return False, torch.float32
     dtype = (
         torch.bfloat16
-        if enabled and torch.cuda.is_bf16_supported()
+        if torch.cuda.is_bf16_supported()
         else torch.float16
     )
-    return enabled, dtype
+    return amp_enabled, dtype
 
 
 def _normalization_keys(task):
@@ -232,7 +236,8 @@ def _component_names(task, count):
 
 
 def _print_run_setup(label, model_name, task, config_path, checkpoint, device,
-                     amp_enabled, test_ids, data_source, parameter_count):
+                     amp_enabled, test_ids, data_source, parameter_count,
+                     coordinate_scale, normalize, use_coordinate_scale):
     print(f"\n{'=' * 24} RUN START: {label} {'=' * 24}", flush=True)
     print(f"model_name          : {model_name}", flush=True)
     print(f"task                : {task}", flush=True)
@@ -241,6 +246,9 @@ def _print_run_setup(label, model_name, task, config_path, checkpoint, device,
     print(f"data_source         : {data_source}", flush=True)
     print(f"device              : {device}", flush=True)
     print(f"amp_enabled         : {amp_enabled}", flush=True)
+    print(f"normalize           : {normalize}", flush=True)
+    print(f"use_coordinate_scale: {use_coordinate_scale}", flush=True)
+    print(f"coordinate_scale    : {coordinate_scale:g}", flush=True)
     print(f"parameter_count     : {parameter_count}", flush=True)
     print(f"test_case_count     : {len(test_ids)}", flush=True)
     print(f"test_case_ids       : {test_ids}", flush=True)
@@ -262,6 +270,17 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
         raise ValueError(f"Unsupported task {task!r}")
     cfg = dict(cfg)
     cfg["out_dim"] = OUTPUT_COMPONENTS[task]
+    coordinate_scale = float(
+        cfg.get("coordinate_scale", DEFAULT_COORDINATE_SCALE)
+    )
+    if not np.isfinite(coordinate_scale) or coordinate_scale <= 0.0:
+        raise ValueError(
+            "coordinate_scale must be finite and positive, got "
+            f"{coordinate_scale!r}"
+        )
+    normalize = bool(cfg.get("normalize", True))
+    use_coordinate_scale = bool(cfg.get("use_coordinate_scale", True))
+    amp_cfg = bool(cfg.get("amp", False))
     data_source, test_ids = resolve_test_data(raw_cfg, cfg, args.data_path)
     if args.max_test_samples:
         test_ids = test_ids[:args.max_test_samples]
@@ -283,12 +302,13 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
     model = build_model(model_name, cfg)
     load_checkpoint(model, checkpoint, expected_model_name=model_name)
     model = model.float().to(device).eval()
-    amp_available, amp_dtype = configure_amp(device)
-    amp_enabled = bool(args.amp and amp_available)
+    amp_requested = amp_cfg if args.amp is None else bool(args.amp)
+    amp_enabled, amp_dtype = configure_amp(device, amp_enabled=amp_requested)
     parameter_count = sum(parameter.numel() for parameter in model.parameters())
     _print_run_setup(
         label, model_name, task, config_path, checkpoint, device, amp_enabled,
-        test_ids, data_source, parameter_count,
+        test_ids, data_source, parameter_count, coordinate_scale,
+        normalize, use_coordinate_scale,
     )
     if device.type == "cuda":
         torch.cuda.empty_cache()
@@ -316,6 +336,12 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
             expected_space_dim = int(cfg.get("space_dim", coorf.shape[-1]))
             coorf = coorf[..., :expected_space_dim].to(device)
             raw_coords_device = raw_coords.to(device)
+            model_coords = (
+                coorf if normalize else raw_coords_device[..., :expected_space_dim]
+            )
+            if use_coordinate_scale:
+                model_coords = model_coords * coordinate_scale
+            coorf = model_coords
             target_device = target.to(device)
             if model_name in SEGMENTED_MODELS:
                 seg_matrix = seg_matrix.to(device)
@@ -388,6 +414,9 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
         "config": str(Path(config_path).resolve()), "checkpoint": str(Path(checkpoint).resolve()),
         "test_case_ids": [row["case_id"] for row in rows], "test_cases": len(rows),
         "test_points": int(total_points), "normalized_mse": normalized_sse / max(normalized_count, 1),
+        "input_coordinate_scale": coordinate_scale,
+        "input_normalized": normalize,
+        "input_use_coordinate_scale": use_coordinate_scale,
         "physical_metrics": physical, "efficiency": efficiency,
     }
     print(f"\n[run complete] {label}: cases={len(rows)}, points={total_points}, "
