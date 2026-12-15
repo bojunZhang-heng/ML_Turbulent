@@ -75,11 +75,11 @@ data:
       enabled: true
     N_S_WWS_WM:
       path: N_S_WWS_WMpklFile_10k
-      count: 600
+      count: 300
       enabled: true
     N_S_WWC_WM:
       path: N_S_WWC_WMpklFile_10k
-      count: 600
+      count: 300
       enabled: true
     N_S_WW_WM:
       path: N_S_WW_WMpklFile_10k
