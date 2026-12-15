@@ -62,11 +62,22 @@ Checkpoint test comparison:
 矢量任务还会分别打印三个分量的相对 L2 和 R²。旧版单一
 `best_model_*.pth` 不会自动拆分成两份，需要重新训练。
 
-### velocity
+### cuda 5 pressure 1200组
+552031
+552032
+552033
+552034
+552035
+552036
 
-### pressure 1200组 cuda 5
-522960
-522961
+### cuda 5 velocity 1200组
+551242
+551243
+551244
+551245
+551246
+551247
+
 
 
 ### 569组-10k-pressure
