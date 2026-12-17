@@ -5,7 +5,7 @@ experiment:
   seed: 42
   output_dir: experiment_DrivAerML_transient_CANO_volume_velocity
 data:
-  path: ../../preprocess/run_1_pklFile_10k
+  path: /data/zhangbojun/transient/run_2_pkl_10k/
   task: volume_velocity
   start_sample_id: 10
   context_steps: 1
@@ -39,6 +39,9 @@ training:
   weight_decay: 1.0e-5
   relative_loss_weight: 0.1
   gradient_clip: 1.0
-  amp_type: fp16
+  amp: false
+  normalize: false
+  use_coordinate_scale: false
+  coordinate_scale: 1000.0
 evaluation:
   save_predictions: true

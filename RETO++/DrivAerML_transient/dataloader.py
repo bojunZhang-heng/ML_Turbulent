@@ -155,6 +155,56 @@ class TransientSequence:
     def normalized_delta(self, value: float) -> float:
         return float(value) / self.time_scale
 
+    def raw_coordinates(self) -> torch.Tensor:
+        """Denormalize the stored coordinates back to physical units."""
+        if self.coord_key == "x_surface":
+            min_key = (
+                "surface_coords_min"
+                if "surface_coords_min" in self.scalars
+                else "coords_min"
+            )
+            range_key = (
+                "surface_coords_range"
+                if "surface_coords_range" in self.scalars
+                else "coords_range"
+            )
+        else:
+            min_key = (
+                "volume_coords_min"
+                if "volume_coords_min" in self.scalars
+                else "coords_min"
+            )
+            range_key = (
+                "volume_coords_range"
+                if "volume_coords_range" in self.scalars
+                else "coords_range"
+            )
+        if min_key not in self.scalars or range_key not in self.scalars:
+            raise KeyError(
+                f"Missing {min_key}/{range_key} in normalization_scalars.pkl "
+                f"for coordinate denormalization"
+            )
+        minimum = torch.as_tensor(self.scalars[min_key], dtype=torch.float32)
+        values_range = torch.as_tensor(self.scalars[range_key], dtype=torch.float32)
+        return self.coordinates * values_range + minimum
+
+    def resolve_coordinates(
+        self,
+        normalize: bool = True,
+        use_coordinate_scale: bool = True,
+        coordinate_scale: float = 1000.0,
+    ) -> torch.Tensor:
+        """Return model-input coordinates after normalize + scale selection.
+
+        normalize=True -> normalized [0,1] coords.
+        normalize=False -> denormalized physical coords.
+        use_coordinate_scale=True -> multiply by coordinate_scale (e.g. 1000).
+        """
+        coords = self.coordinates if normalize else self.raw_coordinates()
+        if use_coordinate_scale:
+            coords = coords * float(coordinate_scale)
+        return coords
+
     def describe(self) -> dict[str, Any]:
         deltas = np.diff([frame.time_value for frame in self.frames])
         return {

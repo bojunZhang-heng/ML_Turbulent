@@ -113,6 +113,10 @@ def main() -> int:
     task = str(data["task"])
     if task not in TASKS:
         raise ValueError(f"Unknown task {task!r}; choose one of {sorted(TASKS)}")
+    training = config["training"]
+    normalize = bool(training.get("normalize", True))
+    use_coordinate_scale = bool(training.get("use_coordinate_scale", True))
+    coordinate_scale = float(training.get("coordinate_scale", 1000.0))
     data_path = Path(data["path"]).expanduser()
     if not data_path.is_absolute():
         data_path = (ROOT / data_path).resolve()
@@ -126,6 +130,14 @@ def main() -> int:
             else None
         ),
         cache_frames=bool(data.get("cache_frames", True)),
+    )
+    sequence.coordinates = sequence.resolve_coordinates(
+        normalize, use_coordinate_scale, coordinate_scale
+    )
+    print(
+        f"Coordinate input: normalize={normalize}, "
+        f"use_coordinate_scale={use_coordinate_scale}, "
+        f"coordinate_scale={coordinate_scale:g}"
     )
     print("Sequence:")
     print(json.dumps(sequence.describe(), indent=2))

@@ -35,6 +35,9 @@ training:
   weight_decay: 1.0e-5
   relative_loss_weight: 0.1
   gradient_clip: 1.0
-  amp_type: fp16
+  amp: false
+  normalize: false
+  use_coordinate_scale: false
+  coordinate_scale: 1000.0
 evaluation:
   save_predictions: true

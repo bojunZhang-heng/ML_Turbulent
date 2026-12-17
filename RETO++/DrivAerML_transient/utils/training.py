@@ -135,7 +135,11 @@ def train_model(
     weight_decay = float(training.get("weight_decay", 0.0))
     relative_weight = float(training.get("relative_loss_weight", 0.0))
     gradient_clip = float(training.get("gradient_clip", 0.0))
-    amp_type = str(training.get("amp_type", "none")).lower()
+    amp_enabled = bool(training.get("amp", False))
+    if amp_enabled:
+        amp_type = str(training.get("amp_type", "bf16")).lower()
+    else:
+        amp_type = "none"
     if amp_type not in {"none", "fp16", "bf16"}:
         raise ValueError("training.amp_type must be none, fp16 or bf16")
 
@@ -311,7 +315,11 @@ def test_rollout(
 ) -> dict[str, float]:
     load_checkpoint(checkpoint_path, model, device)
     model.to(device)
-    amp_type = str(config["training"].get("amp_type", "none")).lower()
+    amp_enabled = bool(config["training"].get("amp", False))
+    if amp_enabled:
+        amp_type = str(config["training"].get("amp_type", "bf16")).lower()
+    else:
+        amp_type = "none"
     prediction, target, sample_ids = rollout(
         model, sequence, test_pair_starts, context_steps, device, amp_type
     )
