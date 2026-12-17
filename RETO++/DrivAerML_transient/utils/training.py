@@ -120,6 +120,119 @@ def load_checkpoint(path: Path, model: nn.Module, device: torch.device) -> dict[
     return checkpoint
 
 
+def build_training_protocol(
+    model: nn.Module,
+    training: dict[str, Any],
+    train_loader,
+    num_epochs: int,
+) -> tuple[torch.optim.Optimizer, Any, str]:
+    """Build an optimizer and scheduler from the selected training protocol.
+
+    Supported protocols: adam_onecycle, adamw_onecycle,
+    adamw_cosine_warmup, adamw_plateau, adamw_step.
+    """
+    protocol = str(training.get("training_protocol", "adam_onecycle"))
+    learning_rate = float(training.get("learning_rate", 1.0e-3))
+    weight_decay = float(training.get("weight_decay", 0.0))
+    min_learning_rate = float(
+        training.get("min_learning_rate", training.get("min_lr", 1.0e-6))
+    )
+
+    if learning_rate <= 0.0:
+        raise ValueError(f"learning_rate must be positive, got {learning_rate}")
+    if weight_decay < 0.0:
+        raise ValueError(f"weight_decay must be non-negative, got {weight_decay}")
+    if not 0.0 <= min_learning_rate <= learning_rate:
+        raise ValueError(
+            "min_learning_rate must be between zero and learning_rate, got "
+            f"{min_learning_rate} and {learning_rate}"
+        )
+
+    if protocol == "adam_onecycle":
+        optimizer = torch.optim.Adam(
+            model.parameters(), lr=learning_rate, weight_decay=weight_decay
+        )
+        scheduler = torch.optim.lr_scheduler.OneCycleLR(
+            optimizer,
+            max_lr=learning_rate,
+            total_steps=max(1, len(train_loader) * num_epochs),
+            pct_start=float(training.get("onecycle_pct_start", 0.3)),
+            div_factor=float(training.get("onecycle_div_factor", 25.0)),
+            final_div_factor=float(training.get("onecycle_final_div_factor", 1000.0)),
+        )
+        step_mode = "batch"
+    elif protocol in {
+        "adamw_onecycle",
+        "adamw_cosine_warmup",
+        "adamw_plateau",
+        "adamw_step",
+    }:
+        optimizer = torch.optim.AdamW(
+            model.parameters(), lr=learning_rate, weight_decay=weight_decay
+        )
+        if protocol == "adamw_onecycle":
+            scheduler = torch.optim.lr_scheduler.OneCycleLR(
+                optimizer,
+                max_lr=learning_rate,
+                total_steps=max(1, len(train_loader) * num_epochs),
+                pct_start=float(training.get("onecycle_pct_start", 0.3)),
+                div_factor=float(training.get("onecycle_div_factor", 25.0)),
+                final_div_factor=float(training.get("onecycle_final_div_factor", 1000.0)),
+            )
+            step_mode = "batch"
+        elif protocol == "adamw_cosine_warmup":
+            warmup_epochs = int(training.get("warmup_epochs", 0))
+            warmup_start_factor = float(training.get("warmup_start_factor", 0.1))
+            if not 0.0 < warmup_start_factor <= 1.0:
+                raise ValueError("warmup_start_factor must be in (0, 1]")
+            if not 0 <= warmup_epochs < num_epochs:
+                raise ValueError(
+                    "warmup_epochs must be non-negative and smaller than num_epochs"
+                )
+            min_factor = min_learning_rate / learning_rate
+
+            def warmup_cosine_factor(epoch):
+                if warmup_epochs and epoch < warmup_epochs:
+                    progress = epoch / max(1, warmup_epochs)
+                    return warmup_start_factor + (
+                        1.0 - warmup_start_factor
+                    ) * progress
+                cosine_epochs = max(1, num_epochs - warmup_epochs)
+                progress = min(1.0, (epoch - warmup_epochs) / cosine_epochs)
+                return min_factor + 0.5 * (1.0 - min_factor) * (
+                    1.0 + math.cos(math.pi * progress)
+                )
+
+            scheduler = torch.optim.lr_scheduler.LambdaLR(
+                optimizer, lr_lambda=warmup_cosine_factor
+            )
+            step_mode = "epoch"
+        elif protocol == "adamw_plateau":
+            scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+                optimizer,
+                mode="min",
+                factor=float(training.get("plateau_factor", 0.5)),
+                patience=int(training.get("plateau_patience", 10)),
+                min_lr=min_learning_rate,
+            )
+            step_mode = "validation"
+        else:
+            scheduler_step = int(training.get("scheduler_step", 30))
+            scheduler_gamma = float(training.get("scheduler_gamma", 0.5))
+            if scheduler_step <= 0:
+                raise ValueError("scheduler_step must be positive")
+            if not 0.0 < scheduler_gamma <= 1.0:
+                raise ValueError("scheduler_gamma must be in (0, 1]")
+            scheduler = torch.optim.lr_scheduler.StepLR(
+                optimizer, step_size=scheduler_step, gamma=scheduler_gamma
+            )
+            step_mode = "epoch"
+    else:
+        raise ValueError(f"Unsupported training protocol: {protocol}")
+
+    return optimizer, scheduler, step_mode
+
+
 def train_model(
     model: nn.Module,
     train_loader,
@@ -131,8 +244,6 @@ def train_model(
 ) -> list[dict[str, float]]:
     training = config["training"]
     epochs = int(training["epochs"])
-    learning_rate = float(training["learning_rate"])
-    weight_decay = float(training.get("weight_decay", 0.0))
     relative_weight = float(training.get("relative_loss_weight", 0.0))
     gradient_clip = float(training.get("gradient_clip", 0.0))
     amp_enabled = bool(training.get("amp", False))
@@ -144,11 +255,8 @@ def train_model(
         raise ValueError("training.amp_type must be none, fp16 or bf16")
 
     model.to(device)
-    optimizer = torch.optim.AdamW(
-        model.parameters(), lr=learning_rate, weight_decay=weight_decay
-    )
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=max(epochs, 1), eta_min=float(training.get("min_lr", 1.0e-6))
+    optimizer, scheduler, scheduler_step_mode = build_training_protocol(
+        model, training, train_loader, epochs
     )
     scaler = torch.amp.GradScaler(
         "cuda", enabled=(device.type == "cuda" and amp_type == "fp16")
@@ -189,6 +297,8 @@ def train_model(
                 nn.utils.clip_grad_norm_(model.parameters(), gradient_clip)
             scaler.step(optimizer)
             scaler.update()
+            if scheduler_step_mode == "batch":
+                scheduler.step()
             loss_sum += loss.detach().float().item()
             batches += 1
             train_progress.set_postfix(
@@ -197,7 +307,6 @@ def train_model(
                 relL2=f"{rel.detach().float().item():.4e}",
                 lr=f"{optimizer.param_groups[0]['lr']:.3e}",
             )
-        scheduler.step()
 
         validation = evaluate_loader(
             model,
@@ -206,6 +315,10 @@ def train_model(
             amp_type,
             description=f"Epoch {epoch}/{epochs} - Val",
         )
+        if scheduler_step_mode == "validation":
+            scheduler.step(validation["mse"])
+        elif scheduler_step_mode == "epoch":
+            scheduler.step()
         record = {
             "epoch": float(epoch),
             "learning_rate": float(optimizer.param_groups[0]["lr"]),

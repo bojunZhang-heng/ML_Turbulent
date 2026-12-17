@@ -32,12 +32,23 @@ model:
   checkpoint_num_blocks: 6
   residual_prediction: true
 training:
+  # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
+  training_protocol: adam_onecycle
   epochs: 200
   learning_rate: 0.001
-  min_lr: 1.0e-6
+  min_learning_rate: 1.0e-6
   weight_decay: 1.0e-5
   relative_loss_weight: 0.1
   gradient_clip: 1.0
+  warmup_epochs: 10
+  warmup_start_factor: 0.1
+  onecycle_pct_start: 0.3
+  onecycle_div_factor: 25.0
+  onecycle_final_div_factor: 1000.0
+  plateau_factor: 0.5
+  plateau_patience: 10
+  scheduler_step: 30
+  scheduler_gamma: 0.5
   amp: false
   normalize: false
   use_coordinate_scale: false
