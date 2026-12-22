@@ -1,4 +1,4 @@
-"""Ground-truth, prediction and absolute-error point-cloud maps."""
+"""Ground-truth and prediction point-cloud maps on a shared color scale."""
 
 from __future__ import annotations
 
@@ -7,48 +7,103 @@ from pathlib import Path
 import numpy as np
 
 
+# ==================== PAPER FIGURE TUNING: START ====================
+# Edit this block when adapting the figure to a journal or thesis template.
+FONT_FAMILY = "Times New Roman"
+FONT_SIZE = 12             # Base text size.
+TITLE_SIZE = 13            # Subplot title size.
+TICK_LABEL_SIZE = 11       # Colorbar tick-label size.
+
+OUTPUT_DPI = 300           # Use 300-600 dpi for publication raster figures.
+CMAP = "viridis"
+POINT_SIZE = 2.0
+ELEVATION = 18
+AZIMUTH = -55
+
+FIGURE_WIDTH_PER_PANEL = 4.2
+FIGURE_HEIGHT = 4.6
+COLORBAR_SHRINK = 0.65
+COLORBAR_ASPECT = 22
+COLORBAR_PAD = 0.02
+# ===================== PAPER FIGURE TUNING: END =====================
+
+
 def _scalar_view(values):
+    """Reduce a field to a 1-D colorable array and label its kind."""
     values = np.asarray(values)
     if values.ndim == 1 or values.shape[-1] == 1:
         return values.reshape(-1), "field"
     return np.linalg.norm(values, axis=-1), "magnitude"
 
 
-def plot_field_comparison(case_id, coords, truth, predictions, output: Path, point_size=2.0):
+def plot_field_comparison(case_id, coords, truth, predictions, output: Path, point_size=POINT_SIZE):
+    """Plot Ground Truth and each model as point clouds on one colorbar.
+
+    ``predictions`` maps a model label to its predicted field array. Every
+    panel (Ground Truth + predictions) shares the same vmin/vmax so the colors
+    are directly comparable across the four panels.
+    """
     import matplotlib.pyplot as plt
 
     coords = np.asarray(coords)
     truth_scalar, suffix = _scalar_view(truth)
-    prediction_scalars = {label: _scalar_view(value)[0] for label, value in predictions.items()}
+    prediction_scalars = {
+        label: _scalar_view(value)[0] for label, value in predictions.items()
+    }
+
+    # One shared color scale across Ground Truth and every model.
     field_values = np.concatenate([truth_scalar, *prediction_scalars.values()])
     field_min, field_max = np.nanpercentile(field_values, [1, 99])
-    errors = {label: np.abs(value - truth_scalar) for label, value in prediction_scalars.items()}
-    error_max = max(float(np.nanpercentile(value, 99)) for value in errors.values())
-    rows, columns = 2, len(predictions) + 1
-    figure = plt.figure(figsize=(4.2 * columns, 7.5))
+    if not np.isfinite(field_min) or not np.isfinite(field_max) or field_max <= field_min:
+        field_min, field_max = float(field_values.min()), float(field_values.max())
+    if field_max <= field_min:
+        field_max = field_min + 1.0
 
-    def scatter(panel, values, title, minimum, maximum, cmap):
-        axis = figure.add_subplot(rows, columns, panel, projection="3d")
-        artist = axis.scatter(
-            coords[:, 0], coords[:, 1], coords[:, 2], c=values, s=point_size,
-            cmap=cmap, vmin=minimum, vmax=maximum, rasterized=True,
+    titles = ["Ground Truth", *[f"{label} prediction" for label in prediction_scalars]]
+    fields = [truth_scalar, *list(prediction_scalars.values())]
+    column_count = len(titles)
+    colorbar_label = "Pressure" if suffix == "field" else "|Velocity|"
+
+    paper_style = {
+        "font.family": "serif",
+        "font.serif": [FONT_FAMILY],
+        "font.size": FONT_SIZE,
+        "axes.labelsize": TITLE_SIZE,
+        "xtick.labelsize": TICK_LABEL_SIZE,
+        "ytick.labelsize": TICK_LABEL_SIZE,
+        "mathtext.fontset": "stix",
+        "axes.unicode_minus": False,
+    }
+    with plt.rc_context(paper_style):
+        figure = plt.figure(
+            figsize=(FIGURE_WIDTH_PER_PANEL * column_count, FIGURE_HEIGHT)
         )
-        axis.set_title(title)
-        axis.set_axis_off()
-        axis.view_init(elev=18, azim=-55)
-        figure.colorbar(artist, ax=axis, fraction=0.025, pad=0.01)
+        axes = []
+        mappable = None
+        for index, (title, values) in enumerate(zip(titles, fields), start=1):
+            axis = figure.add_subplot(1, column_count, index, projection="3d")
+            mappable = axis.scatter(
+                coords[:, 0], coords[:, 1], coords[:, 2], c=values, s=point_size,
+                cmap=CMAP, vmin=field_min, vmax=field_max, rasterized=True,
+            )
+            axis.set_title(title)
+            axis.set_axis_off()
+            axis.view_init(elev=ELEVATION, azim=AZIMUTH)
+            axes.append(axis)
 
-    scatter(1, truth_scalar, f"Ground truth ({suffix})", field_min, field_max, "viridis")
-    for column, (label, prediction) in enumerate(prediction_scalars.items(), start=2):
-        scatter(column, prediction, f"{label} prediction", field_min, field_max, "viridis")
-    # Bottom-left is deliberately a textual legend, then one shared-scale error map/model.
-    text_axis = figure.add_subplot(rows, columns, columns + 1)
-    text_axis.axis("off")
-    text_axis.text(0.5, 0.5, f"Case: {case_id}\nAbsolute error\n(common color scale)", ha="center", va="center")
-    for column, (label, error) in enumerate(errors.items(), start=2):
-        scatter(columns + column, error, f"{label} absolute error", 0.0, error_max, "magma")
-    figure.tight_layout()
-    output = Path(output)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(output, dpi=220, bbox_inches="tight")
-    plt.close(figure)
+        # A single colorbar shared by all four panels.
+        colorbar = figure.colorbar(
+            mappable,
+            ax=axes,
+            shrink=COLORBAR_SHRINK,
+            aspect=COLORBAR_ASPECT,
+            pad=COLORBAR_PAD,
+        )
+        colorbar.set_label(colorbar_label)
+        colorbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
+
+        figure.tight_layout()
+        output = Path(output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        figure.savefig(output, dpi=OUTPUT_DPI, bbox_inches="tight")
+        plt.close(figure)
