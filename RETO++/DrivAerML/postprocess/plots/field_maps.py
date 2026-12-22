@@ -1,4 +1,4 @@
-"""Ground-truth and prediction point-cloud maps on a shared color scale."""
+"""Ground-truth, prediction and absolute-error point-cloud maps."""
 
 from __future__ import annotations
 
@@ -16,16 +16,16 @@ TICK_LABEL_SIZE = 11       # Colorbar tick-label size.
 
 OUTPUT_DPI = 300           # Use 300-600 dpi for publication raster figures.
 CMAP = "viridis"
+ERROR_CMAP = "magma"
 POINT_SIZE = 2.0
 ELEVATION = 18
-AZIMUTH = -55
-BOX_ASPECT_MODE = "data"   # "data" = proportional to coordinate spans; "equal" = cube (1,1,1).
+AZIMUTH = 125              # Rotated so the vehicle front faces diagonally forward.
+BOX_ASPECT_MODE = "data"   # "data" = proportional to coordinate spans; "equal" = cube.
 
 FIGURE_WIDTH_PER_PANEL = 4.2
-FIGURE_HEIGHT = 4.6
-COLORBAR_SHRINK = 0.65
-COLORBAR_ASPECT = 22
-COLORBAR_PAD = 0.02
+FIGURE_HEIGHT_PER_ROW = 4.6
+COLORBAR_WIDTH = 0.015
+COLORBAR_GAP = 0.02
 # ===================== PAPER FIGURE TUNING: END =====================
 
 
@@ -38,11 +38,11 @@ def _scalar_view(values):
 
 
 def plot_field_comparison(case_id, coords, truth, predictions, output: Path, point_size=POINT_SIZE):
-    """Plot Ground Truth and each model as point clouds on one colorbar.
+    """Plot Ground Truth, predictions and their absolute errors as point clouds.
 
-    ``predictions`` maps a model label to its predicted field array. Every
-    panel (Ground Truth + predictions) shares the same vmin/vmax so the colors
-    are directly comparable across the four panels.
+    ``predictions`` maps a model label to its predicted field array. The field
+    panels (Ground Truth + predictions) share one color scale, and the error
+    panels share another, so colors are directly comparable.
     """
     import matplotlib.pyplot as plt
 
@@ -56,7 +56,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     span = np.nanmax(coords, axis=0) - np.nanmin(coords, axis=0)
     span = np.maximum(span, 1.0e-6)
 
-    # One shared color scale across Ground Truth and every model.
+    # Shared field color scale.
     field_values = np.concatenate([truth_scalar, *prediction_scalars.values()])
     field_min, field_max = np.nanpercentile(field_values, [1, 99])
     if not np.isfinite(field_min) or not np.isfinite(field_max) or field_max <= field_min:
@@ -64,9 +64,16 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     if field_max <= field_min:
         field_max = field_min + 1.0
 
-    titles = ["Ground Truth", *[f"{label} prediction" for label in prediction_scalars]]
-    fields = [truth_scalar, *list(prediction_scalars.values())]
-    column_count = len(titles)
+    # Shared absolute-error color scale.
+    errors = {label: np.abs(value - truth_scalar) for label, value in prediction_scalars.items()}
+    error_values = np.concatenate(list(errors.values()))
+    error_min = 0.0
+    error_max = float(np.nanpercentile(error_values, 99))
+    if not np.isfinite(error_max) or error_max <= error_min:
+        error_max = error_min + 1.0e-6
+
+    model_count = len(prediction_scalars)
+    columns = model_count + 1
     colorbar_label = "Pressure" if suffix == "field" else "|Velocity|"
 
     paper_style = {
@@ -81,15 +88,17 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     }
     with plt.rc_context(paper_style):
         figure = plt.figure(
-            figsize=(FIGURE_WIDTH_PER_PANEL * column_count, FIGURE_HEIGHT)
+            figsize=(
+                FIGURE_WIDTH_PER_PANEL * columns,
+                FIGURE_HEIGHT_PER_ROW * 2,
+            )
         )
-        axes = []
-        mappable = None
-        for index, (title, values) in enumerate(zip(titles, fields), start=1):
-            axis = figure.add_subplot(1, column_count, index, projection="3d")
-            mappable = axis.scatter(
+
+        def scatter_3d(panel, values, title, cmap, vmin, vmax):
+            axis = figure.add_subplot(2, columns, panel, projection="3d")
+            artist = axis.scatter(
                 coords[:, 0], coords[:, 1], coords[:, 2], c=values, s=point_size,
-                cmap=CMAP, vmin=field_min, vmax=field_max, rasterized=True,
+                cmap=cmap, vmin=vmin, vmax=vmax, rasterized=True,
             )
             axis.set_title(title)
             axis.set_axis_off()
@@ -98,20 +107,52 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 axis.set_box_aspect(tuple(span))
             else:
                 axis.set_box_aspect((1, 1, 1))
-            axes.append(axis)
+            return axis, artist
 
-        # A single colorbar shared by all four panels.
-        colorbar = figure.colorbar(
-            mappable,
-            ax=axes,
-            shrink=COLORBAR_SHRINK,
-            aspect=COLORBAR_ASPECT,
-            pad=COLORBAR_PAD,
+        # Row 1: Ground Truth + predictions (shared field color scale).
+        panel = 1
+        _, field_mappable = scatter_3d(
+            panel, truth_scalar, "Ground Truth", CMAP, field_min, field_max
         )
-        colorbar.set_label(colorbar_label)
-        colorbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
+        for label, values in prediction_scalars.items():
+            panel += 1
+            scatter_3d(
+                panel, values, f"{label} prediction", CMAP, field_min, field_max
+            )
 
-        figure.tight_layout()
+        # Row 2: legend + absolute-error maps (shared error color scale).
+        panel += 1
+        text_axis = figure.add_subplot(2, columns, panel)
+        text_axis.axis("off")
+        text_axis.text(
+            0.5, 0.5, f"Case: {case_id}\nAbsolute error\n(common color scale)",
+            ha="center", va="center",
+        )
+        error_mappable = None
+        for label, error in errors.items():
+            panel += 1
+            _, artist = scatter_3d(
+                panel, error, f"{label} absolute error",
+                ERROR_CMAP, error_min, error_max,
+            )
+            if error_mappable is None:
+                error_mappable = artist
+
+        # Dedicated stacked colorbar axes on the right (no overlap with panels).
+        figure.subplots_adjust(
+            left=0.02, right=0.86, top=0.96, bottom=0.04,
+            wspace=0.06, hspace=0.12,
+        )
+        field_cbar_ax = figure.add_axes([0.88, 0.55, COLORBAR_WIDTH, 0.35])
+        field_cbar = figure.colorbar(field_mappable, cax=field_cbar_ax)
+        field_cbar.set_label(colorbar_label)
+        field_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
+
+        error_cbar_ax = figure.add_axes([0.88, 0.08, COLORBAR_WIDTH, 0.35])
+        error_cbar = figure.colorbar(error_mappable, cax=error_cbar_ax)
+        error_cbar.set_label("Absolute error")
+        error_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
+
         output = Path(output)
         output.parent.mkdir(parents=True, exist_ok=True)
         figure.savefig(output, dpi=OUTPUT_DPI, bbox_inches="tight")
