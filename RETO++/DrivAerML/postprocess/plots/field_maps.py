@@ -27,7 +27,7 @@ FIGURE_HEIGHT_PER_ROW = 4.6
 COLORBAR_WIDTH = 0.015
 COLORBAR_GAP = 0.02
 TITLE_Y = 0.9             # Title vertical position in axes fraction (1=top, lower = closer to car).
-CAMERA_DIST = 5.0          # 3D camera distance; smaller = zoomed-in car (default ~10).
+CAMERA_DIST = 2.0          # 3D camera distance; smaller = zoomed-in car (default ~10).
 # ===================== PAPER FIGURE TUNING: END =====================
 
 
