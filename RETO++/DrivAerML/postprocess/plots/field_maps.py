@@ -26,6 +26,8 @@ FIGURE_WIDTH_PER_PANEL = 4.2
 FIGURE_HEIGHT_PER_ROW = 4.6
 COLORBAR_WIDTH = 0.015
 COLORBAR_GAP = 0.02
+TITLE_PAD = -8             # Subplot title distance; negative = closer to the axes.
+CAMERA_DIST = 7.0          # 3D camera distance; smaller = zoomed-in car (default ~10).
 # ===================== PAPER FIGURE TUNING: END =====================
 
 
@@ -100,13 +102,14 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 coords[:, 0], coords[:, 1], coords[:, 2], c=values, s=point_size,
                 cmap=cmap, vmin=vmin, vmax=vmax, rasterized=True,
             )
-            axis.set_title(title)
+            axis.set_title(title, pad=TITLE_PAD)
             axis.set_axis_off()
             axis.view_init(elev=ELEVATION, azim=AZIMUTH)
             if BOX_ASPECT_MODE == "data":
                 axis.set_box_aspect(tuple(span))
             else:
                 axis.set_box_aspect((1, 1, 1))
+            axis.dist = CAMERA_DIST
             return axis, artist
 
         # Row 1: Ground Truth + predictions (shared field color scale).
@@ -120,14 +123,8 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 panel, values, f"{label} prediction", CMAP, field_min, field_max
             )
 
-        # Row 2: legend + absolute-error maps (shared error color scale).
+        # Row 2: absolute-error maps (shared error color scale), aligned under models.
         panel += 1
-        text_axis = figure.add_subplot(2, columns, panel)
-        text_axis.axis("off")
-        text_axis.text(
-            0.5, 0.5, f"Case: {case_id}\nAbsolute error\n(common color scale)",
-            ha="center", va="center",
-        )
         error_mappable = None
         for label, error in errors.items():
             panel += 1
