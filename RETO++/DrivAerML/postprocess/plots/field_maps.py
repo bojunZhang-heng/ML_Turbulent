@@ -26,7 +26,7 @@ FIGURE_WIDTH_PER_PANEL = 4.2
 FIGURE_HEIGHT_PER_ROW = 4.6
 COLORBAR_WIDTH = 0.015
 COLORBAR_GAP = 0.02
-TITLE_PAD = -2             # Subplot title distance; negative = closer to the axes.
+TITLE_Y = 0.70             # Title vertical position in axes fraction (1=top, lower = closer to car).
 CAMERA_DIST = 7.0          # 3D camera distance; smaller = zoomed-in car (default ~10).
 # ===================== PAPER FIGURE TUNING: END =====================
 
@@ -102,7 +102,6 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 coords[:, 0], coords[:, 1], coords[:, 2], c=values, s=point_size,
                 cmap=cmap, vmin=vmin, vmax=vmax, rasterized=True,
             )
-            axis.set_title(title, pad=TITLE_PAD)
             axis.set_axis_off()
             axis.view_init(elev=ELEVATION, azim=AZIMUTH)
             if BOX_ASPECT_MODE == "data":
@@ -110,6 +109,10 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             else:
                 axis.set_box_aspect((1, 1, 1))
             axis.dist = CAMERA_DIST
+            axis.text2D(
+                0.5, TITLE_Y, title, transform=axis.transAxes,
+                ha="center", va="bottom", fontsize=TITLE_SIZE,
+            )
             return axis, artist
 
         # Row 1: Ground Truth + predictions (shared field color scale).
