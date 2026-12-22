@@ -26,7 +26,7 @@ FIGURE_WIDTH_PER_PANEL = 4.2
 FIGURE_HEIGHT_PER_ROW = 4.6
 COLORBAR_WIDTH = 0.015
 COLORBAR_GAP = 0.02
-TITLE_PAD = -8             # Subplot title distance; negative = closer to the axes.
+TITLE_PAD = -12             # Subplot title distance; negative = closer to the axes.
 CAMERA_DIST = 7.0          # 3D camera distance; smaller = zoomed-in car (default ~10).
 # ===================== PAPER FIGURE TUNING: END =====================
 
