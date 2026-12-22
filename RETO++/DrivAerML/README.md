@@ -8,7 +8,6 @@
 793453 1222-1424 RETO adam onecycle T T
 
 # cuda 3 velocity
-785578 1222-1125 RETO++ adam onecycle T T
 
 # cuda 4 pressure
 786414 1222-1136 RETO adam onecycle T T
