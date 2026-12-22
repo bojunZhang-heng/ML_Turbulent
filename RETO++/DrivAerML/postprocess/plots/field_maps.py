@@ -19,6 +19,7 @@ CMAP = "viridis"
 POINT_SIZE = 2.0
 ELEVATION = 18
 AZIMUTH = -55
+BOX_ASPECT_MODE = "data"   # "data" = proportional to coordinate spans; "equal" = cube (1,1,1).
 
 FIGURE_WIDTH_PER_PANEL = 4.2
 FIGURE_HEIGHT = 4.6
@@ -50,6 +51,10 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     prediction_scalars = {
         label: _scalar_view(value)[0] for label, value in predictions.items()
     }
+
+    # Coordinate spans for a data-proportional 3-D box (keeps the car shape).
+    span = np.nanmax(coords, axis=0) - np.nanmin(coords, axis=0)
+    span = np.maximum(span, 1.0e-6)
 
     # One shared color scale across Ground Truth and every model.
     field_values = np.concatenate([truth_scalar, *prediction_scalars.values()])
@@ -89,6 +94,10 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             axis.set_title(title)
             axis.set_axis_off()
             axis.view_init(elev=ELEVATION, azim=AZIMUTH)
+            if BOX_ASPECT_MODE == "data":
+                axis.set_box_aspect(tuple(span))
+            else:
+                axis.set_box_aspect((1, 1, 1))
             axes.append(axis)
 
         # A single colorbar shared by all four panels.
