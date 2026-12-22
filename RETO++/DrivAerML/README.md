@@ -4,19 +4,14 @@
 # File  : README.md
 # -----------------------------------------------------------------------
 
-# cuda 0 pressure+velocity
-518261
-518262
-518263
-518264
-518265
-518266
-518267
-518268
+# cuda 2 velocity
+793453 1222-1424 RETO adam onecycle T T
 
-# cuda 1 RETO
-519564 pressure
-519784 velocity
+# cuda 3 velocity
+785578 1222-1125 RETO++ adam onecycle T T
+
+# cuda 4 pressure
+786414 1222-1136 RETO adam onecycle T T
 
 
 ### DrivAerML pressure 500组

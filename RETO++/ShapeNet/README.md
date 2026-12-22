@@ -7,16 +7,14 @@ SATO 已适配 MLCFD 的 7 推 4 联合任务。使用 `config_SATO.yml`，模�
 
 ### cuda-1
 520877 RETO
-521817
-521818
-521819
-521820
-521821
-
 
 ### cuda-3
 520531 RETO++
 520532 Transolver
+
+### cuda-4
+627289 RETO scale input
+628340 RETO false
 
 
 ### RETO_plus_v2

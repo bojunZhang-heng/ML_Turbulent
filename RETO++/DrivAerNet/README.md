@@ -38,13 +38,10 @@ python main.py --config config_RETO_plus_volume_velocity.yml
 
 根据服务器上的实际位置修改配置中的 `data.data_path`。验证与测试阶段会先反归一化到物理速度，再报告总体相对 L2 误差以及 `u/v/w` 三个速度分量的相对误差。
 
-### "cuda 0"  1215-1129 pressure 4200组
-555710
-555711
-555712
-555713
-555714
-555715
+### "cuda 0"  pressure 4200组
+788921 RETO adam onecycle T T
+
+
 
 
 ### 8种车型-800组-10k-pressure

@@ -37,11 +37,11 @@ model:
   residual_prediction: true
 training:
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
-  training_protocol: adam_onecycle
+  training_protocol: adamw_step
   epochs: 200
   learning_rate: 0.001
   min_learning_rate: 1.0e-6
-  weight_decay: 1.0e-5
+  weight_decay: 1.0e-4
   relative_loss_weight: 0.1
   gradient_clip: 1.0
   warmup_epochs: 10
@@ -51,7 +51,7 @@ training:
   onecycle_final_div_factor: 1000.0
   plateau_factor: 0.5
   plateau_patience: 10
-  scheduler_step: 30
+  scheduler_step: 50
   scheduler_gamma: 0.5
   amp: false
   normalize: false
