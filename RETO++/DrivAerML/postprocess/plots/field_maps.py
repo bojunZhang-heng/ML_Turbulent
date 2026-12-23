@@ -23,11 +23,10 @@ AZIMUTH = 125              # Rotated so the vehicle front faces diagonally forwa
 BOX_ASPECT_MODE = "data"   # "data" = proportional to coordinate spans; "equal" = cube.
 
 FIGURE_WIDTH_PER_PANEL = 4.2
-FIGURE_HEIGHT_PER_ROW = 4.6
+PANEL_HEIGHT_MARGIN = 1.25  # Extra panel height for the title (relative to the car box).
 COLORBAR_WIDTH = 0.015
-COLORBAR_GAP = 0.02
-TITLE_Y = 0.9             # Title vertical position in axes fraction (1=top, lower = closer to car).
-CAMERA_DIST = 2.0          # 3D camera distance; smaller = zoomed-in car (default ~10).
+COLORBAR_HEIGHT_FRAC = 0.30  # Colorbar height as a fraction of the figure.
+TITLE_Y = 0.96             # Title vertical position in axes fraction (1=top).
 # ===================== PAPER FIGURE TUNING: END =====================
 
 
@@ -37,6 +36,28 @@ def _scalar_view(values):
     if values.ndim == 1 or values.shape[-1] == 1:
         return values.reshape(-1), "field"
     return np.linalg.norm(values, axis=-1), "magnitude"
+
+
+def _projected_aspect(span, elev, azim):
+    """Return the projected width/height ratio of the 3-D box for a view."""
+    from mpl_toolkits.mplot3d import proj3d
+
+    import matplotlib.pyplot as plt
+
+    figure = plt.figure()
+    axis = figure.add_subplot(111, projection="3d")
+    axis.set_box_aspect(span)
+    axis.view_init(elev=elev, azim=azim)
+    corners = np.array(
+        [[x, y, z] for x in (0, span[0]) for y in (0, span[1]) for z in (0, span[2])]
+    )
+    xs, ys, _ = proj3d.proj_transform(
+        corners[:, 0], corners[:, 1], corners[:, 2], axis.get_proj()
+    )
+    plt.close(figure)
+    width = float(np.ptp(xs))
+    height = float(np.ptp(ys))
+    return width / height if height > 0.0 else 1.0
 
 
 def plot_field_comparison(case_id, coords, truth, predictions, output: Path, point_size=POINT_SIZE):
@@ -57,6 +78,10 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     # Coordinate spans for a data-proportional 3-D box (keeps the car shape).
     span = np.nanmax(coords, axis=0) - np.nanmin(coords, axis=0)
     span = np.maximum(span, 1.0e-6)
+
+    # Panel height matched to the projected car, so the car fills the panel.
+    projected_ratio = _projected_aspect(span, ELEVATION, AZIMUTH)
+    panel_height = FIGURE_WIDTH_PER_PANEL / max(projected_ratio, 1.0e-3) * PANEL_HEIGHT_MARGIN
 
     # Shared field color scale.
     field_values = np.concatenate([truth_scalar, *prediction_scalars.values()])
@@ -90,10 +115,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     }
     with plt.rc_context(paper_style):
         figure = plt.figure(
-            figsize=(
-                FIGURE_WIDTH_PER_PANEL * columns,
-                FIGURE_HEIGHT_PER_ROW * 2,
-            )
+            figsize=(FIGURE_WIDTH_PER_PANEL * columns, panel_height * 2)
         )
 
         def scatter_3d(panel, values, title, cmap, vmin, vmax):
@@ -108,7 +130,6 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 axis.set_box_aspect(tuple(span))
             else:
                 axis.set_box_aspect((1, 1, 1))
-            axis.dist = CAMERA_DIST
             axis.text2D(
                 0.5, TITLE_Y, title, transform=axis.transAxes,
                 ha="center", va="bottom", fontsize=TITLE_SIZE,
@@ -140,15 +161,20 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
 
         # Dedicated stacked colorbar axes on the right (no overlap with panels).
         figure.subplots_adjust(
-            left=0.02, right=0.86, top=0.96, bottom=0.04,
+            left=0.02, right=0.86, top=0.97, bottom=0.03,
             wspace=0.06, hspace=0.12,
         )
-        field_cbar_ax = figure.add_axes([0.88, 0.55, COLORBAR_WIDTH, 0.35])
+        half_gap = (0.5 - COLORBAR_HEIGHT_FRAC) / 2.0
+        field_cbar_ax = figure.add_axes(
+            [0.88, 0.5 + half_gap, COLORBAR_WIDTH, COLORBAR_HEIGHT_FRAC]
+        )
         field_cbar = figure.colorbar(field_mappable, cax=field_cbar_ax)
         field_cbar.set_label(colorbar_label)
         field_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
-        error_cbar_ax = figure.add_axes([0.88, 0.08, COLORBAR_WIDTH, 0.35])
+        error_cbar_ax = figure.add_axes(
+            [0.88, half_gap, COLORBAR_WIDTH, COLORBAR_HEIGHT_FRAC]
+        )
         error_cbar = figure.colorbar(error_mappable, cax=error_cbar_ax)
         error_cbar.set_label("Absolute error")
         error_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
