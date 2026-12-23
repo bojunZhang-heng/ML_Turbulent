@@ -153,9 +153,9 @@
         "checkpoint_size_mb": 14.830967903137207,
         "device": "cuda",
         "amp_enabled": false,
-        "inference_seconds": 2.909989845007658,
-        "milliseconds_per_case": 59.38754785729914,
-        "points_per_second": 168385.46733784582,
+        "inference_seconds": 2.899887979030609,
+        "milliseconds_per_case": 59.181387327155285,
+        "points_per_second": 168972.04428006904,
         "peak_cuda_memory_gb": 0.11827278137207031
       }
     },
@@ -312,14 +312,14 @@
         "checkpoint_size_mb": 17.14393138885498,
         "device": "cuda",
         "amp_enabled": false,
-        "inference_seconds": 31.593755776062608,
-        "milliseconds_per_case": 644.770526042094,
-        "points_per_second": 15509.393801519933,
+        "inference_seconds": 31.56650828383863,
+        "milliseconds_per_case": 644.214454772217,
+        "points_per_second": 15522.781157612842,
         "peak_cuda_memory_gb": 0.1309957504272461
       }
     },
-    "RETO_plus_v2": {
-      "label": "RETO_plus_v2",
+    "RETO++": {
+      "label": "RETO++",
       "model": "RETO_plus_v2",
       "task": "surface_pressure",
       "config": "/home/zhangbojun/ML_Turbulent/RETO++/DrivAerML/postprocess/config_RETO_plus_v2_surface_pressure.yml",
@@ -471,9 +471,9 @@
         "checkpoint_size_mb": 18.41703701019287,
         "device": "cuda",
         "amp_enabled": false,
-        "inference_seconds": 5.240431394428015,
-        "milliseconds_per_case": 106.94757947812275,
-        "points_per_second": 93503.75248133227,
+        "inference_seconds": 5.2251974903047085,
+        "milliseconds_per_case": 106.63668347560629,
+        "points_per_second": 93776.3598235644,
         "peak_cuda_memory_gb": 0.15124082565307617
       }
     }
@@ -487,7 +487,7 @@
       ],
       "probability_first_better": 1.0
     },
-    "Transolver_minus_RETO_plus_v2": {
+    "Transolver_minus_RETO++": {
       "mean_difference": 0.021197414776460727,
       "ci95": [
         0.019325548833570766,
@@ -495,7 +495,7 @@
       ],
       "probability_first_better": 0.0
     },
-    "RETO_minus_RETO_plus_v2": {
+    "RETO_minus_RETO++": {
       "mean_difference": 0.03150385076187189,
       "ci95": [
         0.028868479433442465,
@@ -521,7 +521,7 @@
         "relative_l2": 0.10984931177369454,
         "r2": 0.9788406333487694
       },
-      "RETO_plus_v2": {
+      "RETO++": {
         "relative_l2": 0.07834546101182267,
         "r2": 0.989239526395408
       }
