@@ -22,9 +22,9 @@ ELEVATION = 18
 AZIMUTH = 125              # Rotated so the vehicle front faces diagonally forward.
 BOX_ASPECT_MODE = "data"   # "data" = proportional to coordinate spans; "equal" = cube.
 
-FIGURE_WIDTH_PER_PANEL = 4.2
+FIGURE_WIDTH_PER_PANEL = 4.2  # 车整体大小：改大，车更大
 PANEL_HEIGHT_MARGIN = 1.25  # Extra panel height for the title (relative to the car box).
-COLORBAR_WIDTH = 0.015
+COLORBAR_WIDTH = 0.015      # colorbar高度占图比例
 COLORBAR_HEIGHT_FRAC = 0.30  # Colorbar height as a fraction of the figure.
 TITLE_Y = 0.96             # Title vertical position in axes fraction (1=top).
 # ===================== PAPER FIGURE TUNING: END =====================
