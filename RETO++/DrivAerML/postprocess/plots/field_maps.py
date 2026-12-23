@@ -151,7 +151,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         error_mappable = None
         for col, (label, error) in enumerate(errors.items(), start=1):
             _, artist = scatter_3d(
-                col, 1, error, f"{label} absolute error",
+                col, 1, error, label,
                 ERROR_CMAP, error_min, error_max,
             )
             if error_mappable is None:
