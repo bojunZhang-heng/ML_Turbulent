@@ -28,6 +28,7 @@ PANEL_GAP = 0.04                   # 相邻子图之间的水平间距（英寸�
 ROW_GAP = 0.10                     # 上下两行之间的垂直间距（英寸）
 TITLE_MARGIN = 0.22                # 标题上方预留高度（英寸）
 COLORBAR_WIDTH = 0.12              # colorbar 宽度（英寸）
+COLORBAR_HEIGHT_SCALE = 1.0        # colorbar 高度 = 面板高度 × 该倍数（<1 变短，>1 变长）
 COLORBAR_GAP = 0.04                # 子图与 colorbar 之间的间距（英寸）
 COLORBAR_LABEL_SPACE = 0.51        # colorbar 刻度+标签预留宽度（英寸），保证最终 PNG 正好 160mm
 MARGIN = 0.02                      # 画布四周留白（英寸）
@@ -157,7 +158,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             if error_mappable is None:
                 error_mappable = artist
 
-        # 右侧上下两个 colorbar，高度与车对齐。
+        # 右侧上下两个 colorbar，高度默认与面板（车）等高，居中放置。
         cbar_x0 = (
             MARGIN
             + columns * panel_w
@@ -165,9 +166,15 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             + COLORBAR_GAP
         ) / fig_w
         cbar_w = COLORBAR_WIDTH / fig_w
+        cbar_h = panel_h * COLORBAR_HEIGHT_SCALE
 
         field_cbar_ax = figure.add_axes(
-            [cbar_x0, panel_rect(0, 0)[1], cbar_w, panel_h / fig_h]
+            [
+                cbar_x0,
+                panel_rect(0, 0)[1] + (panel_h - cbar_h) / (2 * fig_h),
+                cbar_w,
+                cbar_h / fig_h,
+            ]
         )
         field_cbar = figure.colorbar(field_mappable, cax=field_cbar_ax)
         field_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
@@ -176,7 +183,12 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         field_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
         error_cbar_ax = figure.add_axes(
-            [cbar_x0, panel_rect(0, 1)[1], cbar_w, panel_h / fig_h]
+            [
+                cbar_x0,
+                panel_rect(0, 1)[1] + (panel_h - cbar_h) / (2 * fig_h),
+                cbar_w,
+                cbar_h / fig_h,
+            ]
         )
         error_cbar = figure.colorbar(error_mappable, cax=error_cbar_ax)
         error_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
