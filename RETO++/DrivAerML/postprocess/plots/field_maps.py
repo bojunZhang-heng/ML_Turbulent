@@ -22,8 +22,10 @@ AZIMUTH = 125                      # 方位角（让车头斜着朝前）
 BOX_ASPECT_MODE = "data"           # "data"=按坐标真实比例；"equal"=立方体
 BOX_ASPECT_Z_SCALE = 1.2           # 高度方向拉伸倍数（车显得太扁/被压缩时调大）
 
-FIGURE_WIDTH_PER_PANEL = 4.2       # 每个子图宽度（越大车整体越大）
+FIGURE_WIDTH_PER_PANEL = 3.2       # 每个子图宽度（越大车越大、车之间越远）
 PANEL_HEIGHT_MARGIN = 1.25         # 面板额外高度（给标题留空间）
+WSPACE = 0.03                      # 子图之间的水平间距（越小越紧凑）
+HSPACE = 0.12                      # 子图之间的垂直间距
 COLORBAR_WIDTH = 0.012             # colorbar 宽度（占图比例）
 COLORBAR_HEIGHT_FRAC = 0.4       # colorbar 高度（占图比例）
 COLORBAR_TICKS = 5                 # colorbar 刻度数量
@@ -164,7 +166,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         # 右侧上下堆叠两个独立 colorbar 轴，避免与子图重叠。
         figure.subplots_adjust(
             left=0.02, right=0.86, top=0.97, bottom=0.03,
-            wspace=0.06, hspace=0.12,
+            wspace=WSPACE, hspace=HSPACE,
         )
         half_gap = (0.5 - COLORBAR_HEIGHT_FRAC) / 2.0
 
