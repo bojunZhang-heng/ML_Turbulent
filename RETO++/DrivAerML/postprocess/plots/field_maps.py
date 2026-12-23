@@ -16,7 +16,7 @@ TICK_LABEL_SIZE = 9                # colorbar 刻度字号
 OUTPUT_DPI = 300                   # 输出分辨率（论文建议 300~600）
 CMAP = "viridis"                   # 场值 colormap
 ERROR_CMAP = "magma"               # 绝对误差 colormap
-POINT_SIZE = 0.3                   # 散点大小（随画布宽度缩小同步调小，避免点糊在一起）
+POINT_SIZE = 0.1                   # 散点大小（随画布宽度缩小同步调小，避免点糊在一起）
 ELEVATION = 18                     # 俯仰角（0=水平，90=俯视）
 AZIMUTH = 125                      # 方位角（让车头斜着朝前）
 BOX_ASPECT_MODE = "data"           # "data"=按坐标真实比例；"equal"=立方体
@@ -25,7 +25,7 @@ BOX_ZOOM = 1.0                     # 3D 框放大系数：必须保持 1.0！>1 
 
 FIGURE_WIDTH = 160 / 25.4          # 整张图总宽度（英寸）；160mm 版心宽度（按论文模板调整）
 PANEL_GAP = 0.04                   # 相邻子图之间的水平间距（英寸），越小车越紧凑
-ROW_GAP = 0.08                     # 上下两行之间的垂直间距（英寸）
+ROW_GAP = 0.06                     # 上下两行之间的垂直间距（英寸）
 TITLE_MARGIN = 0.22                # 标题上方预留高度（英寸）
 COLORBAR_WIDTH = 0.12              # colorbar 宽度（英寸）
 COLORBAR_HEIGHT_SCALE = 0.8        # colorbar 高度 = 面板高度 × 该倍数（<1 变短，>1 变长）
