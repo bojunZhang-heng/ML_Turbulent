@@ -28,7 +28,7 @@ PANEL_GAP = 0.04                   # 相邻子图之间的水平间距（英寸�
 ROW_GAP = 0.06                     # 上下两行之间的垂直间距（英寸）
 TITLE_MARGIN = 0.08                # 标题上方预留高度（英寸）
 COLORBAR_WIDTH = 0.12              # colorbar 宽度（英寸）
-COLORBAR_HEIGHT_SCALE = 0.8        # colorbar 高度 = 面板高度 × 该倍数（<1 变短，>1 变长）
+COLORBAR_HEIGHT_SCALE = 0.1        # colorbar 高度 = 面板高度 × 该倍数（<1 变短，>1 变长）
 COLORBAR_GAP = 0.04                # 子图与 colorbar 之间的间距（英寸）
 COLORBAR_LABEL_SPACE = 0.51        # colorbar 刻度+标签预留宽度（英寸），保证最终 PNG 正好 160mm
 MARGIN = 0.02                      # 画布四周留白（英寸）
