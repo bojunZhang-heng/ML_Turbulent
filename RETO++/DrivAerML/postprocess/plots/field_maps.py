@@ -22,7 +22,7 @@ AZIMUTH = 125                      # 方位角（让车头斜着朝前）
 BOX_ASPECT_MODE = "data"           # "data"=按坐标真实比例；"equal"=立方体
 BOX_ASPECT_Z_SCALE = 1.2           # 高度方向拉伸倍数（车显得太扁/被压缩时调大）
 
-FIGURE_WIDTH_PER_PANEL = 4.2       # 每个子图宽度（越大车整体越大）
+FIGURE_WIDTH_PER_PANEL = 4.5       # 每个子图宽度（越大车整体越大）
 PANEL_HEIGHT_MARGIN = 1.25         # 面板额外高度（给标题留空间）
 COLORBAR_WIDTH = 0.012             # colorbar 宽度（占图比例）
 COLORBAR_HEIGHT_FRAC = 0.4       # colorbar 高度（占图比例）
