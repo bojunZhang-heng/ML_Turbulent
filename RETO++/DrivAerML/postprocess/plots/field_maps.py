@@ -9,27 +9,30 @@ import numpy as np
 
 # ==================== 出图参数（按需修改）====================
 FONT_FAMILY = "Times New Roman"   # 字体族
-FONT_SIZE = 12                     # 基础字号
-TITLE_SIZE = 13                    # 子图标题字号
-TICK_LABEL_SIZE = 11               # colorbar 刻度字号
+FONT_SIZE = 10                     # 基础字号
+TITLE_SIZE = 10                    # 子图标题字号
+TICK_LABEL_SIZE = 9                # colorbar 刻度字号
 
 OUTPUT_DPI = 300                   # 输出分辨率（论文建议 300~600）
 CMAP = "viridis"                   # 场值 colormap
 ERROR_CMAP = "magma"               # 绝对误差 colormap
-POINT_SIZE = 2.0                   # 散点大小
+POINT_SIZE = 0.6                   # 散点大小（随画布宽度缩小同步调小，避免点糊在一起）
 ELEVATION = 18                     # 俯仰角（0=水平，90=俯视）
 AZIMUTH = 125                      # 方位角（让车头斜着朝前）
 BOX_ASPECT_MODE = "data"           # "data"=按坐标真实比例；"equal"=立方体
 BOX_ASPECT_Z_SCALE = 1.2           # 高度方向拉伸倍数（车显得太扁/被压缩时调大）
+BOX_ZOOM = 1.0                     # 3D 框放大系数：必须保持 1.0！>1 会改变透视、压扁点云（曾经=2.0 导致皱缩）
 
-FIGURE_WIDTH_PER_PANEL = 3.2       # 每个子图宽度（越大车越大、车之间越远）
-PANEL_HEIGHT_MARGIN = 1.25         # 面板额外高度（给标题留空间）
-WSPACE = 0.01                      # 子图之间的水平间距（越小越紧凑）
-HSPACE = 0.12                      # 子图之间的垂直间距
-COLORBAR_WIDTH = 0.012             # colorbar 宽度（占图比例）
-COLORBAR_HEIGHT_FRAC = 0.4         # colorbar 高度（占图比例）
+FIGURE_WIDTH = 160 / 25.4          # 整张图总宽度（英寸）；160mm 版心宽度（按论文模板调整）
+PANEL_GAP = 0.04                   # 相邻子图之间的水平间距（英寸），越小车越紧凑
+ROW_GAP = 0.10                     # 上下两行之间的垂直间距（英寸）
+TITLE_MARGIN = 0.22                # 标题上方预留高度（英寸）
+COLORBAR_WIDTH = 0.12              # colorbar 宽度（英寸）
+COLORBAR_GAP = 0.04                # 子图与 colorbar 之间的间距（英寸）
+COLORBAR_LABEL_SPACE = 0.51        # colorbar 刻度+标签预留宽度（英寸），保证最终 PNG 正好 160mm
+MARGIN = 0.02                      # 画布四周留白（英寸）
 COLORBAR_TICKS = 5                 # colorbar 刻度数量
-TITLE_Y = 0.85                     # 标题垂直位置（1=轴顶，越小越靠下）
+TITLE_Y = 1.0                      # 标题垂直位置（1=轴顶，标题在轴上方）
 # ============================================================
 
 
@@ -39,28 +42,6 @@ def _scalar_view(values):
     if values.ndim == 1 or values.shape[-1] == 1:
         return values.reshape(-1), "field"
     return np.linalg.norm(values, axis=-1), "magnitude"
-
-
-def _projected_aspect(span, elev, azim):
-    """返回 3D 包围盒在给定视角下的投影宽高比（宽/高）。"""
-    from mpl_toolkits.mplot3d import proj3d
-
-    import matplotlib.pyplot as plt
-
-    figure = plt.figure()
-    axis = figure.add_subplot(111, projection="3d")
-    axis.set_box_aspect(span)
-    axis.view_init(elev=elev, azim=azim)
-    corners = np.array(
-        [[x, y, z] for x in (0, span[0]) for y in (0, span[1]) for z in (0, span[2])]
-    )
-    xs, ys, _ = proj3d.proj_transform(
-        corners[:, 0], corners[:, 1], corners[:, 2], axis.get_proj()
-    )
-    plt.close(figure)
-    width = float(np.ptp(xs))
-    height = float(np.ptp(ys))
-    return width / height if height > 0.0 else 1.0
 
 
 def plot_field_comparison(case_id, coords, truth, predictions, output: Path, point_size=POINT_SIZE):
@@ -83,9 +64,20 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     span = np.maximum(span, 1.0e-6)
     box_span = np.array([span[0], span[1], span[2] * BOX_ASPECT_Z_SCALE])
 
-    # 按投影比例设定面板高度，让车填满面板。
-    projected_ratio = _projected_aspect(box_span, ELEVATION, AZIMUTH)
-    panel_height = FIGURE_WIDTH_PER_PANEL / max(projected_ratio, 1.0e-3) * PANEL_HEIGHT_MARGIN
+    # 先按总宽度（A4 宽）和各间距算出每个面板的宽度。
+    # matplotlib 3D 的绘制视口是正方形（受 min(宽,高) 限制），所以面板取正方形才能把车画得最大。
+    model_count = len(prediction_scalars)
+    columns = model_count + 1
+    panel_w = (
+        FIGURE_WIDTH
+        - 2 * MARGIN
+        - (columns - 1) * PANEL_GAP
+        - COLORBAR_GAP
+        - COLORBAR_WIDTH
+        - COLORBAR_LABEL_SPACE
+    ) / columns
+    panel_h = panel_w
+    row_h = panel_h + TITLE_MARGIN
 
     # 场值统一色标（1~99 百分位）。
     field_values = np.concatenate([truth_scalar, *prediction_scalars.values()])
@@ -103,9 +95,11 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     if not np.isfinite(error_max) or error_max <= error_min:
         error_max = error_min + 1.0e-6
 
-    model_count = len(prediction_scalars)
-    columns = model_count + 1
     colorbar_label = "Pressure" if suffix == "field" else "|Velocity|"
+
+    # 画布总尺寸（英寸）。
+    fig_w = FIGURE_WIDTH
+    fig_h = MARGIN + 2 * row_h + ROW_GAP + MARGIN
 
     paper_style = {
         "font.family": "serif",
@@ -118,12 +112,16 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         "axes.unicode_minus": False,
     }
     with plt.rc_context(paper_style):
-        figure = plt.figure(
-            figsize=(FIGURE_WIDTH_PER_PANEL * columns, panel_height * 2)
-        )
+        figure = plt.figure(figsize=(fig_w, fig_h))
 
-        def scatter_3d(panel, values, title, cmap, vmin, vmax):
-            axis = figure.add_subplot(2, columns, panel, projection="3d")
+        def panel_rect(col, row):
+            """返回第 row 行（0=上）、第 col 列的子图位置（figure 分数）。"""
+            x0 = (MARGIN + col * (panel_w + PANEL_GAP)) / fig_w
+            y0 = (fig_h - MARGIN - (row + 1) * row_h - row * ROW_GAP) / fig_h
+            return [x0, y0, panel_w / fig_w, panel_h / fig_h]
+
+        def scatter_3d(col, row, values, title, cmap, vmin, vmax):
+            axis = figure.add_axes(panel_rect(col, row), projection="3d")
             artist = axis.scatter(
                 coords[:, 0], coords[:, 1], coords[:, 2], c=values, s=point_size,
                 cmap=cmap, vmin=vmin, vmax=vmax, rasterized=True,
@@ -131,9 +129,9 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             axis.set_axis_off()
             axis.view_init(elev=ELEVATION, azim=AZIMUTH)
             if BOX_ASPECT_MODE == "data":
-                axis.set_box_aspect(tuple(box_span))
+                axis.set_box_aspect(tuple(box_span), zoom=BOX_ZOOM)
             else:
-                axis.set_box_aspect((1, 1, 1))
+                axis.set_box_aspect((1, 1, 1), zoom=BOX_ZOOM)
             axis.text2D(
                 0.5, TITLE_Y, title, transform=axis.transAxes,
                 ha="center", va="bottom", fontsize=TITLE_SIZE,
@@ -141,37 +139,35 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             return axis, artist
 
         # 第 1 行：Ground Truth + 各模型预测（共用场值色标）。
-        panel = 1
         _, field_mappable = scatter_3d(
-            panel, truth_scalar, "Ground Truth", CMAP, field_min, field_max
+            0, 0, truth_scalar, "Ground Truth", CMAP, field_min, field_max
         )
-        for label, values in prediction_scalars.items():
-            panel += 1
+        for col, (label, values) in enumerate(prediction_scalars.items(), start=1):
             scatter_3d(
-                panel, values, f"{label} prediction", CMAP, field_min, field_max
+                col, 0, values, f"{label} prediction", CMAP, field_min, field_max
             )
 
         # 第 2 行：绝对误差图（共用误差色标），对齐在各模型下方。
-        panel += 1
         error_mappable = None
-        for label, error in errors.items():
-            panel += 1
+        for col, (label, error) in enumerate(errors.items(), start=1):
             _, artist = scatter_3d(
-                panel, error, f"{label} absolute error",
+                col, 1, error, f"{label} absolute error",
                 ERROR_CMAP, error_min, error_max,
             )
             if error_mappable is None:
                 error_mappable = artist
 
-        # 右侧上下堆叠两个独立 colorbar 轴，避免与子图重叠。
-        figure.subplots_adjust(
-            left=0.02, right=0.86, top=0.97, bottom=0.03,
-            wspace=WSPACE, hspace=HSPACE,
-        )
-        half_gap = (0.5 - COLORBAR_HEIGHT_FRAC) / 2.0
+        # 右侧上下两个 colorbar，高度与车对齐。
+        cbar_x0 = (
+            MARGIN
+            + columns * panel_w
+            + (columns - 1) * PANEL_GAP
+            + COLORBAR_GAP
+        ) / fig_w
+        cbar_w = COLORBAR_WIDTH / fig_w
 
         field_cbar_ax = figure.add_axes(
-            [0.88, 0.5 + half_gap, COLORBAR_WIDTH, COLORBAR_HEIGHT_FRAC]
+            [cbar_x0, panel_rect(0, 0)[1], cbar_w, panel_h / fig_h]
         )
         field_cbar = figure.colorbar(field_mappable, cax=field_cbar_ax)
         field_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
@@ -180,7 +176,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         field_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
         error_cbar_ax = figure.add_axes(
-            [0.88, half_gap, COLORBAR_WIDTH, COLORBAR_HEIGHT_FRAC]
+            [cbar_x0, panel_rect(0, 1)[1], cbar_w, panel_h / fig_h]
         )
         error_cbar = figure.colorbar(error_mappable, cax=error_cbar_ax)
         error_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
@@ -190,5 +186,5 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
 
         output = Path(output)
         output.parent.mkdir(parents=True, exist_ok=True)
-        figure.savefig(output, dpi=OUTPUT_DPI, bbox_inches="tight")
+        figure.savefig(output, dpi=OUTPUT_DPI, bbox_inches="tight", pad_inches=0)
         plt.close(figure)
