@@ -20,7 +20,7 @@ POINT_SIZE = 2.0                   # 散点大小
 ELEVATION = 18                     # 俯仰角（0=水平，90=俯视）
 AZIMUTH = 125                      # 方位角（让车头斜着朝前）
 BOX_ASPECT_MODE = "data"           # "data"=按坐标真实比例；"equal"=立方体
-BOX_ASPECT_Z_SCALE = 1.8           # 高度方向拉伸倍数（车显得太扁/被压缩时调大）
+BOX_ASPECT_Z_SCALE = 1.2           # 高度方向拉伸倍数（车显得太扁/被压缩时调大）
 
 FIGURE_WIDTH_PER_PANEL = 4.2       # 每个子图宽度（越大车整体越大）
 PANEL_HEIGHT_MARGIN = 1.25         # 面板额外高度（给标题留空间）
