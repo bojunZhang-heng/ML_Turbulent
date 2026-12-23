@@ -27,7 +27,7 @@ PANEL_HEIGHT_MARGIN = 1.25         # 面板额外高度（给标题留空间）
 COLORBAR_WIDTH = 0.012             # colorbar 宽度（占图比例）
 COLORBAR_HEIGHT_FRAC = 0.4       # colorbar 高度（占图比例）
 COLORBAR_TICKS = 5                 # colorbar 刻度数量
-TITLE_Y = 0.8                     # 标题垂直位置（1=轴顶，越小越靠下）
+TITLE_Y = 0.85                     # 标题垂直位置（1=轴顶，越小越靠下）
 # ============================================================
 
 
