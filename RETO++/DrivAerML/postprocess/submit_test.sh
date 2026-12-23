@@ -32,7 +32,7 @@ TIMESTAMP=$(date "+%Y_%m%d_%H%M")
 #nohup python main.py --config config_RETO.yml > ${LOG_DIR}/RETO_DrivAerStar_${TIMESTAMP}.log 2>&1 &
 
 # postprocess
-nohup python ./evaluate_models.py \
+nohup python ./plot_pointcloud.py \
   --runs-file runs_test.yml \
   --output-dir postprocess_results/plot_field \
   > ${LOG_DIR}/post-Multi_model_DrivAerML_${TIMESTAMP}.log 2>&1 &
