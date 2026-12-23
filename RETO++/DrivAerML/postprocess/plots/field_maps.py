@@ -32,7 +32,7 @@ COLORBAR_GAP = 0.04                # 子图与 colorbar 之间的间距（英寸
 COLORBAR_LABEL_SPACE = 0.51        # colorbar 刻度+标签预留宽度（英寸），保证最终 PNG 正好 160mm
 MARGIN = 0.02                      # 画布四周留白（英寸）
 COLORBAR_TICKS = 5                 # colorbar 刻度数量
-TITLE_Y = 1.0                      # 标题垂直位置（1=轴顶，标题在轴上方）
+TITLE_Y = 0.8                      # 标题垂直位置（1=轴顶，标题在轴上方）
 # ============================================================
 
 
