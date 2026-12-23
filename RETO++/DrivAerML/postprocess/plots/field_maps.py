@@ -26,7 +26,7 @@ BOX_ZOOM = 1.0                     # 3D 框放大系数：必须保持 1.0！>1 
 FIGURE_WIDTH = 160 / 25.4          # 整张图总宽度（英寸）；160mm 版心宽度（按论文模板调整）
 PANEL_GAP = 0.04                   # 相邻子图之间的水平间距（英寸），越小车越紧凑
 ROW_GAP = 0.06                     # 上下两行之间的垂直间距（英寸）
-TITLE_MARGIN = 0.22                # 标题上方预留高度（英寸）
+TITLE_MARGIN = 0.08                # 标题上方预留高度（英寸）
 COLORBAR_WIDTH = 0.12              # colorbar 宽度（英寸）
 COLORBAR_HEIGHT_SCALE = 0.8        # colorbar 高度 = 面板高度 × 该倍数（<1 变短，>1 变长）
 COLORBAR_GAP = 0.04                # 子图与 colorbar 之间的间距（英寸）
