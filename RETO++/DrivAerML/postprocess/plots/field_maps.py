@@ -7,31 +7,32 @@ from pathlib import Path
 import numpy as np
 
 
-# ==================== PAPER FIGURE TUNING: START ====================
-# Edit this block when adapting the figure to a journal or thesis template.
-FONT_FAMILY = "Times New Roman"
-FONT_SIZE = 12             # Base text size.
-TITLE_SIZE = 13            # Subplot title size.
-TICK_LABEL_SIZE = 11       # Colorbar tick-label size.
+# ==================== 出图参数（按需修改）====================
+FONT_FAMILY = "Times New Roman"   # 字体族
+FONT_SIZE = 12                     # 基础字号
+TITLE_SIZE = 13                    # 子图标题字号
+TICK_LABEL_SIZE = 11               # colorbar 刻度字号
 
-OUTPUT_DPI = 300           # Use 300-600 dpi for publication raster figures.
-CMAP = "viridis"
-ERROR_CMAP = "magma"
-POINT_SIZE = 2.0
-ELEVATION = 18
-AZIMUTH = 125              # Rotated so the vehicle front faces diagonally forward.
-BOX_ASPECT_MODE = "data"   # "data" = proportional to coordinate spans; "equal" = cube.
+OUTPUT_DPI = 300                   # 输出分辨率（论文建议 300~600）
+CMAP = "viridis"                   # 场值 colormap
+ERROR_CMAP = "magma"               # 绝对误差 colormap
+POINT_SIZE = 2.0                   # 散点大小
+ELEVATION = 18                     # 俯仰角（0=水平，90=俯视）
+AZIMUTH = 125                      # 方位角（让车头斜着朝前）
+BOX_ASPECT_MODE = "data"           # "data"=按坐标真实比例；"equal"=立方体
+BOX_ASPECT_Z_SCALE = 1.8           # 高度方向拉伸倍数（车显得太扁/被压缩时调大）
 
-FIGURE_WIDTH_PER_PANEL = 4.2  # 车整体大小：改大，车更大
-PANEL_HEIGHT_MARGIN = 1.25  # Extra panel height for the title (relative to the car box).
-COLORBAR_WIDTH = 0.015      # colorbar高度占图比例
-COLORBAR_HEIGHT_FRAC = 0.30  # Colorbar height as a fraction of the figure.
-TITLE_Y = 0.96             # Title vertical position in axes fraction (1=top).
-# ===================== PAPER FIGURE TUNING: END =====================
+FIGURE_WIDTH_PER_PANEL = 4.2       # 每个子图宽度（越大车整体越大）
+PANEL_HEIGHT_MARGIN = 1.25         # 面板额外高度（给标题留空间）
+COLORBAR_WIDTH = 0.015             # colorbar 宽度（占图比例）
+COLORBAR_HEIGHT_FRAC = 0.30        # colorbar 高度（占图比例）
+COLORBAR_TICKS = 5                 # colorbar 刻度数量
+TITLE_Y = 0.96                     # 标题垂直位置（1=轴顶，越小越靠下）
+# ============================================================
 
 
 def _scalar_view(values):
-    """Reduce a field to a 1-D colorable array and label its kind."""
+    """把场值降成可着色的 1-D 数组，并返回其种类（标量场/矢量幅值）。"""
     values = np.asarray(values)
     if values.ndim == 1 or values.shape[-1] == 1:
         return values.reshape(-1), "field"
@@ -39,7 +40,7 @@ def _scalar_view(values):
 
 
 def _projected_aspect(span, elev, azim):
-    """Return the projected width/height ratio of the 3-D box for a view."""
+    """返回 3D 包围盒在给定视角下的投影宽高比（宽/高）。"""
     from mpl_toolkits.mplot3d import proj3d
 
     import matplotlib.pyplot as plt
@@ -61,13 +62,13 @@ def _projected_aspect(span, elev, azim):
 
 
 def plot_field_comparison(case_id, coords, truth, predictions, output: Path, point_size=POINT_SIZE):
-    """Plot Ground Truth, predictions and their absolute errors as point clouds.
+    """绘制 Ground Truth、各模型预测及其绝对误差的点云图。
 
-    ``predictions`` maps a model label to its predicted field array. The field
-    panels (Ground Truth + predictions) share one color scale, and the error
-    panels share another, so colors are directly comparable.
+    ``predictions`` 是「模型名 -> 预测场值数组」的映射。场值面板（Ground Truth
+    + 预测）共用一套色标，误差面板共用另一套，便于横向比较。
     """
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
 
     coords = np.asarray(coords)
     truth_scalar, suffix = _scalar_view(truth)
@@ -75,15 +76,16 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         label: _scalar_view(value)[0] for label, value in predictions.items()
     }
 
-    # Coordinate spans for a data-proportional 3-D box (keeps the car shape).
+    # 坐标跨度，用于按真实比例设定 3D 包围盒（高度方向可拉伸）。
     span = np.nanmax(coords, axis=0) - np.nanmin(coords, axis=0)
     span = np.maximum(span, 1.0e-6)
+    box_span = np.array([span[0], span[1], span[2] * BOX_ASPECT_Z_SCALE])
 
-    # Panel height matched to the projected car, so the car fills the panel.
-    projected_ratio = _projected_aspect(span, ELEVATION, AZIMUTH)
+    # 按投影比例设定面板高度，让车填满面板。
+    projected_ratio = _projected_aspect(box_span, ELEVATION, AZIMUTH)
     panel_height = FIGURE_WIDTH_PER_PANEL / max(projected_ratio, 1.0e-3) * PANEL_HEIGHT_MARGIN
 
-    # Shared field color scale.
+    # 场值统一色标（1~99 百分位）。
     field_values = np.concatenate([truth_scalar, *prediction_scalars.values()])
     field_min, field_max = np.nanpercentile(field_values, [1, 99])
     if not np.isfinite(field_min) or not np.isfinite(field_max) or field_max <= field_min:
@@ -91,7 +93,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     if field_max <= field_min:
         field_max = field_min + 1.0
 
-    # Shared absolute-error color scale.
+    # 绝对误差统一色标（0 ~ 99 百分位）。
     errors = {label: np.abs(value - truth_scalar) for label, value in prediction_scalars.items()}
     error_values = np.concatenate(list(errors.values()))
     error_min = 0.0
@@ -127,7 +129,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             axis.set_axis_off()
             axis.view_init(elev=ELEVATION, azim=AZIMUTH)
             if BOX_ASPECT_MODE == "data":
-                axis.set_box_aspect(tuple(span))
+                axis.set_box_aspect(tuple(box_span))
             else:
                 axis.set_box_aspect((1, 1, 1))
             axis.text2D(
@@ -136,7 +138,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             )
             return axis, artist
 
-        # Row 1: Ground Truth + predictions (shared field color scale).
+        # 第 1 行：Ground Truth + 各模型预测（共用场值色标）。
         panel = 1
         _, field_mappable = scatter_3d(
             panel, truth_scalar, "Ground Truth", CMAP, field_min, field_max
@@ -147,7 +149,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 panel, values, f"{label} prediction", CMAP, field_min, field_max
             )
 
-        # Row 2: absolute-error maps (shared error color scale), aligned under models.
+        # 第 2 行：绝对误差图（共用误差色标），对齐在各模型下方。
         panel += 1
         error_mappable = None
         for label, error in errors.items():
@@ -159,16 +161,19 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             if error_mappable is None:
                 error_mappable = artist
 
-        # Dedicated stacked colorbar axes on the right (no overlap with panels).
+        # 右侧上下堆叠两个独立 colorbar 轴，避免与子图重叠。
         figure.subplots_adjust(
             left=0.02, right=0.86, top=0.97, bottom=0.03,
             wspace=0.06, hspace=0.12,
         )
         half_gap = (0.5 - COLORBAR_HEIGHT_FRAC) / 2.0
+
         field_cbar_ax = figure.add_axes(
             [0.88, 0.5 + half_gap, COLORBAR_WIDTH, COLORBAR_HEIGHT_FRAC]
         )
         field_cbar = figure.colorbar(field_mappable, cax=field_cbar_ax)
+        field_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
+        field_cbar.update_ticks()
         field_cbar.set_label(colorbar_label)
         field_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
@@ -176,6 +181,8 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             [0.88, half_gap, COLORBAR_WIDTH, COLORBAR_HEIGHT_FRAC]
         )
         error_cbar = figure.colorbar(error_mappable, cax=error_cbar_ax)
+        error_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
+        error_cbar.update_ticks()
         error_cbar.set_label("Absolute error")
         error_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
