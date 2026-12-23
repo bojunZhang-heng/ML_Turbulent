@@ -24,10 +24,10 @@ BOX_ASPECT_Z_SCALE = 1.2           # 高度方向拉伸倍数（车显得太扁/
 
 FIGURE_WIDTH_PER_PANEL = 3.2       # 每个子图宽度（越大车越大、车之间越远）
 PANEL_HEIGHT_MARGIN = 1.25         # 面板额外高度（给标题留空间）
-WSPACE = 0.03                      # 子图之间的水平间距（越小越紧凑）
+WSPACE = 0.01                      # 子图之间的水平间距（越小越紧凑）
 HSPACE = 0.12                      # 子图之间的垂直间距
 COLORBAR_WIDTH = 0.012             # colorbar 宽度（占图比例）
-COLORBAR_HEIGHT_FRAC = 0.4       # colorbar 高度（占图比例）
+COLORBAR_HEIGHT_FRAC = 0.4         # colorbar 高度（占图比例）
 COLORBAR_TICKS = 5                 # colorbar 刻度数量
 TITLE_Y = 0.85                     # 标题垂直位置（1=轴顶，越小越靠下）
 # ============================================================
