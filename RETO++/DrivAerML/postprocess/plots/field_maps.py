@@ -15,7 +15,7 @@ TICK_LABEL_SIZE = 9                # colorbar 刻度字号
 
 OUTPUT_DPI = 600                   # 输出分辨率（论文建议 300~600）
 CMAP = "viridis"                   # 场值 colormap
-ERROR_CMAP = "turbo"                # 绝对误差 colormap（高误差越深越醒目）
+ERROR_CMAP = "inferno"                # 绝对误差 colormap（高误差越深越醒目）
 # 更多可选 colormap（把上面 ERROR_CMAP 改成下面任一即可）：
 #   "Reds"    —— 白 → 深红（最直观，红 = 误差大）
 #   "YlOrRd"  —— 黄 → 橙 → 红
