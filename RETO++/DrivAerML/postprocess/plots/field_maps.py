@@ -15,7 +15,7 @@ TICK_LABEL_SIZE = 9                # colorbar 刻度字号
 
 OUTPUT_DPI = 600                   # 输出分辨率（论文建议 300~600）
 CMAP = "viridis"                   # 场值 colormap
-ERROR_CMAP = "magma"               # 绝对误差 colormap
+ERROR_CMAP = "Reds"                # 绝对误差 colormap（高误差=深红，更醒目；可选 YlOrRd / turbo）
 POINT_SIZE = 1.0                   # 散点大小（随画布宽度缩小同步调小，避免点糊在一起）
 ELEVATION = 18                     # 俯仰角（0=水平，90=俯视）
 AZIMUTH = 125                      # 方位角（让车头斜着朝前）
@@ -88,11 +88,11 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     if field_max <= field_min:
         field_max = field_min + 1.0
 
-    # 绝对误差统一色标（0 ~ 99 百分位）。
+    # 绝对误差统一色标（0 ~ 95 百分位；降到 95 可避免个别大误差把色标拉得过开）。
     errors = {label: np.abs(value - truth_scalar) for label, value in prediction_scalars.items()}
     error_values = np.concatenate(list(errors.values()))
     error_min = 0.0
-    error_max = float(np.nanpercentile(error_values, 99))
+    error_max = float(np.nanpercentile(error_values, 95))
     if not np.isfinite(error_max) or error_max <= error_min:
         error_max = error_min + 1.0e-6
 
