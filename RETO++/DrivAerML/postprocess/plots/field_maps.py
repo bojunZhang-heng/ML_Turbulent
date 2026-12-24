@@ -77,7 +77,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         - COLORBAR_WIDTH
         - COLORBAR_LABEL_SPACE
     ) / columns
-    panel_h = panel_w*0.6
+    panel_h = panel_w
     row_h = panel_h + TITLE_MARGIN
 
     # 场值统一色标（1~99 百分位）。

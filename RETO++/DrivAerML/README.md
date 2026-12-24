@@ -4,14 +4,15 @@
 # File  : README.md
 # -----------------------------------------------------------------------
 
-# cuda 1 velocity
-825952 1223-1030 RETO adam step T T
 
-# cuda 5 pressure
-826466 1223-1035 RETO adam step T T
+# cuda 1 pressure
+857252 1224-0945 RETO adam step T F
 
-# cuda 4 pressure
-827961 1223-1115 RETO adam step T T
+# cuda 3 velocity
+857382 1224-0945 RETO adam step T F
+
+# cuda 4 velocity
+857649 1224-0949 RETO adam step T T T 第一个T是amp混合训练
 
 
 
