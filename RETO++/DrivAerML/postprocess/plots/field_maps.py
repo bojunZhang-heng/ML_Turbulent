@@ -25,7 +25,7 @@ BOX_ZOOM = 1.0                     # 3D 框放大系数：必须保持 1.0！>1 
 
 FIGURE_WIDTH = 160 / 25.4          # 整张图总宽度（英寸）；160mm 版心宽度（按论文模板调整）
 PANEL_GAP = 0.04                   # 相邻子图之间的水平间距（英寸），越小车越紧凑
-ROW_GAP = -0.5                     # 上下两行之间的垂直间距（英寸）
+ROW_GAP = 0.0                     # 上下两行之间的垂直间距（英寸）；不能为负，否则两行面板会重叠
 TITLE_MARGIN = 0.0                 # 标题上方预留高度（英寸）
 COLORBAR_WIDTH = 0.12              # colorbar 宽度（英寸）
 COLORBAR_HEIGHT_SCALE = 0.7        # colorbar 高度 = 面板高度 × 该倍数（<1 变短，>1 变长）
@@ -134,10 +134,11 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 axis.set_box_aspect(tuple(box_span), zoom=BOX_ZOOM)
             else:
                 axis.set_box_aspect((1, 1, 1), zoom=BOX_ZOOM)
-            axis.text2D(
-                0.5, TITLE_Y, title, transform=axis.transAxes,
-                ha="center", va="bottom", fontsize=TITLE_SIZE,
-            )
+            if title:
+                axis.text2D(
+                    0.5, TITLE_Y, title, transform=axis.transAxes,
+                    ha="center", va="bottom", fontsize=TITLE_SIZE,
+                )
             return axis, artist
 
         # 第 1 行：Ground Truth + 各模型预测（共用场值色标）。
@@ -149,11 +150,11 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 col, 0, values, f"{label} prediction", CMAP, field_min, field_max
             )
 
-        # 第 2 行：绝对误差图（共用误差色标），对齐在各模型下方。
+        # 第 2 行：绝对误差图（共用误差色标），对齐在各模型下方，不显示标题。
         error_mappable = None
         for col, (label, error) in enumerate(errors.items(), start=1):
             _, artist = scatter_3d(
-                col, 1, error, label,
+                col, 1, error, "",
                 ERROR_CMAP, error_min, error_max,
             )
             if error_mappable is None:
