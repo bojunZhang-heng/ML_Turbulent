@@ -15,7 +15,15 @@ TICK_LABEL_SIZE = 9                # colorbar 刻度字号
 
 OUTPUT_DPI = 600                   # 输出分辨率（论文建议 300~600）
 CMAP = "viridis"                   # 场值 colormap
-ERROR_CMAP = "Reds"                # 绝对误差 colormap（高误差=深红，更醒目；可选 YlOrRd / turbo）
+ERROR_CMAP = "Reds"                # 绝对误差 colormap（高误差越深越醒目）
+# 更多可选 colormap（把上面 ERROR_CMAP 改成下面任一即可）：
+#   "Reds"    —— 白 → 深红（最直观，红 = 误差大）
+#   "YlOrRd"  —— 黄 → 橙 → 红
+#   "OrRd"    —— 橙 → 红
+#   "hot"     —— 黑 → 红 → 黄 → 白（注意：最大是白色，白底对比差）
+#   "inferno" —— 黑 → 紫 → 黄
+#   "turbo"   —— 蓝 → 绿 → 黄 → 红（高对比彩虹）
+ERROR_MAX_PERCENTILE = 95          # 误差色标上限取的分位（0~100）；越小越突出典型误差、越大越贴近真实最大值
 POINT_SIZE = 1.0                   # 散点大小（随画布宽度缩小同步调小，避免点糊在一起）
 ELEVATION = 18                     # 俯仰角（0=水平，90=俯视）
 AZIMUTH = 125                      # 方位角（让车头斜着朝前）
@@ -92,7 +100,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     errors = {label: np.abs(value - truth_scalar) for label, value in prediction_scalars.items()}
     error_values = np.concatenate(list(errors.values()))
     error_min = 0.0
-    error_max = float(np.nanpercentile(error_values, 95))
+    error_max = float(np.nanpercentile(error_values, ERROR_MAX_PERCENTILE))
     if not np.isfinite(error_max) or error_max <= error_min:
         error_max = error_min + 1.0e-6
 
