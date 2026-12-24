@@ -150,11 +150,11 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
                 col, 0, values, f"{label} prediction", CMAP, field_min, field_max
             )
 
-        # 第 2 行：绝对误差图（共用误差色标），对齐在各模型下方，不显示标题。
+        # 第 2 行：绝对误差图（共用误差色标），对齐在各模型下方。
         error_mappable = None
         for col, (label, error) in enumerate(errors.items(), start=1):
             _, artist = scatter_3d(
-                col, 1, error, "",
+                col, 1, error, label,
                 ERROR_CMAP, error_min, error_max,
             )
             if error_mappable is None:
