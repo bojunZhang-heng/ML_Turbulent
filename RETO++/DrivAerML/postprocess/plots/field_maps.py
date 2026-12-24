@@ -126,6 +126,7 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             artist = axis.scatter(
                 coords[:, 0], coords[:, 1], coords[:, 2], c=values, s=point_size,
                 cmap=cmap, vmin=vmin, vmax=vmax, rasterized=True,
+                linewidths=0, edgecolors="none", alpha=1.0,
             )
             axis.set_axis_off()
             axis.view_init(elev=ELEVATION, azim=AZIMUTH)
