@@ -52,7 +52,6 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     + 预测）共用一套色标，误差面板共用另一套，便于横向比较。
     """
     import matplotlib.pyplot as plt
-    from matplotlib.ticker import MaxNLocator
 
     coords = np.asarray(coords)
     truth_scalar, suffix = _scalar_view(truth)
@@ -178,8 +177,9 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             ]
         )
         field_cbar = figure.colorbar(field_mappable, cax=field_cbar_ax)
-        field_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
-        field_cbar.update_ticks()
+        field_ticks = np.linspace(field_min, field_max, COLORBAR_TICKS)
+        field_cbar.set_ticks(field_ticks)
+        field_cbar.set_ticklabels([f"{t:.3g}" for t in field_ticks])
         field_cbar.set_label(colorbar_label)
         field_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
@@ -192,8 +192,9 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
             ]
         )
         error_cbar = figure.colorbar(error_mappable, cax=error_cbar_ax)
-        error_cbar.locator = MaxNLocator(nbins=COLORBAR_TICKS)
-        error_cbar.update_ticks()
+        error_ticks = np.linspace(error_min, error_max, COLORBAR_TICKS)
+        error_cbar.set_ticks(error_ticks)
+        error_cbar.set_ticklabels([f"{t:.3g}" for t in error_ticks])
         error_cbar.set_label("Absolute error")
         error_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
