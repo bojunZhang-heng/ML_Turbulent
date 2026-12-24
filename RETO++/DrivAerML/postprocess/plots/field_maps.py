@@ -13,7 +13,7 @@ FONT_SIZE = 10                     # 基础字号
 TITLE_SIZE = 10                    # 子图标题字号
 TICK_LABEL_SIZE = 9                # colorbar 刻度字号
 
-OUTPUT_DPI = 300                   # 输出分辨率（论文建议 300~600）
+OUTPUT_DPI = 600                   # 输出分辨率（论文建议 300~600）
 CMAP = "viridis"                   # 场值 colormap
 ERROR_CMAP = "magma"               # 绝对误差 colormap
 POINT_SIZE = 0.5                  # 散点大小（随画布宽度缩小同步调小，避免点糊在一起）
