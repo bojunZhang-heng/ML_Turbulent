@@ -33,6 +33,7 @@ COLORBAR_GAP = 0.04                # 子图与 colorbar 之间的间距（英寸
 COLORBAR_LABEL_SPACE = 0.51        # colorbar 刻度+标签预留宽度（英寸），保证最终 PNG 正好 160mm
 MARGIN = 0.02                      # 画布四周留白（英寸）
 COLORBAR_TICKS = 5                 # colorbar 刻度数量
+COLORBAR_LABEL_X = 2.0             # colorbar 标题 x 坐标（对齐两行标题）
 TITLE_Y = 0.8                      # 标题垂直位置（1=轴顶，标题在轴上方）
 # ============================================================
 
@@ -52,7 +53,6 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     + 预测）共用一套色标，误差面板共用另一套，便于横向比较。
     """
     import matplotlib.pyplot as plt
-    from matplotlib.ticker import ScalarFormatter
 
     coords = np.asarray(coords)
     truth_scalar, suffix = _scalar_view(truth)
@@ -180,11 +180,9 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         field_cbar = figure.colorbar(field_mappable, cax=field_cbar_ax)
         field_ticks = np.linspace(field_min, field_max, COLORBAR_TICKS)
         field_cbar.set_ticks(field_ticks)
-        field_fmt = ScalarFormatter()
-        field_fmt.set_scientific(False)
-        field_fmt.set_useOffset(False)
-        field_cbar.ax.yaxis.set_major_formatter(field_fmt)
+        field_cbar.set_ticklabels([f"{int(round(t))}" for t in field_ticks])
         field_cbar.set_label(colorbar_label)
+        field_cbar.ax.yaxis.set_label_coords(COLORBAR_LABEL_X, 0.5)
         field_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
         error_cbar_ax = figure.add_axes(
@@ -198,11 +196,9 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
         error_cbar = figure.colorbar(error_mappable, cax=error_cbar_ax)
         error_ticks = np.linspace(error_min, error_max, COLORBAR_TICKS)
         error_cbar.set_ticks(error_ticks)
-        error_fmt = ScalarFormatter()
-        error_fmt.set_scientific(False)
-        error_fmt.set_useOffset(False)
-        error_cbar.ax.yaxis.set_major_formatter(error_fmt)
+        error_cbar.set_ticklabels([f"{int(round(t))}" for t in error_ticks])
         error_cbar.set_label("Absolute error")
+        error_cbar.ax.yaxis.set_label_coords(COLORBAR_LABEL_X, 0.5)
         error_cbar.ax.tick_params(labelsize=TICK_LABEL_SIZE)
 
         output = Path(output)
