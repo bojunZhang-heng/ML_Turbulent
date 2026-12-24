@@ -6,14 +6,13 @@
 
 
 # cuda 1 pressure
-857252 1224-0945 RETO adam step T F
-
-# cuda 3 velocity
-857382 1224-0945 RETO adam step T F
+858397 1224-0958 RETO adam step T T T
 
 # cuda 4 velocity
 857649 1224-0949 RETO adam step T T T 第一个T是amp混合训练
 
+# cuda 3 pressure
+858791 1224-1004 Transolver adam step F F F
 
 
 ### DrivAerML pressure 500组
