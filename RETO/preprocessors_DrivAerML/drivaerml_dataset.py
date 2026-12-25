@@ -85,9 +85,10 @@ class DrivAerMLDataset(Dataset):
         root: path to the processed dataset, e.g. .../drivaerml_processed/subsampled_10x.
     """
 
-    def __init__(self, root: str, split: str):
+    def __init__(self, root: str, split: str, task: str = "surface"):
         super().__init__()
         self.root = Path(root).expanduser()
+        self.task = task  # "surface" 或 "volume"
         if split == "train":
             design_ids = DrivAerMLDefaultSplitIDs.train
         elif split == "val":
@@ -104,6 +105,13 @@ class DrivAerMLDataset(Dataset):
             design_ids = DrivAerMLDefaultSplitIDs.test_cpu
         else:
             raise NotImplementedError
+        if task == "volume":
+            # 空间速度任务：只保留含 volume_cell_position.npy 的目录，
+            # 排除那些仅有表面文件的 run 目录。
+            design_ids = [
+                design_id for design_id in design_ids
+                if (self.root / f"run_{design_id}" / "volume_cell_position.npy").exists()
+            ]
         # convert sets to list
         self.design_ids = sorted(design_ids)
 
@@ -112,16 +120,17 @@ class DrivAerMLDataset(Dataset):
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
         """获取单个样本的所有数据 - 只包含需要的字段"""
-        sample = {
+        if self.task == "volume":
+            return {
+                'index': idx,  # 用于随机种子
+                'volume_position': self.getitem_volume_position(idx),
+                'volume_velocity': self.getitem_volume_velocity(idx),
+            }
+        return {
             'index': idx,  # 用于随机种子
             'surface_position_vtp': self.getitem_surface_position_vtp(idx),
             'surface_pressure': self.getitem_surface_pressure(idx),
-            'surface_wallshearstress': self.getitem_surface_wallshearstress(idx),
-            'volume_position': self.getitem_volume_position(idx),
-            'volume_pMeanTrim': self.getitem_volume_pMeanTrim(idx),
-            'volume_velocity': self.getitem_volume_velocity(idx),
         }
-        return sample
 
     @staticmethod
     def get_normalization_stats():
@@ -191,20 +200,10 @@ class DrivAerMLDataset(Dataset):
         return self._load(idx=idx, filename_base="surface_pressure").unsqueeze(1)
         #return self._load(idx=idx, filename="surface_pressure.npy").unsqueeze(1)
 
-    def getitem_surface_wallshearstress(self, idx: int) -> torch.Tensor:
-        """Retrieves surface wallshearstress (num_surface_points, 3)"""
-        return self._load(idx=idx, filename_base="surface_wallshearstress")
-        #return self._load(idx=idx, filename="surface_wallshearstress.npy")
-
     def getitem_volume_position(self, idx: int) -> torch.Tensor:
         """Retrieves volume position (num_volume_points, 3)"""
         #return self._load(idx=idx, filename="volume_cell_position.npy")
         return self._load(idx=idx, filename_base="volume_cell_position")
-
-    def getitem_volume_pMeanTrim(self, idx: int) -> torch.Tensor:
-        """Retrieves volume pressures (num_volume_points, 1)"""
-       # return self._load(idx=idx, filename="volume_cell_pMeanTrim.npy").unsqueeze(1)
-        return self._load(idx=idx, filename_base="volume_cell_pMeanTrim").unsqueeze(1)
 
     def getitem_volume_velocity(self, idx: int) -> torch.Tensor:
         """Retrieves volume velocity (num_volume_points, 3)"""
@@ -214,4 +213,3 @@ class DrivAerMLDataset(Dataset):
 #    def getitem_volume_vorticity(self, idx: int) -> torch.Tensor:
 #        """Retrieves volume vorticity (num_volume_points, 3)"""
 #        return self._load(idx=idx, filename="volume_cell_vorticity.npy")
-

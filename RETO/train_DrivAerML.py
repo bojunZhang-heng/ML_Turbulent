@@ -89,10 +89,12 @@ def train_and_evaluate(args, device):
     logging.info(f"Total trainable parameters: {total_params}")
 
     # Dataload
-    # BUG is here
+    # 根据配置的 input 字段判断任务：surface 只加载表面字段，volume 只加载体场字段。
+    task = "volume" if str(args.training.input).startswith("volume") else "surface"
     train_dataloader, val_dataloader, test_dataloader = create_data_loaders(
         args.training.root_dir, args.training.batch_size, use_query_positions=True, num_workers=args.training.num_workers,
         train_split="train", val_split="val", test_split="test",
+        task=task,
     )
 
     # Log dataset info
@@ -205,19 +207,14 @@ def train_and_evaluate(args, device):
 
 target_keys = [
     "surface_anchor_pressure",
-    "surface_anchor_wallshearstress",
-    "volume_anchor_pMeanTrim",
     "volume_anchor_velocity",
     "surface_query_pressure",
-    "surface_query_wallshearstress",
-    "volume_query_pMeanTrim",
     "volume_query_velocity",
 ]
 
 enabled_target_keys = [
     "volume_anchor_velocity",      # torch.Size([16384, 3])
     "surface_anchor_pressure",
-    "surface_anchor_wallshearstress",
     #    "volume_query_velocity",
     #    "surface_query_pressure",
 ]
@@ -343,15 +340,12 @@ def test_model(model, test_dataloader, criterion, device, exp_dir, args):
     model.eval()
     total_inference_time = 0
 
+    # 只构建当前任务所需的 normalizer（surface/volume 任务间字段不同，避免引用不存在的 preprocessor）
+    normalizer_item = (
+        "surface_pressure" if str(args.training.target).startswith("surface") else "volume_velocity"
+    )
     normalizers = {
-        "surface_anchor_pressure": get_norm(test_dataloader, {"surface_pressure"}),
-        "volume_anchor_velocity": get_norm(test_dataloader, {"volume_velocity"}),
-        "surface_anchor_wallshearstress": get_norm(test_dataloader, {"surface_wallshearstress"}),
-        "volume_anchor_pMeanTrim": get_norm(test_dataloader, {"volume_pMeanTrim"}),
-        "surface_query_pressure": get_norm(test_dataloader, {"surface_pressure"}),
-        "volume_query_velocity": get_norm(test_dataloader, {"volume_velocity"}),
-        "surface_query_wallshearstress": get_norm(test_dataloader, {"surface_wallshearstress"}),
-        "volume_query_pMeanTrim": get_norm(test_dataloader, {"volume_pMeanTrim"}),
+        args.training.target: get_norm(test_dataloader, {normalizer_item}),
     }
     total_loss = 0
     total_L2_error = 0

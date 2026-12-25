@@ -34,13 +34,53 @@ class AbuptCollator(MultiStageCollator):
         dataset: Dataset,
         use_query_positions: bool = False,
         seed: int | None = None,
+        task: str = "surface",
     ):
         stats = dataset.get_normalization_stats()
-        super().__init__(
-            preprocessors=[
-                # normalize positions (these are the stats for the volume positions)
+        self.task = task
+
+        if task == "volume":
+            preprocessors = [
+                # normalize volume positions
                 PositionNormalizationPreprocessor(
-                    items={"surface_position_vtp", "volume_position"},
+                    items={"volume_position"},
+                    raw_pos_min=stats.raw_pos_min,
+                    raw_pos_max=stats.raw_pos_max,
+                    scale=1000,
+                ),
+                # normalize volume velocity
+                MomentNormalizationPreprocessor(
+                    item="volume_velocity",
+                    mean=stats.volume_velocity_mean,
+                    std=stats.volume_velocity_std,
+                ),
+                # subsample volume data
+                AnchorPointSamplingPreprocessor(
+                    items={"volume_position", "volume_velocity"},
+                    num_points=num_volume_anchor_points,
+                    keep_queries=use_query_positions,
+                    to_prefix_and_postfix=to_prefix_and_postfix,  # 使用定义的函数
+                    to_prefix_midfix_postfix=to_prefix_midfix_postfix,  # 使用定义的函数
+                    seed=None if seed is None else seed + 4,
+                ),
+            ]
+            collators = [
+                # collate volume data
+                FieldDecoderCollator(
+                    position_item="volume_anchor_position",
+                    target_items=["volume_anchor_velocity"],
+                ),
+                FieldDecoderCollator(
+                    position_item="volume_query_position",
+                    target_items=["volume_query_velocity"],
+                    optional=True,
+                ),
+            ]
+        else:  # surface
+            preprocessors = [
+                # normalize surface positions
+                PositionNormalizationPreprocessor(
+                    items={"surface_position_vtp"},
                     raw_pos_min=stats.raw_pos_min,
                     raw_pos_max=stats.raw_pos_max,
                     scale=1000,
@@ -51,31 +91,6 @@ class AbuptCollator(MultiStageCollator):
                     mean=stats.surface_pressure_mean,
                     std=stats.surface_pressure_std,
                 ),
-                # normalize surface wallshearstress
-                MomentNormalizationPreprocessor(
-                    item="surface_wallshearstress",
-                    mean=stats.surface_wallshearstress_mean,
-                    std=stats.surface_wallshearstress_std,
-                ),
-                # normalize volume pressures
-                MomentNormalizationPreprocessor(
-                    item="volume_pMeanTrim",
-                    mean=stats.volume_pMeanTrim_mean,
-                    std=stats.volume_pMeanTrim_std,
-                ),
-                # normalize volume velocity
-                MomentNormalizationPreprocessor(
-                    item="volume_velocity",
-                    mean=stats.volume_velocity_mean,
-                    std=stats.volume_velocity_std,
-                ),
-                # normalize volume vorticity
-#                MomentNormalizationPreprocessor(
-#                    item="volume_vorticity",
-#                    logmean=stats.volume_vorticity_logscale_mean,
-#                    logstd=stats.volume_vorticity_logscale_std,
-#                    logscale=True,
-#                ),
                 # duplicate surface positions for geometry/surface
                 ReplaceKeyPreprocessor(
                     source_key="surface_position_vtp",
@@ -94,42 +109,16 @@ class AbuptCollator(MultiStageCollator):
                     seed=None if seed is None else seed + 2,
                 ),
                 # subsample surface data
-#                AnchorPointSamplingPreprocessor(
-#                    items={"surface_position", "surface_pressure", "surface_wallshearstress"},
-#                    num_points=num_surface_anchor_points,
-#                    keep_queries=use_query_positions,
-#                    to_prefix_and_postfix=lambda item: item.split("_"),
-#                    to_prefix_midfix_postfix=lambda item: item.split("_") if len(item.split("_")) == 3 else [None] * 3,
-#                    seed=None if seed is None else seed + 3,
-#                ),
-                 AnchorPointSamplingPreprocessor(
-                    items={"surface_position", "surface_pressure", "surface_wallshearstress"},
+                AnchorPointSamplingPreprocessor(
+                    items={"surface_position", "surface_pressure"},
                     num_points=num_surface_anchor_points,
                     keep_queries=use_query_positions,
                     to_prefix_and_postfix=to_prefix_and_postfix,  # 使用定义的函数
                     to_prefix_midfix_postfix=to_prefix_midfix_postfix,  # 使用定义的函数
                     seed=None if seed is None else seed + 3,
-                 ),
-                # subsample volume data
-#                AnchorPointSamplingPreprocessor(
-#                   # items={"volume_position", "volume_pMeanTrim", "volume_velocity", "volume_vorticity"},
-#                    items={"volume_position", "volume_pMeanTrim", "volume_velocity"},
-#                    num_points=num_volume_anchor_points,
-#                    keep_queries=use_query_positions,
-#                    to_prefix_and_postfix=lambda item: item.split("_"),
-#                    to_prefix_midfix_postfix=lambda item: item.split("_") if len(item.split("_")) == 3 else [None] * 3,
-#                    seed=None if seed is None else seed + 4,
-#                ),
-                AnchorPointSamplingPreprocessor(
-                    items={"volume_position", "volume_pMeanTrim", "volume_velocity"},
-                    num_points=num_volume_anchor_points,
-                    keep_queries=use_query_positions,
-                    to_prefix_and_postfix=to_prefix_and_postfix,  # 使用定义的函数
-                    to_prefix_midfix_postfix=to_prefix_midfix_postfix,  # 使用定义的函数
-                    seed=None if seed is None else seed + 4,
                 ),
-            ],
-            collators=[
+            ]
+            collators = [
                 # collate geometry positions (remains sparse for supernode_pooling)
                 ConcatSparseTensorCollator(
                     items=["geometry_position"],
@@ -140,27 +129,18 @@ class AbuptCollator(MultiStageCollator):
                 # collate surface data
                 FieldDecoderCollator(
                     position_item="surface_anchor_position",
-                    target_items=["surface_anchor_pressure", "surface_anchor_wallshearstress"],
+                    target_items=["surface_anchor_pressure"],
                 ),
-                # collate volume data
-                FieldDecoderCollator(
-                    position_item="volume_anchor_position",
-                #    target_items=["volume_anchor_pMeanTrim", "volume_anchor_velocity", "volume_anchor_vorticity"],
-                    target_items=["volume_anchor_pMeanTrim", "volume_anchor_velocity"],
-                ),
-                # collate auxiliary data
                 FieldDecoderCollator(
                     position_item="surface_query_position",
-                    target_items=["surface_query_pressure", "surface_query_wallshearstress"],
+                    target_items=["surface_query_pressure"],
                     optional=True,
                 ),
-                FieldDecoderCollator(
-                    position_item="volume_query_position",
-             #       target_items=["volume_query_pMeanTrim", "volume_query_velocity", "volume_query_vorticity"],
-                    target_items=["volume_query_pMeanTrim", "volume_query_velocity"],
-                    optional=True,
-                ),
-            ],
+            ]
+
+        super().__init__(
+            preprocessors=preprocessors,
+            collators=collators,
             postprocessors=[],
             dataset=dataset,
         )
