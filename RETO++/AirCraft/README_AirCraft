@@ -1,0 +1,82 @@
+# RETO++ 在 AirCraft（飞机表面气动）上的训练说明
+
+## 数据
+
+原始数据目录：
+
+```text
+/Users/zhangbojun/ML_Turbulent/preprocess/aircraft_dataset
+```
+
+结构为 `<design_id>/<Mach.._Alpha.._Beta..>/Components.i.dat`（Tecplot 文本），
+共 30 个飞机构型 × 5 个工况 = 150 个样本。前处理脚本 `process_data.py` 会将其
+转换为与 DrivAerML 兼容的逐样本 PKL：
+
+```text
+/Users/zhangbojun/ML_Turbulent/preprocess/aircraft_dataset/aircraft_N10k_surface_scale/
+├── 1.pkl … 150.pkl
+└── normalization_scalars.pkl
+```
+
+PKL 已由前处理阶段完成归一化，训练代码不会再次归一化：
+
+- `x_surface`：使用 `surface_coords_min/range` 做全数据集 min-max；
+- `y_spressure`：目标为压力系数 Cp，全数据集逐分量 mean-std；
+- 验证和测试：使用 `normalization_scalars.pkl` 反归一化后计算物理尺度相对 L2 和 R²。
+
+飞机数据只有表面网格（无体场、无壁面剪应力），因此**只支持 surface_pressure 任务**：
+
+| `predicted_feature_name` | 输入 | 输出 | 输出维数 |
+|---|---|---:|---|
+| `surface_pressure` | `x_surface` | `y_spressure`（Cp） | 1 |
+
+`main.py` 会自动根据任务校正 `out_dim`。
+
+## 已适配模型
+
+```text
+Transolver
+LinearNO
+CANO
+RETO
+RETO_plus
+RETO_plus_v2
+SATO
+```
+
+每个模型都有对应的 `config_<model>_surface_pressure.yml`。所有配置默认训练表面
+压强，并使用相同随机种子与 8:1:1 划分，便于公平对比。
+
+## 启动示例
+
+进入训练目录：
+
+```bash
+cd /Users/zhangbojun/ML_Turbulent/RETO++/AirCraft
+```
+
+训练表面压强（RETO）：
+
+```bash
+python main.py --config config_RETO_surface_pressure.yml
+```
+
+RETO+ v2（连续正余弦输入编码）：
+
+```bash
+python main.py --config config_RETO_plus_v2_surface_pressure.yml
+```
+
+训练协议可选 `adam_onecycle`、`adam_step`、`adamw_onecycle`、
+`adamw_cosine_warmup`、`adamw_plateau`、`adamw_step`，通过 config 中的
+`training.training_protocol` 切换。
+
+对于 10000 点样本建议保持 `batch_size: 1`；不同模型对显存需求不同，优先用 AMP
+和已有 checkpoint 参数。
+
+## 指标
+
+- 训练损失：归一化空间中的逐点 MSE；
+- 验证阶段同时维护验证 MSE 和反归一化物理场相对 L2；
+- 每次训练分别保存 `<模型名>_val_loss.pth` 和 `<模型名>_relative_error.pth`；
+- 测试阶段依次加载两份权重，并打印两者的整体相对 L2 和 R² 对比表。

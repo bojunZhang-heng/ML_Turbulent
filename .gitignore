@@ -39,6 +39,10 @@ __pycache__/
 !RETO++/*/config_*_volume_velocity.yml
 !RETO++/*/config_*_surface_wss.yml
 !RETO++/DrivAerNet/config_*_pressure.yml
+!RETO++/AirCraft/config_*.yml
+!RETO++/Elasticity/config_*.yml
+!RETO++/Pipe/config_*.yml
+!RETO++/Plasticity/config_*.yml
 
 .vscode
 
@@ -59,6 +63,20 @@ preprocess/DrivAerML
 preprocess/DrivAerNet
 preprocess/run_1_pklFile
 preprocess/run_1_pklFile_10k
+preprocess/Elasticity/
+preprocess/Plasticity/
+preprocess/Pipe/
+preprocess/aircraft_dataset/
+preprocess/DrivAerML_transient/
+preprocess/*.zip
+preprocess/.accelerate/
+
+# scratch
+tmp/
+
+# 参考实现（独立 git 仓库，不作为子模块提交）
+SATO/
+Transolver/
 
 RETO++/DrivAerStar/experiment_DrivAerStar_CANO 
 RETO++/DrivAerStar/experiment_DrivAerStar_CANO_surface_pressure
