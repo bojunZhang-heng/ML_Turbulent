@@ -24,7 +24,7 @@ training:
     weight_decay: 0.00000
     test_only: 0
     gpus: "0"
-    root_dir: "/mnt/wjc_group/mae-zhangbj/DrivAerML_dataset/small"
+    root_dir: "/data/zhangbojun/DrivAerML/DrivAerML_run_10k"
     seed: 42
 
 
