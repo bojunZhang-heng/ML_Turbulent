@@ -18,9 +18,9 @@ model:
   ref: 8
   unified_pos: false
 attention:
-  n_head: 8
-  mlp_ratio: 2
-  slice_num: 64
+  n_head: 5
+  mlp_ratio: 1.5
+  slice_num: 32
 training:
   amp: false
   normalize: false
@@ -46,7 +46,7 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  data_path: /data/zhangbojun/DrivAerML/drivaerML_N10k_surface_scale/
+  data_path: /data/zhangbojun/DrivAerML/DrivAerML_papaerScale_N10k
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.8

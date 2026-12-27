@@ -1411,3 +1411,380 @@ training:
 2026-12-25 16:54:33,291 | INFO     | Total trainable parameters: 3381321
 2026-12-25 16:54:33,291 | INFO     | Data loaded: 380 training batches, 33 validation batches, 44 test batches
 2026-12-25 16:54:33,292 | INFO     | Staring training for 250 epochs
+2026-12-25 17:25:27,113 | INFO     | Config:
+exp_name: spressure_N10k_lr1e-3_e250
+model:
+  input_dim: 3
+  output_dim: 1
+  head_num: 8
+  hidden_dim: 256
+  res: true
+  slice_num: 32
+  layer_num: 5
+  mlp_ratio: 1.5
+  dropout: 0.1
+training:
+  input: surface_anchor_position
+  target: surface_anchor_pressure
+  batch_size: 1
+  epochs: 250
+  lr: 0.001
+  scheduler_step: 50
+  scheduler_gamma: 0.5
+  max_grad_norm: 0.1
+  num_workers: 1
+  weight_decay: 0.0
+  test_only: 0
+  gpus: '0'
+  root_dir: /data/zhangbojun/DrivAerML/DrivAerML_run_10k
+  seed: 42
+
+2026-12-25 17:25:27,113 | INFO     | args.exp_name : spressure_N10k_lr1e-3_e250
+2026-12-25 17:25:27,113 | INFO     | Starting training with 1 GPUs
+2026-12-25 17:25:27,390 | INFO     | Total trainable parameters: 3381321
+2026-12-25 17:25:27,390 | INFO     | Data loaded: 380 training batches, 33 validation batches, 44 test batches
+2026-12-25 17:25:27,391 | INFO     | Staring training for 250 epochs
+2026-12-25 17:28:00,378 | INFO     | Epoch 1/250 - Train Loss: 0.772378, Val Loss: 0.562827[0m
+2026-12-25 17:28:00,425 | INFO     | New best model saved with Val Loss: 0.562827
+2026-12-25 17:30:33,741 | INFO     | Epoch 2/250 - Train Loss: 0.500778, Val Loss: 0.439323[0m
+2026-12-25 17:30:33,782 | INFO     | New best model saved with Val Loss: 0.439323
+2026-12-25 17:33:07,430 | INFO     | Epoch 3/250 - Train Loss: 0.387852, Val Loss: 0.345947[0m
+2026-12-25 17:33:07,477 | INFO     | New best model saved with Val Loss: 0.345947
+2026-12-25 17:35:41,249 | INFO     | Epoch 4/250 - Train Loss: 0.325131, Val Loss: 0.297864[0m
+2026-12-25 17:35:41,298 | INFO     | New best model saved with Val Loss: 0.297864
+2026-12-25 17:38:14,598 | INFO     | Epoch 5/250 - Train Loss: 0.279912, Val Loss: 0.280946[0m
+2026-12-25 17:38:14,644 | INFO     | New best model saved with Val Loss: 0.280946
+2026-12-25 17:40:47,299 | INFO     | Epoch 6/250 - Train Loss: 0.242233, Val Loss: 0.213773[0m
+2026-12-25 17:40:47,345 | INFO     | New best model saved with Val Loss: 0.213773
+2026-12-25 17:43:19,951 | INFO     | Epoch 7/250 - Train Loss: 0.222161, Val Loss: 0.205632[0m
+2026-12-25 17:43:19,997 | INFO     | New best model saved with Val Loss: 0.205632
+2026-12-25 17:45:52,691 | INFO     | Epoch 8/250 - Train Loss: 0.204257, Val Loss: 0.195990[0m
+2026-12-25 17:45:52,737 | INFO     | New best model saved with Val Loss: 0.195990
+2026-12-25 17:48:25,338 | INFO     | Epoch 9/250 - Train Loss: 0.187554, Val Loss: 0.174181[0m
+2026-12-25 17:48:25,372 | INFO     | New best model saved with Val Loss: 0.174181
+2026-12-25 17:50:57,968 | INFO     | Epoch 10/250 - Train Loss: 0.177791, Val Loss: 0.170766[0m
+2026-12-25 17:50:58,017 | INFO     | New best model saved with Val Loss: 0.170766
+2026-12-25 17:53:30,694 | INFO     | Epoch 11/250 - Train Loss: 0.165357, Val Loss: 0.155309[0m
+2026-12-25 17:53:30,740 | INFO     | New best model saved with Val Loss: 0.155309
+2026-12-25 17:56:03,378 | INFO     | Epoch 12/250 - Train Loss: 0.158310, Val Loss: 0.143970[0m
+2026-12-25 17:56:03,424 | INFO     | New best model saved with Val Loss: 0.143970
+2026-12-25 17:58:36,097 | INFO     | Epoch 13/250 - Train Loss: 0.148258, Val Loss: 0.144827[0m
+2026-12-25 18:01:08,777 | INFO     | Epoch 14/250 - Train Loss: 0.140525, Val Loss: 0.129082[0m
+2026-12-25 18:01:08,827 | INFO     | New best model saved with Val Loss: 0.129082
+2026-12-25 18:03:41,513 | INFO     | Epoch 15/250 - Train Loss: 0.133419, Val Loss: 0.121431[0m
+2026-12-25 18:03:41,561 | INFO     | New best model saved with Val Loss: 0.121431
+2026-12-25 18:06:14,233 | INFO     | Epoch 16/250 - Train Loss: 0.128286, Val Loss: 0.123007[0m
+2026-12-25 18:08:46,950 | INFO     | Epoch 17/250 - Train Loss: 0.122541, Val Loss: 0.115754[0m
+2026-12-25 18:08:46,996 | INFO     | New best model saved with Val Loss: 0.115754
+2026-12-25 18:11:19,921 | INFO     | Epoch 18/250 - Train Loss: 0.116773, Val Loss: 0.119014[0m
+2026-12-25 18:13:53,004 | INFO     | Epoch 19/250 - Train Loss: 0.116510, Val Loss: 0.115563[0m
+2026-12-25 18:13:53,046 | INFO     | New best model saved with Val Loss: 0.115563
+2026-12-25 18:16:26,063 | INFO     | Epoch 20/250 - Train Loss: 0.109416, Val Loss: 0.104733[0m
+2026-12-25 18:16:26,115 | INFO     | New best model saved with Val Loss: 0.104733
+2026-12-25 18:18:59,088 | INFO     | Epoch 21/250 - Train Loss: 0.104603, Val Loss: 0.102697[0m
+2026-12-25 18:18:59,134 | INFO     | New best model saved with Val Loss: 0.102697
+2026-12-25 18:21:32,015 | INFO     | Epoch 22/250 - Train Loss: 0.099230, Val Loss: 0.092647[0m
+2026-12-25 18:21:32,061 | INFO     | New best model saved with Val Loss: 0.092647
+2026-12-25 18:24:05,102 | INFO     | Epoch 23/250 - Train Loss: 0.095645, Val Loss: 0.095716[0m
+2026-12-25 18:26:38,129 | INFO     | Epoch 24/250 - Train Loss: 0.091029, Val Loss: 0.080383[0m
+2026-12-25 18:26:38,180 | INFO     | New best model saved with Val Loss: 0.080383
+2026-12-25 18:29:11,209 | INFO     | Epoch 25/250 - Train Loss: 0.087111, Val Loss: 0.088695[0m
+2026-12-25 18:31:44,257 | INFO     | Epoch 26/250 - Train Loss: 0.087377, Val Loss: 0.082441[0m
+2026-12-25 18:34:17,317 | INFO     | Epoch 27/250 - Train Loss: 0.077744, Val Loss: 0.072420[0m
+2026-12-25 18:34:17,365 | INFO     | New best model saved with Val Loss: 0.072420
+2026-12-25 18:36:50,437 | INFO     | Epoch 28/250 - Train Loss: 0.076509, Val Loss: 0.067696[0m
+2026-12-25 18:36:50,483 | INFO     | New best model saved with Val Loss: 0.067696
+2026-12-25 18:39:23,560 | INFO     | Epoch 29/250 - Train Loss: 0.070976, Val Loss: 0.066568[0m
+2026-12-25 18:39:23,605 | INFO     | New best model saved with Val Loss: 0.066568
+2026-12-25 18:41:56,678 | INFO     | Epoch 30/250 - Train Loss: 0.070009, Val Loss: 0.065702[0m
+2026-12-25 18:41:56,724 | INFO     | New best model saved with Val Loss: 0.065702
+2026-12-25 18:44:29,905 | INFO     | Epoch 31/250 - Train Loss: 0.068282, Val Loss: 0.059007[0m
+2026-12-25 18:44:29,951 | INFO     | New best model saved with Val Loss: 0.059007
+2026-12-25 18:47:03,057 | INFO     | Epoch 32/250 - Train Loss: 0.065565, Val Loss: 0.060491[0m
+2026-12-25 18:49:36,182 | INFO     | Epoch 33/250 - Train Loss: 0.063535, Val Loss: 0.061285[0m
+2026-12-25 18:52:09,326 | INFO     | Epoch 34/250 - Train Loss: 0.060873, Val Loss: 0.057484[0m
+2026-12-25 18:52:09,367 | INFO     | New best model saved with Val Loss: 0.057484
+2026-12-25 18:54:42,528 | INFO     | Epoch 35/250 - Train Loss: 0.059046, Val Loss: 0.053363[0m
+2026-12-25 18:54:42,574 | INFO     | New best model saved with Val Loss: 0.053363
+2026-12-25 18:57:15,739 | INFO     | Epoch 36/250 - Train Loss: 0.056328, Val Loss: 0.059327[0m
+2026-12-25 18:59:48,914 | INFO     | Epoch 37/250 - Train Loss: 0.056180, Val Loss: 0.049540[0m
+2026-12-25 18:59:48,961 | INFO     | New best model saved with Val Loss: 0.049540
+2026-12-25 19:02:22,156 | INFO     | Epoch 38/250 - Train Loss: 0.053915, Val Loss: 0.058530[0m
+2026-12-25 19:04:55,367 | INFO     | Epoch 39/250 - Train Loss: 0.054276, Val Loss: 0.048275[0m
+2026-12-25 19:04:55,413 | INFO     | New best model saved with Val Loss: 0.048275
+2026-12-25 19:07:28,606 | INFO     | Epoch 40/250 - Train Loss: 0.050920, Val Loss: 0.047796[0m
+2026-12-25 19:07:28,652 | INFO     | New best model saved with Val Loss: 0.047796
+2026-12-25 19:10:01,973 | INFO     | Epoch 41/250 - Train Loss: 0.048780, Val Loss: 0.044278[0m
+2026-12-25 19:10:02,016 | INFO     | New best model saved with Val Loss: 0.044278
+2026-12-25 19:12:35,181 | INFO     | Epoch 42/250 - Train Loss: 0.047537, Val Loss: 0.045743[0m
+2026-12-25 19:15:08,269 | INFO     | Epoch 43/250 - Train Loss: 0.051693, Val Loss: 0.042675[0m
+2026-12-25 19:15:08,316 | INFO     | New best model saved with Val Loss: 0.042675
+2026-12-25 19:17:41,492 | INFO     | Epoch 44/250 - Train Loss: 0.045986, Val Loss: 0.045892[0m
+2026-12-25 19:20:14,619 | INFO     | Epoch 45/250 - Train Loss: 0.046258, Val Loss: 0.041533[0m
+2026-12-25 19:20:14,666 | INFO     | New best model saved with Val Loss: 0.041533
+2026-12-25 19:22:47,749 | INFO     | Epoch 46/250 - Train Loss: 0.045500, Val Loss: 0.041786[0m
+2026-12-25 19:25:20,840 | INFO     | Epoch 47/250 - Train Loss: 0.042716, Val Loss: 0.042159[0m
+2026-12-25 19:27:53,958 | INFO     | Epoch 48/250 - Train Loss: 0.043130, Val Loss: 0.042231[0m
+2026-12-25 19:30:27,110 | INFO     | Epoch 49/250 - Train Loss: 0.041272, Val Loss: 0.037916[0m
+2026-12-25 19:30:27,156 | INFO     | New best model saved with Val Loss: 0.037916
+2026-12-25 19:33:00,244 | INFO     | Epoch 50/250 - Train Loss: 0.041585, Val Loss: 0.035330[0m
+2026-12-25 19:33:00,290 | INFO     | New best model saved with Val Loss: 0.035330
+2026-12-25 19:35:33,478 | INFO     | Epoch 51/250 - Train Loss: 0.032100, Val Loss: 0.029800[0m
+2026-12-25 19:35:33,522 | INFO     | New best model saved with Val Loss: 0.029800
+2026-12-25 19:38:06,633 | INFO     | Epoch 52/250 - Train Loss: 0.031342, Val Loss: 0.030754[0m
+2026-12-25 19:40:39,744 | INFO     | Epoch 53/250 - Train Loss: 0.030695, Val Loss: 0.028208[0m
+2026-12-25 19:40:39,790 | INFO     | New best model saved with Val Loss: 0.028208
+2026-12-25 19:43:12,917 | INFO     | Epoch 54/250 - Train Loss: 0.030376, Val Loss: 0.031043[0m
+2026-12-25 19:45:46,000 | INFO     | Epoch 55/250 - Train Loss: 0.030240, Val Loss: 0.029959[0m
+2026-12-25 19:48:19,096 | INFO     | Epoch 56/250 - Train Loss: 0.029896, Val Loss: 0.028653[0m
+2026-12-25 19:50:52,191 | INFO     | Epoch 57/250 - Train Loss: 0.029591, Val Loss: 0.028581[0m
+2026-12-25 19:53:25,289 | INFO     | Epoch 58/250 - Train Loss: 0.029141, Val Loss: 0.029357[0m
+2026-12-25 19:55:58,399 | INFO     | Epoch 59/250 - Train Loss: 0.028819, Val Loss: 0.027715[0m
+2026-12-25 19:55:58,446 | INFO     | New best model saved with Val Loss: 0.027715
+2026-12-25 19:58:31,547 | INFO     | Epoch 60/250 - Train Loss: 0.028024, Val Loss: 0.027669[0m
+2026-12-25 19:58:31,593 | INFO     | New best model saved with Val Loss: 0.027669
+2026-12-25 20:01:04,765 | INFO     | Epoch 61/250 - Train Loss: 0.028114, Val Loss: 0.027120[0m
+2026-12-25 20:01:04,813 | INFO     | New best model saved with Val Loss: 0.027120
+2026-12-25 20:03:37,899 | INFO     | Epoch 62/250 - Train Loss: 0.027475, Val Loss: 0.027501[0m
+2026-12-25 20:06:11,005 | INFO     | Epoch 63/250 - Train Loss: 0.027342, Val Loss: 0.027965[0m
+2026-12-25 20:08:44,123 | INFO     | Epoch 64/250 - Train Loss: 0.027172, Val Loss: 0.026512[0m
+2026-12-25 20:08:44,170 | INFO     | New best model saved with Val Loss: 0.026512
+2026-12-25 20:11:17,274 | INFO     | Epoch 65/250 - Train Loss: 0.026893, Val Loss: 0.027464[0m
+2026-12-25 20:13:50,374 | INFO     | Epoch 66/250 - Train Loss: 0.026609, Val Loss: 0.027190[0m
+2026-12-25 20:16:23,533 | INFO     | Epoch 67/250 - Train Loss: 0.025589, Val Loss: 0.026108[0m
+2026-12-25 20:16:23,583 | INFO     | New best model saved with Val Loss: 0.026108
+2026-12-25 20:18:56,736 | INFO     | Epoch 68/250 - Train Loss: 0.025960, Val Loss: 0.027293[0m
+2026-12-25 20:21:29,904 | INFO     | Epoch 69/250 - Train Loss: 0.025817, Val Loss: 0.027108[0m
+2026-12-25 20:24:03,017 | INFO     | Epoch 70/250 - Train Loss: 0.025379, Val Loss: 0.029084[0m
+2026-12-25 20:26:36,262 | INFO     | Epoch 71/250 - Train Loss: 0.025120, Val Loss: 0.027600[0m
+2026-12-25 20:29:09,425 | INFO     | Epoch 72/250 - Train Loss: 0.024959, Val Loss: 0.024796[0m
+2026-12-25 20:29:09,471 | INFO     | New best model saved with Val Loss: 0.024796
+2026-12-25 20:31:42,668 | INFO     | Epoch 73/250 - Train Loss: 0.024223, Val Loss: 0.023579[0m
+2026-12-25 20:31:42,714 | INFO     | New best model saved with Val Loss: 0.023579
+2026-12-25 20:34:15,905 | INFO     | Epoch 74/250 - Train Loss: 0.024493, Val Loss: 0.026549[0m
+2026-12-25 20:36:49,052 | INFO     | Epoch 75/250 - Train Loss: 0.024466, Val Loss: 0.024865[0m
+2026-12-25 20:39:22,228 | INFO     | Epoch 76/250 - Train Loss: 0.023708, Val Loss: 0.023240[0m
+2026-12-25 20:39:22,274 | INFO     | New best model saved with Val Loss: 0.023240
+2026-12-25 20:41:55,436 | INFO     | Epoch 77/250 - Train Loss: 0.023870, Val Loss: 0.024212[0m
+2026-12-25 20:44:28,616 | INFO     | Epoch 78/250 - Train Loss: 0.023468, Val Loss: 0.024825[0m
+2026-12-25 20:47:01,829 | INFO     | Epoch 79/250 - Train Loss: 0.022892, Val Loss: 0.022708[0m
+2026-12-25 20:47:01,875 | INFO     | New best model saved with Val Loss: 0.022708
+2026-12-25 20:49:35,038 | INFO     | Epoch 80/250 - Train Loss: 0.023185, Val Loss: 0.024245[0m
+2026-12-25 20:52:08,309 | INFO     | Epoch 81/250 - Train Loss: 0.022797, Val Loss: 0.023881[0m
+2026-12-25 20:54:41,462 | INFO     | Epoch 82/250 - Train Loss: 0.022660, Val Loss: 0.024432[0m
+2026-12-25 20:57:14,656 | INFO     | Epoch 83/250 - Train Loss: 0.022860, Val Loss: 0.022979[0m
+2026-12-25 20:59:47,879 | INFO     | Epoch 84/250 - Train Loss: 0.022599, Val Loss: 0.021876[0m
+2026-12-25 20:59:47,925 | INFO     | New best model saved with Val Loss: 0.021876
+2026-12-25 21:02:21,122 | INFO     | Epoch 85/250 - Train Loss: 0.021844, Val Loss: 0.022968[0m
+2026-12-25 21:04:54,327 | INFO     | Epoch 86/250 - Train Loss: 0.021900, Val Loss: 0.022486[0m
+2026-12-25 21:07:27,531 | INFO     | Epoch 87/250 - Train Loss: 0.022242, Val Loss: 0.023634[0m
+2026-12-25 21:10:00,759 | INFO     | Epoch 88/250 - Train Loss: 0.021433, Val Loss: 0.021960[0m
+2026-12-25 21:12:33,967 | INFO     | Epoch 89/250 - Train Loss: 0.021727, Val Loss: 0.023154[0m
+2026-12-25 21:15:07,155 | INFO     | Epoch 90/250 - Train Loss: 0.021382, Val Loss: 0.021883[0m
+2026-12-25 21:17:40,407 | INFO     | Epoch 91/250 - Train Loss: 0.021369, Val Loss: 0.022191[0m
+2026-12-25 21:20:13,569 | INFO     | Epoch 92/250 - Train Loss: 0.020609, Val Loss: 0.020723[0m
+2026-12-25 21:20:13,615 | INFO     | New best model saved with Val Loss: 0.020723
+2026-12-25 21:22:46,770 | INFO     | Epoch 93/250 - Train Loss: 0.020701, Val Loss: 0.023691[0m
+2026-12-25 21:25:19,842 | INFO     | Epoch 94/250 - Train Loss: 0.020818, Val Loss: 0.023876[0m
+2026-12-25 21:27:52,894 | INFO     | Epoch 95/250 - Train Loss: 0.020115, Val Loss: 0.020841[0m
+2026-12-25 21:30:25,931 | INFO     | Epoch 96/250 - Train Loss: 0.020066, Val Loss: 0.022522[0m
+2026-12-25 21:32:58,937 | INFO     | Epoch 97/250 - Train Loss: 0.020263, Val Loss: 0.021969[0m
+2026-12-25 21:35:31,929 | INFO     | Epoch 98/250 - Train Loss: 0.020153, Val Loss: 0.020807[0m
+2026-12-25 21:38:04,945 | INFO     | Epoch 99/250 - Train Loss: 0.019570, Val Loss: 0.020204[0m
+2026-12-25 21:38:04,991 | INFO     | New best model saved with Val Loss: 0.020204
+2026-12-25 21:40:38,004 | INFO     | Epoch 100/250 - Train Loss: 0.019505, Val Loss: 0.020640[0m
+2026-12-25 21:43:11,125 | INFO     | Epoch 101/250 - Train Loss: 0.015831, Val Loss: 0.017648[0m
+2026-12-25 21:43:11,171 | INFO     | New best model saved with Val Loss: 0.017648
+2026-12-25 21:45:44,196 | INFO     | Epoch 102/250 - Train Loss: 0.015444, Val Loss: 0.017990[0m
+2026-12-25 21:48:17,204 | INFO     | Epoch 103/250 - Train Loss: 0.015387, Val Loss: 0.017557[0m
+2026-12-25 21:48:17,250 | INFO     | New best model saved with Val Loss: 0.017557
+2026-12-25 21:50:50,277 | INFO     | Epoch 104/250 - Train Loss: 0.015379, Val Loss: 0.017470[0m
+2026-12-25 21:50:50,323 | INFO     | New best model saved with Val Loss: 0.017470
+2026-12-25 21:53:23,334 | INFO     | Epoch 105/250 - Train Loss: 0.015253, Val Loss: 0.017384[0m
+2026-12-25 21:53:23,381 | INFO     | New best model saved with Val Loss: 0.017384
+2026-12-25 21:55:56,392 | INFO     | Epoch 106/250 - Train Loss: 0.015168, Val Loss: 0.017620[0m
+2026-12-25 21:58:29,392 | INFO     | Epoch 107/250 - Train Loss: 0.015086, Val Loss: 0.017410[0m
+2026-12-25 22:01:02,404 | INFO     | Epoch 108/250 - Train Loss: 0.015186, Val Loss: 0.018572[0m
+2026-12-25 22:03:35,397 | INFO     | Epoch 109/250 - Train Loss: 0.014881, Val Loss: 0.017842[0m
+2026-12-25 22:06:08,401 | INFO     | Epoch 110/250 - Train Loss: 0.014881, Val Loss: 0.017417[0m
+2026-12-25 22:08:41,469 | INFO     | Epoch 111/250 - Train Loss: 0.014658, Val Loss: 0.017741[0m
+2026-12-25 22:11:14,467 | INFO     | Epoch 112/250 - Train Loss: 0.014631, Val Loss: 0.016974[0m
+2026-12-25 22:11:14,512 | INFO     | New best model saved with Val Loss: 0.016974
+2026-12-25 22:13:47,520 | INFO     | Epoch 113/250 - Train Loss: 0.014421, Val Loss: 0.016702[0m
+2026-12-25 22:13:47,565 | INFO     | New best model saved with Val Loss: 0.016702
+2026-12-25 22:16:20,581 | INFO     | Epoch 114/250 - Train Loss: 0.014453, Val Loss: 0.016829[0m
+2026-12-25 22:18:53,542 | INFO     | Epoch 115/250 - Train Loss: 0.014467, Val Loss: 0.016873[0m
+2026-12-25 22:21:26,524 | INFO     | Epoch 116/250 - Train Loss: 0.014294, Val Loss: 0.019163[0m
+2026-12-25 22:23:59,427 | INFO     | Epoch 117/250 - Train Loss: 0.014227, Val Loss: 0.016574[0m
+2026-12-25 22:23:59,473 | INFO     | New best model saved with Val Loss: 0.016574
+2026-12-25 22:26:32,212 | INFO     | Epoch 118/250 - Train Loss: 0.014017, Val Loss: 0.016792[0m
+2026-12-25 22:29:04,971 | INFO     | Epoch 119/250 - Train Loss: 0.013889, Val Loss: 0.017098[0m
+2026-12-25 22:31:37,768 | INFO     | Epoch 120/250 - Train Loss: 0.014107, Val Loss: 0.017228[0m
+2026-12-25 22:34:10,653 | INFO     | Epoch 121/250 - Train Loss: 0.013853, Val Loss: 0.017341[0m
+2026-12-25 22:36:43,477 | INFO     | Epoch 122/250 - Train Loss: 0.013874, Val Loss: 0.016650[0m
+2026-12-25 22:39:16,333 | INFO     | Epoch 123/250 - Train Loss: 0.013566, Val Loss: 0.016995[0m
+2026-12-25 22:41:49,236 | INFO     | Epoch 124/250 - Train Loss: 0.013778, Val Loss: 0.016861[0m
+2026-12-25 22:44:22,136 | INFO     | Epoch 125/250 - Train Loss: 0.013366, Val Loss: 0.016946[0m
+2026-12-25 22:46:55,074 | INFO     | Epoch 126/250 - Train Loss: 0.013474, Val Loss: 0.017531[0m
+2026-12-25 22:49:28,024 | INFO     | Epoch 127/250 - Train Loss: 0.013413, Val Loss: 0.016069[0m
+2026-12-25 22:49:28,066 | INFO     | New best model saved with Val Loss: 0.016069
+2026-12-25 22:52:01,020 | INFO     | Epoch 128/250 - Train Loss: 0.013749, Val Loss: 0.016083[0m
+2026-12-25 22:54:33,944 | INFO     | Epoch 129/250 - Train Loss: 0.013316, Val Loss: 0.016367[0m
+2026-12-25 22:57:06,888 | INFO     | Epoch 130/250 - Train Loss: 0.012915, Val Loss: 0.016178[0m
+2026-12-25 22:59:39,943 | INFO     | Epoch 131/250 - Train Loss: 0.012930, Val Loss: 0.016002[0m
+2026-12-25 22:59:39,991 | INFO     | New best model saved with Val Loss: 0.016002
+2026-12-25 23:02:12,938 | INFO     | Epoch 132/250 - Train Loss: 0.013078, Val Loss: 0.017104[0m
+2026-12-25 23:04:45,912 | INFO     | Epoch 133/250 - Train Loss: 0.012917, Val Loss: 0.016326[0m
+2026-12-25 23:07:18,858 | INFO     | Epoch 134/250 - Train Loss: 0.012847, Val Loss: 0.016385[0m
+2026-12-25 23:09:51,811 | INFO     | Epoch 135/250 - Train Loss: 0.012879, Val Loss: 0.016769[0m
+2026-12-25 23:12:24,751 | INFO     | Epoch 136/250 - Train Loss: 0.012737, Val Loss: 0.015732[0m
+2026-12-25 23:12:24,797 | INFO     | New best model saved with Val Loss: 0.015732
+2026-12-25 23:14:57,753 | INFO     | Epoch 137/250 - Train Loss: 0.012656, Val Loss: 0.016779[0m
+2026-12-25 23:17:30,709 | INFO     | Epoch 138/250 - Train Loss: 0.012690, Val Loss: 0.015866[0m
+2026-12-25 23:20:03,667 | INFO     | Epoch 139/250 - Train Loss: 0.012488, Val Loss: 0.015958[0m
+2026-12-25 23:22:36,642 | INFO     | Epoch 140/250 - Train Loss: 0.012734, Val Loss: 0.016945[0m
+2026-12-25 23:25:09,693 | INFO     | Epoch 141/250 - Train Loss: 0.012453, Val Loss: 0.016107[0m
+2026-12-25 23:27:42,641 | INFO     | Epoch 142/250 - Train Loss: 0.012292, Val Loss: 0.016176[0m
+2026-12-25 23:30:15,577 | INFO     | Epoch 143/250 - Train Loss: 0.012451, Val Loss: 0.016256[0m
+2026-12-25 23:32:48,571 | INFO     | Epoch 144/250 - Train Loss: 0.012380, Val Loss: 0.016161[0m
+2026-12-25 23:35:21,502 | INFO     | Epoch 145/250 - Train Loss: 0.012171, Val Loss: 0.016142[0m
+2026-12-25 23:37:54,444 | INFO     | Epoch 146/250 - Train Loss: 0.012257, Val Loss: 0.015807[0m
+2026-12-25 23:40:27,391 | INFO     | Epoch 147/250 - Train Loss: 0.012103, Val Loss: 0.015402[0m
+2026-12-25 23:40:27,436 | INFO     | New best model saved with Val Loss: 0.015402
+2026-12-25 23:43:00,388 | INFO     | Epoch 148/250 - Train Loss: 0.012125, Val Loss: 0.015635[0m
+2026-12-25 23:45:33,317 | INFO     | Epoch 149/250 - Train Loss: 0.011874, Val Loss: 0.015567[0m
+2026-12-25 23:48:06,257 | INFO     | Epoch 150/250 - Train Loss: 0.012002, Val Loss: 0.015896[0m
+2026-12-25 23:50:39,321 | INFO     | Epoch 151/250 - Train Loss: 0.010332, Val Loss: 0.013912[0m
+2026-12-25 23:50:39,366 | INFO     | New best model saved with Val Loss: 0.013912
+2026-12-25 23:53:12,379 | INFO     | Epoch 152/250 - Train Loss: 0.010157, Val Loss: 0.014035[0m
+2026-12-25 23:55:45,348 | INFO     | Epoch 153/250 - Train Loss: 0.010119, Val Loss: 0.014190[0m
+2026-12-25 23:58:18,347 | INFO     | Epoch 154/250 - Train Loss: 0.010114, Val Loss: 0.014012[0m
+2026-12-26 00:00:51,377 | INFO     | Epoch 155/250 - Train Loss: 0.010044, Val Loss: 0.014338[0m
+2026-12-26 00:03:24,421 | INFO     | Epoch 156/250 - Train Loss: 0.010106, Val Loss: 0.014107[0m
+2026-12-26 00:05:57,391 | INFO     | Epoch 157/250 - Train Loss: 0.010037, Val Loss: 0.014257[0m
+2026-12-26 00:08:30,375 | INFO     | Epoch 158/250 - Train Loss: 0.009962, Val Loss: 0.014181[0m
+2026-12-26 00:11:03,349 | INFO     | Epoch 159/250 - Train Loss: 0.009970, Val Loss: 0.014099[0m
+2026-12-26 00:13:36,313 | INFO     | Epoch 160/250 - Train Loss: 0.009944, Val Loss: 0.014128[0m
+2026-12-26 00:16:09,410 | INFO     | Epoch 161/250 - Train Loss: 0.009930, Val Loss: 0.014010[0m
+2026-12-26 00:18:42,384 | INFO     | Epoch 162/250 - Train Loss: 0.009889, Val Loss: 0.014167[0m
+2026-12-26 00:21:15,335 | INFO     | Epoch 163/250 - Train Loss: 0.009805, Val Loss: 0.014037[0m
+2026-12-26 00:23:48,308 | INFO     | Epoch 164/250 - Train Loss: 0.009811, Val Loss: 0.013827[0m
+2026-12-26 00:23:48,354 | INFO     | New best model saved with Val Loss: 0.013827
+2026-12-26 00:26:21,323 | INFO     | Epoch 165/250 - Train Loss: 0.009751, Val Loss: 0.014122[0m
+2026-12-26 00:28:54,295 | INFO     | Epoch 166/250 - Train Loss: 0.009719, Val Loss: 0.013780[0m
+2026-12-26 00:28:54,340 | INFO     | New best model saved with Val Loss: 0.013780
+2026-12-26 00:31:27,315 | INFO     | Epoch 167/250 - Train Loss: 0.009758, Val Loss: 0.013863[0m
+2026-12-26 00:34:00,290 | INFO     | Epoch 168/250 - Train Loss: 0.009682, Val Loss: 0.013861[0m
+2026-12-26 00:36:33,292 | INFO     | Epoch 169/250 - Train Loss: 0.009611, Val Loss: 0.013885[0m
+2026-12-26 00:39:06,240 | INFO     | Epoch 170/250 - Train Loss: 0.009561, Val Loss: 0.013700[0m
+2026-12-26 00:39:06,286 | INFO     | New best model saved with Val Loss: 0.013700
+2026-12-26 00:41:39,345 | INFO     | Epoch 171/250 - Train Loss: 0.009545, Val Loss: 0.013910[0m
+2026-12-26 00:44:12,308 | INFO     | Epoch 172/250 - Train Loss: 0.009529, Val Loss: 0.013666[0m
+2026-12-26 00:44:12,355 | INFO     | New best model saved with Val Loss: 0.013666
+2026-12-26 00:46:45,326 | INFO     | Epoch 173/250 - Train Loss: 0.009441, Val Loss: 0.013635[0m
+2026-12-26 00:46:45,373 | INFO     | New best model saved with Val Loss: 0.013635
+2026-12-26 00:49:18,354 | INFO     | Epoch 174/250 - Train Loss: 0.009435, Val Loss: 0.013591[0m
+2026-12-26 00:49:18,403 | INFO     | New best model saved with Val Loss: 0.013591
+2026-12-26 00:51:51,397 | INFO     | Epoch 175/250 - Train Loss: 0.009441, Val Loss: 0.013766[0m
+2026-12-26 00:54:24,353 | INFO     | Epoch 176/250 - Train Loss: 0.009439, Val Loss: 0.013636[0m
+2026-12-26 00:56:57,324 | INFO     | Epoch 177/250 - Train Loss: 0.009344, Val Loss: 0.013689[0m
+2026-12-26 00:59:30,303 | INFO     | Epoch 178/250 - Train Loss: 0.009407, Val Loss: 0.013842[0m
+2026-12-26 01:02:03,273 | INFO     | Epoch 179/250 - Train Loss: 0.009281, Val Loss: 0.013562[0m
+2026-12-26 01:02:03,322 | INFO     | New best model saved with Val Loss: 0.013562
+2026-12-26 01:04:36,315 | INFO     | Epoch 180/250 - Train Loss: 0.009261, Val Loss: 0.013539[0m
+2026-12-26 01:04:36,365 | INFO     | New best model saved with Val Loss: 0.013539
+2026-12-26 01:07:09,450 | INFO     | Epoch 181/250 - Train Loss: 0.009239, Val Loss: 0.013610[0m
+2026-12-26 01:09:42,407 | INFO     | Epoch 182/250 - Train Loss: 0.009246, Val Loss: 0.013588[0m
+2026-12-26 01:12:15,376 | INFO     | Epoch 183/250 - Train Loss: 0.009207, Val Loss: 0.013694[0m
+2026-12-26 01:14:48,344 | INFO     | Epoch 184/250 - Train Loss: 0.009134, Val Loss: 0.013562[0m
+2026-12-26 01:17:21,299 | INFO     | Epoch 185/250 - Train Loss: 0.009162, Val Loss: 0.013487[0m
+2026-12-26 01:17:21,345 | INFO     | New best model saved with Val Loss: 0.013487
+2026-12-26 01:19:54,313 | INFO     | Epoch 186/250 - Train Loss: 0.009112, Val Loss: 0.013878[0m
+2026-12-26 01:22:27,288 | INFO     | Epoch 187/250 - Train Loss: 0.009092, Val Loss: 0.013256[0m
+2026-12-26 01:22:27,334 | INFO     | New best model saved with Val Loss: 0.013256
+2026-12-26 01:25:00,304 | INFO     | Epoch 188/250 - Train Loss: 0.009025, Val Loss: 0.013623[0m
+2026-12-26 01:27:33,285 | INFO     | Epoch 189/250 - Train Loss: 0.009071, Val Loss: 0.013719[0m
+2026-12-26 01:30:06,240 | INFO     | Epoch 190/250 - Train Loss: 0.009044, Val Loss: 0.013556[0m
+2026-12-26 01:32:39,523 | INFO     | Epoch 191/250 - Train Loss: 0.008892, Val Loss: 0.013705[0m
+2026-12-26 01:35:12,479 | INFO     | Epoch 192/250 - Train Loss: 0.008970, Val Loss: 0.013482[0m
+2026-12-26 01:37:45,475 | INFO     | Epoch 193/250 - Train Loss: 0.008872, Val Loss: 0.013490[0m
+2026-12-26 01:40:18,452 | INFO     | Epoch 194/250 - Train Loss: 0.008923, Val Loss: 0.013402[0m
+2026-12-26 01:42:51,402 | INFO     | Epoch 195/250 - Train Loss: 0.008855, Val Loss: 0.013476[0m
+2026-12-26 01:45:24,360 | INFO     | Epoch 196/250 - Train Loss: 0.008904, Val Loss: 0.013494[0m
+2026-12-26 01:47:57,325 | INFO     | Epoch 197/250 - Train Loss: 0.008830, Val Loss: 0.013487[0m
+2026-12-26 01:50:30,280 | INFO     | Epoch 198/250 - Train Loss: 0.008823, Val Loss: 0.013538[0m
+2026-12-26 01:53:03,258 | INFO     | Epoch 199/250 - Train Loss: 0.008781, Val Loss: 0.013542[0m
+2026-12-26 01:55:36,210 | INFO     | Epoch 200/250 - Train Loss: 0.008774, Val Loss: 0.013426[0m
+2026-12-26 01:58:09,263 | INFO     | Epoch 201/250 - Train Loss: 0.008084, Val Loss: 0.012790[0m
+2026-12-26 01:58:09,309 | INFO     | New best model saved with Val Loss: 0.012790
+2026-12-26 02:00:42,266 | INFO     | Epoch 202/250 - Train Loss: 0.007997, Val Loss: 0.012676[0m
+2026-12-26 02:00:42,312 | INFO     | New best model saved with Val Loss: 0.012676
+2026-12-26 02:03:15,274 | INFO     | Epoch 203/250 - Train Loss: 0.007946, Val Loss: 0.012670[0m
+2026-12-26 02:03:15,319 | INFO     | New best model saved with Val Loss: 0.012670
+2026-12-26 02:05:48,267 | INFO     | Epoch 204/250 - Train Loss: 0.007981, Val Loss: 0.012747[0m
+2026-12-26 02:08:21,213 | INFO     | Epoch 205/250 - Train Loss: 0.007969, Val Loss: 0.012755[0m
+2026-12-26 02:10:54,188 | INFO     | Epoch 206/250 - Train Loss: 0.007962, Val Loss: 0.012699[0m
+2026-12-26 02:13:27,159 | INFO     | Epoch 207/250 - Train Loss: 0.007935, Val Loss: 0.012784[0m
+2026-12-26 02:16:00,118 | INFO     | Epoch 208/250 - Train Loss: 0.007929, Val Loss: 0.012692[0m
+2026-12-26 02:18:33,099 | INFO     | Epoch 209/250 - Train Loss: 0.007884, Val Loss: 0.012796[0m
+2026-12-26 02:21:06,071 | INFO     | Epoch 210/250 - Train Loss: 0.007893, Val Loss: 0.012737[0m
+2026-12-26 02:23:39,122 | INFO     | Epoch 211/250 - Train Loss: 0.007885, Val Loss: 0.012676[0m
+2026-12-26 02:26:12,148 | INFO     | Epoch 212/250 - Train Loss: 0.007873, Val Loss: 0.012734[0m
+2026-12-26 02:28:45,159 | INFO     | Epoch 213/250 - Train Loss: 0.007844, Val Loss: 0.012804[0m
+2026-12-26 02:31:18,042 | INFO     | Epoch 214/250 - Train Loss: 0.007825, Val Loss: 0.012628[0m
+2026-12-26 02:31:18,088 | INFO     | New best model saved with Val Loss: 0.012628
+2026-12-26 02:33:50,959 | INFO     | Epoch 215/250 - Train Loss: 0.007825, Val Loss: 0.012690[0m
+2026-12-26 02:36:23,859 | INFO     | Epoch 216/250 - Train Loss: 0.007804, Val Loss: 0.012769[0m
+2026-12-26 02:38:56,772 | INFO     | Epoch 217/250 - Train Loss: 0.007770, Val Loss: 0.012631[0m
+2026-12-26 02:41:29,689 | INFO     | Epoch 218/250 - Train Loss: 0.007765, Val Loss: 0.012538[0m
+2026-12-26 02:41:29,735 | INFO     | New best model saved with Val Loss: 0.012538
+2026-12-26 02:44:02,669 | INFO     | Epoch 219/250 - Train Loss: 0.007741, Val Loss: 0.012620[0m
+2026-12-26 02:46:35,619 | INFO     | Epoch 220/250 - Train Loss: 0.007747, Val Loss: 0.012723[0m
+2026-12-26 02:49:08,659 | INFO     | Epoch 221/250 - Train Loss: 0.007713, Val Loss: 0.012691[0m
+2026-12-26 02:51:41,623 | INFO     | Epoch 222/250 - Train Loss: 0.007713, Val Loss: 0.012782[0m
+2026-12-26 02:54:14,598 | INFO     | Epoch 223/250 - Train Loss: 0.007693, Val Loss: 0.012538[0m
+2026-12-26 02:54:14,646 | INFO     | New best model saved with Val Loss: 0.012538
+2026-12-26 02:56:47,608 | INFO     | Epoch 224/250 - Train Loss: 0.007701, Val Loss: 0.012683[0m
+2026-12-26 02:59:20,564 | INFO     | Epoch 225/250 - Train Loss: 0.007665, Val Loss: 0.012553[0m
+2026-12-26 03:01:53,495 | INFO     | Epoch 226/250 - Train Loss: 0.007664, Val Loss: 0.012620[0m
+2026-12-26 03:04:26,380 | INFO     | Epoch 227/250 - Train Loss: 0.007626, Val Loss: 0.012735[0m
+2026-12-26 03:06:59,299 | INFO     | Epoch 228/250 - Train Loss: 0.007636, Val Loss: 0.012747[0m
+2026-12-26 03:09:32,233 | INFO     | Epoch 229/250 - Train Loss: 0.007617, Val Loss: 0.012744[0m
+2026-12-26 03:12:05,139 | INFO     | Epoch 230/250 - Train Loss: 0.007595, Val Loss: 0.012715[0m
+2026-12-26 03:14:38,171 | INFO     | Epoch 231/250 - Train Loss: 0.007617, Val Loss: 0.012676[0m
+2026-12-26 03:17:11,115 | INFO     | Epoch 232/250 - Train Loss: 0.007573, Val Loss: 0.012549[0m
+2026-12-26 03:19:44,043 | INFO     | Epoch 233/250 - Train Loss: 0.007577, Val Loss: 0.012612[0m
+2026-12-26 03:22:16,982 | INFO     | Epoch 234/250 - Train Loss: 0.007559, Val Loss: 0.012608[0m
+2026-12-26 03:24:49,922 | INFO     | Epoch 235/250 - Train Loss: 0.007553, Val Loss: 0.012528[0m
+2026-12-26 03:24:49,968 | INFO     | New best model saved with Val Loss: 0.012528
+2026-12-26 03:27:22,910 | INFO     | Epoch 236/250 - Train Loss: 0.007488, Val Loss: 0.012362[0m
+2026-12-26 03:27:22,956 | INFO     | New best model saved with Val Loss: 0.012362
+2026-12-26 03:29:55,898 | INFO     | Epoch 237/250 - Train Loss: 0.007533, Val Loss: 0.012540[0m
+2026-12-26 03:32:28,813 | INFO     | Epoch 238/250 - Train Loss: 0.007487, Val Loss: 0.012403[0m
+2026-12-26 03:35:01,730 | INFO     | Epoch 239/250 - Train Loss: 0.007466, Val Loss: 0.012578[0m
+2026-12-26 03:37:34,682 | INFO     | Epoch 240/250 - Train Loss: 0.007484, Val Loss: 0.012558[0m
+2026-12-26 03:40:07,693 | INFO     | Epoch 241/250 - Train Loss: 0.007466, Val Loss: 0.012475[0m
+2026-12-26 03:42:40,621 | INFO     | Epoch 242/250 - Train Loss: 0.007453, Val Loss: 0.012571[0m
+2026-12-26 03:45:13,568 | INFO     | Epoch 243/250 - Train Loss: 0.007394, Val Loss: 0.012530[0m
+2026-12-26 03:47:46,497 | INFO     | Epoch 244/250 - Train Loss: 0.007435, Val Loss: 0.012384[0m
+2026-12-26 03:50:19,423 | INFO     | Epoch 245/250 - Train Loss: 0.007411, Val Loss: 0.012571[0m
+2026-12-26 03:52:52,363 | INFO     | Epoch 246/250 - Train Loss: 0.007402, Val Loss: 0.012401[0m
+2026-12-26 03:55:25,332 | INFO     | Epoch 247/250 - Train Loss: 0.007387, Val Loss: 0.012569[0m
+2026-12-26 03:57:58,272 | INFO     | Epoch 248/250 - Train Loss: 0.007398, Val Loss: 0.012405[0m
+2026-12-26 04:00:31,230 | INFO     | Epoch 249/250 - Train Loss: 0.007388, Val Loss: 0.012472[0m
+2026-12-26 04:03:04,200 | INFO     | Epoch 250/250 - Train Loss: 0.007331, Val Loss: 0.012387[0m
+2026-12-26 04:03:04,338 | INFO     | Final model saved to experiments_DrivAerML/spressure_N10k_lr1e-3_e250/final_model.pth
+2026-12-26 04:03:04,338 | INFO     | Testing the final model
+2026-12-26 04:03:08,499 | INFO     | *******************[35mL2_erro:[0m
+2026-12-26 04:03:08,499 | INFO     |  0.082346
+2026-12-26 04:03:08,499 | INFO     | *******************[35mmse_loss:[0m
+2026-12-26 04:03:08,499 | INFO     |  0.011722
+2026-12-26 04:03:08,499 | INFO     | *******************[35minference_time:[0m
+2026-12-26 04:03:08,499 | INFO     |  0.002925
+2026-12-26 04:03:08,499 | INFO     | Testing the best model
+2026-12-26 04:03:12,657 | INFO     | *******************[35mL2_erro:[0m
+2026-12-26 04:03:12,657 | INFO     |  0.082223
+2026-12-26 04:03:12,657 | INFO     | *******************[35mmse_loss:[0m
+2026-12-26 04:03:12,657 | INFO     |  0.011667
+2026-12-26 04:03:12,657 | INFO     | *******************[35minference_time:[0m
+2026-12-26 04:03:12,657 | INFO     |  0.003237
