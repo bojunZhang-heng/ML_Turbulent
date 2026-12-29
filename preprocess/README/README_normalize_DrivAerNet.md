@@ -6,8 +6,9 @@
 preprocess/normalize_DrivAerNet.py
 ```
 
-把 DrivAerNet **汽车表面场**（`DrivAerNet/`）与 **CFD 体场**（`DrivAerNet-CFD/`）作为一个数据集，
-重新归一化到**同一套、由汽车表面坐标统计得到的单一 min-max 尺度**。
+把 DrivAerNet **汽车表面场**（`DrivAerNet/`）与 **CFD 体场**（`DrivAerNet-CFD/`）作为同一个数据集，
+重新归一化到**同一套、由汽车表面坐标统计得到的单一 min-max 尺度**。表面场与体场的文件**分开保存**，
+但两套文件共用同一套 min-max。
 
 ## 1. 归一化规则
 
@@ -49,11 +50,11 @@ min-max。同一物理位置上的表面点与体场单元可能被映射到不�
 --volume-dir   DrivAerNet-CFD/ 下的体场目录（字段：x_volume / y_velocity）
 ```
 
-脚本按数字编号匹配表面与体场样本；只存在于一侧的样本会被跳过并给出提示。
+表面与体场样本按各自目录独立处理，但共用由表面坐标统计出的同一套 min-max。
 
 ## 4. 运行
 
-### 本地测试（单样本冒烟）
+### 本地测试（冒烟）
 
 ```bash
 cd ~/ML_Turbulent
@@ -68,8 +69,6 @@ cd ~/ML_Turbulent
 
 ### 远端完整数据
 
-把 `--surface-dir`、`--volume-dir` 指向对应完整目录即可：
-
 ```bash
 python preprocess/normalize_DrivAerNet.py \
   --surface-dir /data/.../DrivAerNet/<variant>_pklFile \
@@ -78,32 +77,55 @@ python preprocess/normalize_DrivAerNet.py \
   --overwrite
 ```
 
-`--limit N` 只处理前 N 个匹配样本；`--overwrite` 允许覆盖输出目录已有文件。
+`--limit N` 只处理各目录前 N 个样本；`--overwrite` 允许覆盖输出目录已有文件。
 
 ## 5. 输出
 
-每个匹配样本生成一个统一 PKL：
+面场与体场写入 `--output-dir` 下的两个**独立子目录**：
+
+```text
+output-dir/
+├── surface/                       # 表面场（coor / normals / pressure 或 wss）
+│   ├── 110.pkl
+│   ├── 111.pkl
+│   └── normalization_scalars.pkl
+└── volume/                        # 体场（x_volume / y_velocity）
+    ├── 109.pkl
+    ├── 110.pkl
+    └── normalization_scalars.pkl
+```
+
+### 表面 PKL（`surface/`）
 
 ```python
 {
     "schema_version": "drivaernet-normalized-v4-surface-scale",
-    "sample_id": 110,
-    "coor":        np.ndarray,   # (Ns, 3) float32，表面坐标（单一 min-max）
-    "x_surface":   np.ndarray,   # coor 的兼容别名
-    "normals":     np.ndarray,   # (Ns, 3) float32，单位法向量（不变）
-    "pressure":    np.ndarray,   # (Ns, 1) float32，表面压力（mean-std，不变）
-    "y_spressure": np.ndarray,   # pressure 的兼容别名
-    "x_volume":    np.ndarray,   # (Nv, 3) float32，体场坐标（同一套 min-max）
-    "y_velocity":  np.ndarray,   # (Nv, 3) float32，体场速度（mean-std，不变）
-    # 其余字段：downsample_indices / volume_downsample_indices / metadata / normalization ...
+    "coor":     np.ndarray,   # (Ns, 3) float32，表面坐标（单一 min-max，[0,1]）
+    "normals":  np.ndarray,   # (Ns, 3) float32，单位法向量（不变）
+    "pressure": np.ndarray,   # (Ns, 1) float32，表面压力（mean-std，不变）
+    # 或 "wss": (Ns, C) float32（WSS 模式）
+    # downsample_indices / downsampling / normalization ...
 }
 ```
 
-`coor[i]`、`normals[i]`、`pressure[i]` 对应同一个表面点；`x_volume[j]`、`y_velocity[j]` 对应同一个体场单元。
+`coor[i]`、`normals[i]`、`pressure[i]` 对应同一个表面点。字段名与旧版 DrivAerNet 面场一致。
+
+### 体场 PKL（`volume/`）
+
+```python
+{
+    "schema_version": "drivaernet-normalized-v4-surface-scale",
+    "x_volume":   np.ndarray,   # (1, Nv, 3) float32，体场坐标（同一套 min-max，可超出 [0,1]）
+    "y_velocity": np.ndarray,   # (1, Nv, 3) float32，体场速度（mean-std，不变）
+    # volume_downsample_indices / downsampling / normalization ...
+}
+```
+
+字段名与旧版 DrivAerNet-CFD 体场一致（首维为显式样本维）。
 
 ## 6. normalization_scalars.pkl
 
-关键字段：
+表面与体场两个子目录各有一份，二者坐标统计完全相同（同一套 min-max）：
 
 ```text
 surface_coords_min / max / range    单一 min-max（表面尺度）
@@ -111,18 +133,17 @@ volume_coords_min / max / range    与 surface_coords_* 完全相同
 coords_min / max / range           兼容别名，与 surface_coords_* 相同
 coordinate_scale_policy            surface_scale_for_surface_and_volume
 volume_coordinates_may_exceed_unit_interval   True
-pressure_mean / pressure_std        或 wss_mean / wss_std（表面物理量）
-y_spressure_mean / y_spressure_std  表面压力（1 维）
-y_velocity_mean / y_velocity_std    体场速度（3 维）
-samples / num_samples
 ```
+
+表面目录额外包含 `pressure_mean / pressure_std`（或 `wss_mean / wss_std`）；
+体场目录额外包含 `y_velocity_mean / y_velocity_std`。
 
 ## 7. 反归一化
 
 ```python
-x_surface_physical = x_surface * surface_coords_range + surface_coords_min
-x_volume_physical  = x_volume  * surface_coords_range + surface_coords_min
-pressure_physical  = pressure  * pressure_std  + pressure_mean
+x_surface_physical = coor       * surface_coords_range + surface_coords_min
+x_volume_physical  = x_volume   * surface_coords_range + surface_coords_min
+pressure_physical  = pressure   * pressure_std  + pressure_mean
 velocity_physical  = y_velocity * y_velocity_std + y_velocity_mean
 ```
 
