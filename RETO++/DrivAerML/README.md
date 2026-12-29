@@ -4,17 +4,19 @@
 # File  : README.md
 # -----------------------------------------------------------------------
 
+# cuda 0 pressure
+1005044 1228-1100 RETO adamw step F T T
+
 # cuda 1 velocity
-972912 Transolver compare with RETO
+1005254 1228-1102 RETO adamw step F T T
 
 # cuda 3 pressure
-971090 1227-1118 RETO adam step F T T
+1005508 1228-1105 RETO++ adamw step F T T
 
 # cuda 4 velocity
-971456 1227-1119 RETO adam step F T T
+1005878 1228-1108 RETO++ adamw step F T T
 
 # cuda 5 pressure
-971675 1227-1120 RETO adamw step F T T
 
 ### DrivAerML pressure 500组
 #### 100k

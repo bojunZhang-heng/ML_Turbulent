@@ -12,7 +12,7 @@ model:
   out_dim: 1
   n_layers: 8
   n_hidden: 256
-  dropout: 0.0
+  dropout: 0.1
   act: gelu
   fun_dim: 0
   time_input: false
@@ -51,7 +51,7 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  data_path: /data/zhangbojun/DrivAerML/drivaerML_N10k_surface_scale/
+  data_path: /data/zhangbojun/DrivAerML/DrivAerML_papaerScale_N10k 
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.8

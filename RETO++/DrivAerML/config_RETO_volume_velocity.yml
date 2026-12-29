@@ -12,7 +12,7 @@ model:
   out_dim: 3
   n_layers: 8
   n_hidden: 256
-  dropout: 0.0
+  dropout: 0.1
   act: gelu
   mlp_ratio: 2
 position_encoding:
@@ -27,7 +27,7 @@ training:
   use_coordinate_scale: true
   coordinate_scale: 1000.0
   # Options: adam_onecycle, adamw_onecycle, adamw_cosine_warmup, adamw_plateau, adamw_step.
-  #training_protocol: adamw_step
+  training_protocol: adamw_step
   weight_decay: 1.0e-4
   #weight_decay: 0.0
   min_learning_rate: 1.0e-6
