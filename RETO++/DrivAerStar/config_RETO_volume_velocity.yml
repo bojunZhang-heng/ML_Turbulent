@@ -12,7 +12,7 @@ model:
   out_dim: 3
   n_layers: 8
   n_hidden: 256
-  dropout: 0.0
+  dropout: 0.1
   act: gelu
   mlp_ratio: 2
 position_encoding:
@@ -24,8 +24,8 @@ checkpoint:
 training:
   amp: false
   coordinate_scale: 1000.0
-  normalize: true
-  use_coordinate_scale: true
+  normalize: false
+  use_coordinate_scale: false
   # 稳态场推荐测试顺序（从优先到补充）：
   # adamw_cosine_warmup -> adam_onecycle -> adamw_step -> adamw_plateau -> adamw_onecycle
   # 只需修改 training_protocol；未被选中协议的专用参数不会参与训练。
@@ -46,7 +46,7 @@ training:
   #    plateau_patience 按验证次数计，eval_freq=1 时建议 10-20，min_learning_rate=1e-6。
   # 5. adamw_onecycle（检验 AdamW 正则化）：
   #    OneCycle 参数与 adam_onecycle 相同；weight_decay 建议搜索 1e-5、1e-4、5e-4。
-  training_protocol: adam_onecycle
+  training_protocol: adamw_step
   num_epochs: 200
   eval_freq: 1
   learning_rate: 0.001
@@ -64,7 +64,7 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  dataset_root: /data/zhangbojun/DrivAerStar
+  dataset_root: /data/zhangbojun/DrivAerStar/Single
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.6
