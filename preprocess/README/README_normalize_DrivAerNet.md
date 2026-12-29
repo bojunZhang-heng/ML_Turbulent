@@ -41,13 +41,20 @@ velocity        体场速度（mean-std，逐分量）
 min-max。同一物理位置上的表面点与体场单元可能被映射到不同的归一化坐标。本脚本把二者统一到
 一套表面尺度 min-max，消除这种不一致。
 
-## 3. 输入
+## 3. 输入与输出
 
-两个目录，各自包含数字编号 PKL 和 `normalization_scalars.pkl`：
+两个输入目录，各自包含数字编号 PKL 和 `normalization_scalars.pkl`：
 
 ```text
 --surface-dir  DrivAerNet/ 下的面场 pklFile 目录（字段：coor / normals / pressure 或 wss）
 --volume-dir   DrivAerNet-CFD/ 下的体场目录（字段：x_volume / y_velocity）
+```
+
+两个输出目录由用户自行指定（面场、体场分别保存）：
+
+```text
+--surface-output-dir  重新归一化后的面场保存目录
+--volume-output-dir   重新归一化后的体场保存目录
 ```
 
 表面与体场样本按各自目录独立处理，但共用由表面坐标统计出的同一套 min-max。
@@ -61,9 +68,10 @@ cd ~/ML_Turbulent
 
 /opt/anaconda3/envs/pgd-no/bin/python \
   preprocess/normalize_DrivAerNet.py \
-  --surface-dir preprocess/DrivAerNet/E_S_WWC_WMpklFile_10ktest \
-  --volume-dir  preprocess/DrivAerNet-CFD/volume_velocity_pklFile_10k \
-  --output-dir  /tmp/drivaernet_surface_scale \
+  --surface-dir         preprocess/DrivAerNet/E_S_WWC_WMpklFile_10ktest \
+  --volume-dir          preprocess/DrivAerNet-CFD/volume_velocity_pklFile_10k \
+  --surface-output-dir  /tmp/drivaernet_surface \
+  --volume-output-dir   /tmp/drivaernet_volume \
   --overwrite
 ```
 
@@ -71,9 +79,10 @@ cd ~/ML_Turbulent
 
 ```bash
 python preprocess/normalize_DrivAerNet.py \
-  --surface-dir /data/.../DrivAerNet/<variant>_pklFile \
-  --volume-dir  /data/.../DrivAerNet-CFD/volume_velocity_pklFile \
-  --output-dir  /data/.../DrivAerNet_surface_scale \
+  --surface-dir         /data/.../DrivAerNet/<variant>_pklFile \
+  --volume-dir          /data/.../DrivAerNet-CFD/volume_velocity_pklFile \
+  --surface-output-dir  /data/.../DrivAerNet_surface_scale \
+  --volume-output-dir   /data/.../DrivAerNet_volume_scale \
   --overwrite
 ```
 
@@ -81,21 +90,21 @@ python preprocess/normalize_DrivAerNet.py \
 
 ## 5. 输出
 
-面场与体场写入 `--output-dir` 下的两个**独立子目录**：
+面场与体场分别写入用户指定的两个目录：
 
 ```text
-output-dir/
-├── surface/                       # 表面场（coor / normals / pressure 或 wss）
+--surface-output-dir/              # 表面场（coor / normals / pressure 或 wss）
 │   ├── 110.pkl
 │   ├── 111.pkl
 │   └── normalization_scalars.pkl
-└── volume/                        # 体场（x_volume / y_velocity）
+
+--volume-output-dir/               # 体场（x_volume / y_velocity）
     ├── 109.pkl
     ├── 110.pkl
     └── normalization_scalars.pkl
 ```
 
-### 表面 PKL（`surface/`）
+### 表面 PKL（`--surface-output-dir` 下）
 
 ```python
 {
@@ -110,7 +119,7 @@ output-dir/
 
 `coor[i]`、`normals[i]`、`pressure[i]` 对应同一个表面点。字段名与旧版 DrivAerNet 面场一致。
 
-### 体场 PKL（`volume/`）
+### 体场 PKL（`--volume-output-dir` 下）
 
 ```python
 {

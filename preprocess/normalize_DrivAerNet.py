@@ -12,11 +12,12 @@ Resulting convention:
     x_surface = (x_surface_physical - surface_min) / surface_range   # in [0, 1]
     x_volume  = (x_volume_physical  - surface_min) / surface_range   # may exceed [0, 1]
 
-The surface and volume samples are written to **separate** output directories
-(``<output-dir>/surface`` and ``<output-dir>/volume``) so the two field families
-stay independent files, while both share the same single surface-scale min-max.
-Physical fields (pressure/wss and velocity) are kept unchanged at the array
-level because they are already mean/std normalized by the source pipelines.
+The surface and volume samples are written to **separate** user-specified output
+directories (``--surface-output-dir`` and ``--volume-output-dir``) so the two
+field families stay independent files, while both share the same single
+surface-scale min-max.  Physical fields (pressure/wss and velocity) are kept
+unchanged at the array level because they are already mean/std normalized by
+the source pipelines.
 """
 
 from __future__ import annotations
@@ -55,13 +56,16 @@ def parse_args() -> argparse.Namespace:
         help="Directory of DrivAerNet-CFD volume pickles and their normalization_scalars.pkl.",
     )
     parser.add_argument(
-        "--output-dir",
+        "--surface-output-dir",
         type=Path,
         required=True,
-        help=(
-            "Root output directory. Surface pickles go to <output-dir>/surface and "
-            "volume pickles go to <output-dir>/volume."
-        ),
+        help="Directory that will receive the re-normalized surface pickles.",
+    )
+    parser.add_argument(
+        "--volume-output-dir",
+        type=Path,
+        required=True,
+        help="Directory that will receive the re-normalized volume pickles.",
     )
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument(
@@ -379,11 +383,16 @@ def main() -> int:
     args = parse_args()
     surface_dir = args.surface_dir.expanduser().resolve()
     volume_dir = args.volume_dir.expanduser().resolve()
-    output_dir = args.output_dir.expanduser().resolve()
+    surface_out_dir = args.surface_output_dir.expanduser().resolve()
+    volume_out_dir = args.volume_output_dir.expanduser().resolve()
     if surface_dir == volume_dir:
         raise ValueError("--surface-dir and --volume-dir must differ")
-    if output_dir in (surface_dir, volume_dir):
-        raise ValueError("--output-dir must differ from the source directories")
+    if surface_out_dir == volume_out_dir:
+        raise ValueError("--surface-output-dir and --volume-output-dir must differ")
+    if surface_out_dir in (surface_dir, volume_dir):
+        raise ValueError("--surface-output-dir must differ from the source directories")
+    if volume_out_dir in (surface_dir, volume_dir):
+        raise ValueError("--volume-output-dir must differ from the source directories")
     if not surface_dir.is_dir():
         raise NotADirectoryError(f"Surface directory not found: {surface_dir}")
     if not volume_dir.is_dir():
@@ -412,9 +421,6 @@ def main() -> int:
         raise FileNotFoundError(f"No numbered pickles found in {surface_dir}")
     if not volume_paths:
         raise FileNotFoundError(f"No numbered pickles found in {volume_dir}")
-
-    surface_out_dir = output_dir / "surface"
-    volume_out_dir = output_dir / "volume"
 
     print("=" * 78)
     print("DrivAerNet surface-scale re-normalization (separate surface/volume)")
