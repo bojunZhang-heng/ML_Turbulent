@@ -74,7 +74,7 @@ training:
   batch_size: 1
   shuffle: true
 data:
-  dataset_root: /data/zhangbojun/DrivAerStar
+  dataset_root: /data/zhangbojun/DrivAerStar/Multi
   selection_mode: random
   selection_seed: 42
   train_ratio: 0.6
