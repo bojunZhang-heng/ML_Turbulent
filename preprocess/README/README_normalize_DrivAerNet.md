@@ -43,29 +43,41 @@ min-max。同一物理位置上的表面点与体场单元可能被映射到不�
 
 ## 3. 输入与输出
 
-两个输入目录，各自包含数字编号 PKL 和 `normalization_scalars.pkl`：
+面场输入目录必需，体场输入目录可选（不提供时自动忽略体场，只做面场重新归一化）：
 
 ```text
---surface-dir  DrivAerNet/ 下的面场 pklFile 目录（字段：coor / normals / pressure 或 wss）
---volume-dir   DrivAerNet-CFD/ 下的体场目录（字段：x_volume / y_velocity）
+--surface-dir  DrivAerNet/ 下的面场 pklFile 目录（字段：coor / normals / pressure 或 wss）  必需
+--volume-dir   DrivAerNet-CFD/ 下的体场目录（字段：x_volume / y_velocity）                  可选
 ```
 
-两个输出目录由用户自行指定（面场、体场分别保存）：
+两个输出目录由用户自行指定：
 
 ```text
---surface-output-dir  重新归一化后的面场保存目录
---volume-output-dir   重新归一化后的体场保存目录
+--surface-output-dir  重新归一化后的面场保存目录                                  必需
+--volume-output-dir   重新归一化后的体场保存目录（提供 --volume-dir 时必需）       可选
 ```
 
 表面与体场样本按各自目录独立处理，但共用由表面坐标统计出的同一套 min-max。
 
 ## 4. 运行
 
-### 本地测试（冒烟）
+### 仅面场（无体场输入）
+
+不传 `--volume-dir` 时，自动跳过体场，只对面场重新归一化：
 
 ```bash
 cd ~/ML_Turbulent
 
+/opt/anaconda3/envs/pgd-no/bin/python \
+  preprocess/normalize_DrivAerNet.py \
+  --surface-dir         preprocess/DrivAerNet/E_S_WWC_WMpklFile_10ktest \
+  --surface-output-dir  /tmp/drivaernet_surface \
+  --overwrite
+```
+
+### 面场 + 体场
+
+```bash
 /opt/anaconda3/envs/pgd-no/bin/python \
   preprocess/normalize_DrivAerNet.py \
   --surface-dir         preprocess/DrivAerNet/E_S_WWC_WMpklFile_10ktest \
@@ -90,7 +102,8 @@ python preprocess/normalize_DrivAerNet.py \
 
 ## 5. 输出
 
-面场与体场分别写入用户指定的两个目录：
+面场始终写入 `--surface-output-dir`；体场仅在提供 `--volume-dir` 时写入
+`--volume-output-dir`：
 
 ```text
 --surface-output-dir/              # 表面场（coor / normals / pressure 或 wss）
@@ -98,7 +111,7 @@ python preprocess/normalize_DrivAerNet.py \
 │   ├── 111.pkl
 │   └── normalization_scalars.pkl
 
---volume-output-dir/               # 体场（x_volume / y_velocity）
+--volume-output-dir/               # 体场（x_volume / y_velocity），仅体场模式
     ├── 109.pkl
     ├── 110.pkl
     └── normalization_scalars.pkl

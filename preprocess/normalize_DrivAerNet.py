@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Re-normalize DrivAerNet surface and CFD volume with one shared surface-scale min-max.
+"""Re-normalize DrivAerNet surface (and optionally CFD volume) with one shared
+surface-scale min-max.
 
 Reads the already-normalized DrivAerNet surface pickles (``coor``/``normals``/
-``pressure`` or ``wss``) and the DrivAerNet-CFD volume pickles
-(``x_volume``/``y_velocity``), recovers their *physical* coordinates, then
+``pressure`` or ``wss``) and, when provided, the DrivAerNet-CFD volume pickles
+(``x_volume``/``y_velocity``).  It recovers their *physical* coordinates, then
 computes **one** dataset-wide min-max from the car-surface coordinates and uses
 that single min-max for **both** coordinate sets.
 
@@ -12,12 +13,12 @@ Resulting convention:
     x_surface = (x_surface_physical - surface_min) / surface_range   # in [0, 1]
     x_volume  = (x_volume_physical  - surface_min) / surface_range   # may exceed [0, 1]
 
-The surface and volume samples are written to **separate** user-specified output
-directories (``--surface-output-dir`` and ``--volume-output-dir``) so the two
-field families stay independent files, while both share the same single
-surface-scale min-max.  Physical fields (pressure/wss and velocity) are kept
-unchanged at the array level because they are already mean/std normalized by
-the source pipelines.
+The volume dataset is optional: if ``--volume-dir`` is omitted, the script
+re-normalizes the surface dataset only.  Surface and volume samples are written
+to **separate** user-specified output directories (``--surface-output-dir`` and
+``--volume-output-dir``) while both share the same single surface-scale min-max.
+Physical fields (pressure/wss and velocity) are kept unchanged at the array
+level because they are already mean/std normalized by the source pipelines.
 """
 
 from __future__ import annotations
@@ -52,8 +53,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--volume-dir",
         type=Path,
-        required=True,
-        help="Directory of DrivAerNet-CFD volume pickles and their normalization_scalars.pkl.",
+        default=None,
+        help=(
+            "Directory of DrivAerNet-CFD volume pickles and their "
+            "normalization_scalars.pkl. Optional: omit it to re-normalize the "
+            "surface dataset only."
+        ),
     )
     parser.add_argument(
         "--surface-output-dir",
@@ -64,8 +69,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--volume-output-dir",
         type=Path,
-        required=True,
-        help="Directory that will receive the re-normalized volume pickles.",
+        default=None,
+        help=(
+            "Directory that will receive the re-normalized volume pickles. "
+            "Required when --volume-dir is provided; ignored otherwise."
+        ),
     )
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument(
@@ -382,36 +390,54 @@ def verify_volume(source: Path, destination: Path) -> None:
 def main() -> int:
     args = parse_args()
     surface_dir = args.surface_dir.expanduser().resolve()
-    volume_dir = args.volume_dir.expanduser().resolve()
+    volume_dir = args.volume_dir.expanduser().resolve() if args.volume_dir is not None else None
     surface_out_dir = args.surface_output_dir.expanduser().resolve()
-    volume_out_dir = args.volume_output_dir.expanduser().resolve()
-    if surface_dir == volume_dir:
-        raise ValueError("--surface-dir and --volume-dir must differ")
-    if surface_out_dir == volume_out_dir:
-        raise ValueError("--surface-output-dir and --volume-output-dir must differ")
-    if surface_out_dir in (surface_dir, volume_dir):
-        raise ValueError("--surface-output-dir must differ from the source directories")
-    if volume_out_dir in (surface_dir, volume_dir):
-        raise ValueError("--volume-output-dir must differ from the source directories")
+    volume_out_dir = (
+        args.volume_output_dir.expanduser().resolve()
+        if args.volume_output_dir is not None
+        else None
+    )
+
+    if volume_dir is None and volume_out_dir is not None:
+        print("[warn] --volume-output-dir is ignored because --volume-dir was not provided")
+        volume_out_dir = None
+    if volume_dir is not None and volume_out_dir is None:
+        raise ValueError("--volume-output-dir is required when --volume-dir is provided")
+
     if not surface_dir.is_dir():
         raise NotADirectoryError(f"Surface directory not found: {surface_dir}")
-    if not volume_dir.is_dir():
+    if surface_dir == volume_dir:
+        raise ValueError("--surface-dir and --volume-dir must differ")
+    if volume_dir is not None and not volume_dir.is_dir():
         raise NotADirectoryError(f"Volume directory not found: {volume_dir}")
+    if surface_out_dir in (surface_dir, volume_dir):
+        raise ValueError("--surface-output-dir must differ from the source directories")
+    if volume_out_dir is not None and volume_out_dir in (surface_dir, volume_dir):
+        raise ValueError("--volume-output-dir must differ from the source directories")
+    if volume_out_dir is not None and surface_out_dir == volume_out_dir:
+        raise ValueError("--surface-output-dir and --volume-output-dir must differ")
 
     surface_scalar_path = surface_dir / SCALARS_FILENAME
-    volume_scalar_path = volume_dir / SCALARS_FILENAME
     if not surface_scalar_path.is_file():
         raise FileNotFoundError(f"Missing {surface_scalar_path}")
-    if not volume_scalar_path.is_file():
-        raise FileNotFoundError(f"Missing {volume_scalar_path}")
 
     surface_scalars = load_pickle(surface_scalar_path)
-    volume_scalars = load_pickle(volume_scalar_path)
-    if not isinstance(surface_scalars, dict) or not isinstance(volume_scalars, dict):
+    if not isinstance(surface_scalars, dict):
         raise TypeError("normalization_scalars.pkl must contain a dictionary")
 
     surface_paths = numbered_pickles(surface_dir)
-    volume_paths = numbered_pickles(volume_dir)
+    volume_paths: list[Path] = []
+    if volume_dir is not None:
+        volume_scalar_path = volume_dir / SCALARS_FILENAME
+        if not volume_scalar_path.is_file():
+            raise FileNotFoundError(f"Missing {volume_scalar_path}")
+        volume_scalars = load_pickle(volume_scalar_path)
+        if not isinstance(volume_scalars, dict):
+            raise TypeError("normalization_scalars.pkl must contain a dictionary")
+        volume_paths = numbered_pickles(volume_dir)
+    else:
+        volume_scalars: dict[str, Any] | None = None
+
     if args.limit is not None:
         if args.limit <= 0:
             raise ValueError("--limit must be positive")
@@ -419,21 +445,23 @@ def main() -> int:
         volume_paths = volume_paths[: args.limit]
     if not surface_paths:
         raise FileNotFoundError(f"No numbered pickles found in {surface_dir}")
-    if not volume_paths:
+    if volume_dir is not None and not volume_paths:
         raise FileNotFoundError(f"No numbered pickles found in {volume_dir}")
 
     print("=" * 78)
     print("DrivAerNet surface-scale re-normalization (separate surface/volume)")
     print(f"Surface directory : {surface_dir}")
-    print(f"Volume directory  : {volume_dir}")
     print(f"Surface output    : {surface_out_dir}")
-    print(f"Volume output     : {volume_out_dir}")
     print(f"Surface samples   : {len(surface_paths)}")
-    print(f"Volume samples    : {len(volume_paths)}")
+    if volume_dir is not None:
+        print(f"Volume directory  : {volume_dir}")
+        print(f"Volume output     : {volume_out_dir}")
+        print(f"Volume samples    : {len(volume_paths)}")
+    else:
+        print("Volume directory  : (none, surface-only mode)")
     print("=" * 78)
 
     surface_transform = resolve_coord_transform(surface_scalars, "surface")
-    volume_transform = resolve_coord_transform(volume_scalars, "volume")
 
     # The single min-max is derived from the car surface only.
     surface_min, surface_max = collect_surface_minmax(surface_paths, surface_transform)
@@ -446,9 +474,10 @@ def main() -> int:
     prepare_output_dir(
         surface_out_dir, args.overwrite, [path.name for path in surface_paths]
     )
-    prepare_output_dir(
-        volume_out_dir, args.overwrite, [path.name for path in volume_paths]
-    )
+    if volume_dir is not None:
+        prepare_output_dir(
+            volume_out_dir, args.overwrite, [path.name for path in volume_paths]
+        )
 
     surface_field: str | None = None
     surface_records: list[dict[str, Any]] = []
@@ -474,27 +503,29 @@ def main() -> int:
             f"{time.monotonic() - started:.2f}s"
         )
 
-    volume_records: list[dict[str, Any]] = []
-    for position, source in enumerate(volume_paths, start=1):
-        started = time.monotonic()
-        destination = volume_out_dir / source.name
-        renormalize_volume_sample(
-            source, destination, volume_transform, surface_min, surface_range
-        )
-        verify_volume(source, destination)
-        sample = load_pickle(destination)
-        points = int(np.asarray(sample[VOLUME_COORD_FIELD]).reshape(-1, 3).shape[0])
-        volume_records.append(
-            {
-                "sample_id": int(source.stem),
-                "volume_points": points,
-                "source_pkl": str(source),
-            }
-        )
-        print(
-            f"[volume  {position:>4}/{len(volume_paths)}] {source.name} "
-            f"points={points} {time.monotonic() - started:.2f}s"
-        )
+    if volume_dir is not None:
+        volume_transform = resolve_coord_transform(volume_scalars, "volume")
+        volume_records: list[dict[str, Any]] = []
+        for position, source in enumerate(volume_paths, start=1):
+            started = time.monotonic()
+            destination = volume_out_dir / source.name
+            renormalize_volume_sample(
+                source, destination, volume_transform, surface_min, surface_range
+            )
+            verify_volume(source, destination)
+            sample = load_pickle(destination)
+            points = int(np.asarray(sample[VOLUME_COORD_FIELD]).reshape(-1, 3).shape[0])
+            volume_records.append(
+                {
+                    "sample_id": int(source.stem),
+                    "volume_points": points,
+                    "source_pkl": str(source),
+                }
+            )
+            print(
+                f"[volume  {position:>4}/{len(volume_paths)}] {source.name} "
+                f"points={points} {time.monotonic() - started:.2f}s"
+            )
 
     surface_scalars_out = build_surface_scalars(
         surface_scalars,
@@ -507,20 +538,21 @@ def main() -> int:
     surface_scalars_out["source_dir"] = str(surface_dir)
     surface_scalars_out["output_dir"] = str(surface_out_dir)
     atomic_pickle_dump(surface_scalars_out, surface_out_dir / SCALARS_FILENAME)
-
-    volume_scalars_out = build_volume_scalars(
-        volume_scalars,
-        surface_min,
-        surface_max,
-        surface_range,
-        volume_records,
-    )
-    volume_scalars_out["source_dir"] = str(volume_dir)
-    volume_scalars_out["output_dir"] = str(volume_out_dir)
-    atomic_pickle_dump(volume_scalars_out, volume_out_dir / SCALARS_FILENAME)
-
     print(f"Wrote surface scalars: {surface_out_dir / SCALARS_FILENAME}")
-    print(f"Wrote volume scalars : {volume_out_dir / SCALARS_FILENAME}")
+
+    if volume_dir is not None:
+        volume_scalars_out = build_volume_scalars(
+            volume_scalars,
+            surface_min,
+            surface_max,
+            surface_range,
+            volume_records,
+        )
+        volume_scalars_out["source_dir"] = str(volume_dir)
+        volume_scalars_out["output_dir"] = str(volume_out_dir)
+        atomic_pickle_dump(volume_scalars_out, volume_out_dir / SCALARS_FILENAME)
+        print(f"Wrote volume scalars : {volume_out_dir / SCALARS_FILENAME}")
+
     print("Done. Source pickles were not modified.")
     return 0
 
