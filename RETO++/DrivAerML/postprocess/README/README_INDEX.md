@@ -41,6 +41,8 @@ evaluate_models.py
 | `plots/efficiency_bubble.py` | `README_plots_efficiency_bubble.md` | 时间、显存、参数量气泡图 |
 | `plots/coefficient_plots.py` | `README_plots_coefficient_plots.md` | 气动系数散点图和排序曲线 |
 | `plots/attention_maps.py` | `README_plots_attention_maps.md` | 外部 attention/cluster/slice NPZ 可视化 |
+| `plots/slice_matrix.py` | `../README_SLICE_MATRIX.md` | Transolver Slice Matrix A 网格出图函数 |
+| `plots/plot_slice_matrix.py` | `../README_SLICE_MATRIX.md` | 提取 Transolver slice_weights 并出图的主脚本 |
 | `plots/scaling_curves.py` | `README_plots_scaling_curves.md` | 点数与时间/显存扩展曲线 |
 | `plots/ablation_plots.py` | `README_plots_ablation_plots.md` | cluster/slice/layer 消融曲线 |
 
