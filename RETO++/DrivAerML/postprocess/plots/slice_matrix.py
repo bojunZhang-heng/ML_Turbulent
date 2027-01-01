@@ -21,7 +21,7 @@ AZIMUTH = 125                       # 方位角
 OUTPUT_DPI = 300                    # 输出分辨率
 PANEL_INCHES = 1.1                  # 每个切片小图的尺寸（英寸）
 COL_GAP = 0.02                      # 列间距（wspace；占子图宽度的比例）
-ROW_GAP = -0.84                      # 行间距（hspace；占子图高度的比例；负值=行更近，越小越紧）
+ROW_GAP = -0.8                      # 行间距（hspace；占子图高度的比例；负值=行更近，越小越紧）
 COLORBAR_WIDTH = 0.025              # 共享 colorbar 宽度（占图比例；调大=更粗）
 COLORBAR_TICKS = 5                  # colorbar 刻度数量
 SHOW_INDEX = False                  # 是否在每幅小图右上角显示切片编号
