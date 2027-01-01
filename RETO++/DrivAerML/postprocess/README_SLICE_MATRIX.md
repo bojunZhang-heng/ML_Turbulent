@@ -75,7 +75,7 @@ python ./plots/plot_slice_matrix.py \
 | `ROW_GAP` | `-0.8` | 行间距（`hspace`，占子图高度的比例）；**负值让行更近**，越小行越紧（原 `0.02` 行间空白很大） |
 | `COLORBAR_WIDTH` | `0.025` | 共享 colorbar 宽度（占图比例）；**调大 = 更粗**（原 `0.012`） |
 | `COLORBAR_TICKS` | `5` | colorbar 刻度数量 |
-| `CMAP` | `coolwarm` | 颜色映射（低=蓝，高=红） |
+| `CMAP` | `coolwarm` | 颜色映射（低=蓝，高=红）；文件顶部已用注释列出 `viridis` / `cividis` / `plasma` / `YlOrRd` / `Reds` / `Blues` / `turbo` 等备选，改用只需替换这一行 |
 | `POINT_SIZE` | `1.0` | 散点大小 |
 | `ELEVATION` / `AZIMUTH` | `18` / `125` | 3D 视角 |
 | `OUTPUT_DPI` | `300` | 输出分辨率 |
