@@ -20,7 +20,7 @@ cd "$(dirname "$0")" || exit 1
 # 启动出图（后台）
 nohup python ./plots/plot_cluster_matrix.py \
   --config ../config_CANO_surface_pressure.yml \
-  --checkpoint ../experiment_DrivAerML_CANO_surface_pressure/best_model_CANO_surface_pressure_adamw_step_XXXXXXXX_XXXX_relative_error.pth \
+  --checkpoint ../experiment_DrivAerML_CANO_surface_pressure/best_model_CANO_surface_pressure_adamw_step_20270101_1003_relative_error.pth \
   --data-path /data/zhangbojun/DrivAerML/DrivAerML_papaerScale_N10k \
   --device cuda \
   --block -1 \
