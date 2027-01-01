@@ -43,6 +43,8 @@ evaluate_models.py
 | `plots/attention_maps.py` | `README_plots_attention_maps.md` | 外部 attention/cluster/slice NPZ 可视化 |
 | `plots/slice_matrix.py` | `../README_SLICE_MATRIX.md` | Transolver Slice Matrix A 网格出图函数 |
 | `plots/plot_slice_matrix.py` | `../README_SLICE_MATRIX.md` | 提取 Transolver slice_weights 并出图的主脚本 |
+| `plots/cluster_matrix.py` | `../README_CLUSTER_MATRIX.md` | CANO Clustering Matrix C 网格出图函数 |
+| `plots/plot_cluster_matrix.py` | `../README_CLUSTER_MATRIX.md` | 提取 CANO cluster_assignment 并出图的主脚本 |
 | `plots/scaling_curves.py` | `README_plots_scaling_curves.md` | 点数与时间/显存扩展曲线 |
 | `plots/ablation_plots.py` | `README_plots_ablation_plots.md` | cluster/slice/layer 消融曲线 |
 
