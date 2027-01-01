@@ -53,34 +53,34 @@ data:
   test_ratio: 0.1
   vehicle_datasets:
     E_S_WWC_WM:
-      path: E_S_WWC_WMpklFile_10k
+      path: E_S_WWC_WM_pklFile_10k
       count: 600
       enabled: true
     E_S_WW_WM:
-      path: E_S_WW_WMpklFile_10k
+      path: E_S_WW_WM_pklFile_10k
       count: 600
       enabled: true
     F_S_WWC_WM:
-      path: F_S_WWC_WMpklFile_10k
+      path: F_S_WWC_WM_pklFile_10k
       count: 600
       enabled: true
     F_S_WWS_WM:
-      path: F_S_WWS_WMpklFile_10k
+      path: F_S_WWS_WM_pklFile_10k
       count: 600
       enabled: true
     N_S_WWS_WM:
-      path: N_S_WWS_WMpklFile_10k
+      path: N_S_WWS_WM_pklFile_10k
       count: 300
       enabled: true
     N_S_WWC_WM:
-      path: N_S_WWC_WMpklFile_10k
+      path: N_S_WWC_WM_pklFile_10k
       count: 300
       enabled: true
     N_S_WW_WM:
-      path: N_S_WW_WMpklFile_10k
+      path: N_S_WW_WM_pklFile_10k
       count: 600
       enabled: true
     F_D_WM_WW:
-      path: F_D_WM_WWpklFile_10k
+      path: F_D_WM_WW_pklFile_10k
       count: 600
       enabled: true
