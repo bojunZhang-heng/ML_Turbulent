@@ -32,10 +32,9 @@ SEGMENTED_MODELS = {
     "transolver_seg_v2", "SegLinearNO", "SegLinearNO_v2",
 }
 RAW_COORD_MODELS = {
-    "RopeLinearNO_v2", "RopeLinearNO_v3", "RETO_plus",
-    "RETO_plus_v2", "CANO_GatedRope",
+    "RETO_plus", "RETO_plus_v2",
 }
-SERIALIZED_MODELS = {"LinearNO_se", "SATO", "Transolver_seg_ser"}
+SERIALIZED_MODELS = {"SATO", "Transolver_seg_ser"}
 DEFAULT_COORDINATE_SCALE = 1000.0
 
 
@@ -160,8 +159,7 @@ def _serialization_indices(coords, device):
 
 
 def forward_model(
-    model_name, model, coorf, raw_coords, seg_matrix, cfg,
-    serialization_coords=None,
+    model_name, model, coorf, raw_coords, serialization_coords, seg_matrix, cfg
 ):
     mode = str(cfg.get("forward_mode", "auto")).lower()
     if mode == "auto":
@@ -180,10 +178,9 @@ def forward_model(
     elif mode == "segmented":
         output = model((coorf, seg_matrix))
     elif mode == "serialized":
-        ordering_coords = raw_coords
-        if model_name != "LinearNO_se" and serialization_coords is not None:
-            ordering_coords = serialization_coords
-        order, inverse = _serialization_indices(ordering_coords, coorf.device)
+        order, inverse = _serialization_indices(
+            serialization_coords[..., :3], coorf.device
+        )
         if model_name == "Transolver_seg_ser":
             output = model(coorf, seg_matrix, order, inverse)
         else:
@@ -325,16 +322,16 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
     normalized_count = total_points = 0
     warmed_up = False
 
-    def invoke(coorf, raw_coords, seg_matrix, serialization_coords):
+    def invoke(coorf, raw_coords, serialization_coords, seg_matrix):
         with autocast(device_type=device.type, dtype=amp_dtype, enabled=amp_enabled):
             return forward_model(
                 model_name,
                 model,
                 coorf,
                 raw_coords,
+                serialization_coords,
                 seg_matrix,
                 cfg,
-                serialization_coords=serialization_coords,
             )
 
     prediction_dir = Path(args.output_dir) / "predictions"
@@ -344,8 +341,7 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
                 batch, scalars, task
             )
             expected_space_dim = int(cfg.get("space_dim", coorf.shape[-1]))
-            coorf = coorf[..., :expected_space_dim].to(device)
-            serialization_coords = coorf
+            serialization_coords = coorf[..., :expected_space_dim].to(device)
             raw_coords_device = raw_coords.to(device)
             model_coords = (
                 serialization_coords
@@ -360,14 +356,14 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
                 seg_matrix = seg_matrix.to(device)
             if not warmed_up:
                 _ = invoke(
-                    coorf, raw_coords_device, seg_matrix, serialization_coords
+                    coorf, raw_coords_device, serialization_coords, seg_matrix
                 )
                 synchronize(device)
                 warmed_up = True
             synchronize(device)
             start = time.perf_counter()
             output = invoke(
-                coorf, raw_coords_device, seg_matrix, serialization_coords
+                coorf, raw_coords_device, serialization_coords, seg_matrix
             )
             synchronize(device)
             elapsed += time.perf_counter() - start

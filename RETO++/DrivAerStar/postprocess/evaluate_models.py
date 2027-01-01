@@ -173,6 +173,7 @@ def _validate_comparison(summaries):
 
 
 def _final_test_metrics(summaries):
+    """Collect the two headline metrics for every compared model."""
     metrics = {}
     for label, summary in summaries.items():
         case_metrics = summary["physical_metrics"]["case_equal_weighted"]

@@ -31,14 +31,10 @@ SEGMENTED_MODELS = {
     "Transolver_seg", "Transolver_seg_v2", "transolver_seg",
     "transolver_seg_v2", "SegLinearNO", "SegLinearNO_v2",
 }
-# ShapeNet training calls every non-segmented model as ``model(model_input)``.
-# In particular, RETO_plus/v2 therefore derive their positional coordinates
-# from the normalized input. Passing reconstructed physical coordinates here
-# would change the learned function at evaluation time. A future experiment
-# that is also trained with explicit raw coordinates can still opt in through
-# ``postprocess.forward_mode: raw_coords`` in its YAML.
-RAW_COORD_MODELS = set()
-SERIALIZED_MODELS = {"LinearNO_se", "SATO", "Transolver_seg_ser"}
+RAW_COORD_MODELS = {
+    "RETO_plus", "RETO_plus_v2",
+}
+SERIALIZED_MODELS = {"SATO", "Transolver_seg_ser"}
 DEFAULT_COORDINATE_SCALE = 1000.0
 
 
@@ -162,7 +158,9 @@ def _serialization_indices(coords, device):
     return pos_to_order_inverse_index(coords, device, tensor=True)
 
 
-def forward_model(model_name, model, coorf, raw_coords, seg_matrix, cfg):
+def forward_model(
+    model_name, model, coorf, raw_coords, serialization_coords, seg_matrix, cfg
+):
     mode = str(cfg.get("forward_mode", "auto")).lower()
     if mode == "auto":
         if model_name in SEGMENTED_MODELS:
@@ -180,8 +178,9 @@ def forward_model(model_name, model, coorf, raw_coords, seg_matrix, cfg):
     elif mode == "segmented":
         output = model((coorf, seg_matrix))
     elif mode == "serialized":
-        serialization_coords = coorf[..., :3] if model_name == "SATO" else raw_coords
-        order, inverse = _serialization_indices(serialization_coords, coorf.device)
+        order, inverse = _serialization_indices(
+            serialization_coords[..., :3], coorf.device
+        )
         if model_name == "Transolver_seg_ser":
             output = model(coorf, seg_matrix, order, inverse)
         else:
@@ -248,8 +247,8 @@ def _print_run_setup(label, model_name, task, config_path, checkpoint, device,
     print(f"amp_enabled         : {amp_enabled}", flush=True)
     print(f"normalize           : {normalize}", flush=True)
     print(f"use_coordinate_scale: {use_coordinate_scale}", flush=True)
-    print(f"coordinate_scale    : {coordinate_scale:g}", flush=True)
     print(f"parameter_count     : {parameter_count}", flush=True)
+    print(f"coordinate_scale    : {coordinate_scale:g}", flush=True)
     print(f"test_case_count     : {len(test_ids)}", flush=True)
     print(f"test_case_ids       : {test_ids}", flush=True)
 
@@ -323,9 +322,17 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
     normalized_count = total_points = 0
     warmed_up = False
 
-    def invoke(coorf, raw_coords, seg_matrix):
+    def invoke(coorf, raw_coords, serialization_coords, seg_matrix):
         with autocast(device_type=device.type, dtype=amp_dtype, enabled=amp_enabled):
-            return forward_model(model_name, model, coorf, raw_coords, seg_matrix, cfg)
+            return forward_model(
+                model_name,
+                model,
+                coorf,
+                raw_coords,
+                serialization_coords,
+                seg_matrix,
+                cfg,
+            )
 
     prediction_dir = Path(args.output_dir) / "predictions"
     with torch.inference_mode():
@@ -334,10 +341,12 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
                 batch, scalars, task
             )
             expected_space_dim = int(cfg.get("space_dim", coorf.shape[-1]))
-            coorf = coorf[..., :expected_space_dim].to(device)
+            serialization_coords = coorf[..., :expected_space_dim].to(device)
             raw_coords_device = raw_coords.to(device)
             model_coords = (
-                coorf if normalize else raw_coords_device[..., :expected_space_dim]
+                serialization_coords
+                if normalize
+                else raw_coords_device[..., :expected_space_dim]
             )
             if use_coordinate_scale:
                 model_coords = model_coords * coordinate_scale
@@ -346,12 +355,16 @@ def evaluate_run(label, config_path, checkpoint, raw_cfg, cfg, args):
             if model_name in SEGMENTED_MODELS:
                 seg_matrix = seg_matrix.to(device)
             if not warmed_up:
-                _ = invoke(coorf, raw_coords_device, seg_matrix)
+                _ = invoke(
+                    coorf, raw_coords_device, serialization_coords, seg_matrix
+                )
                 synchronize(device)
                 warmed_up = True
             synchronize(device)
             start = time.perf_counter()
-            output = invoke(coorf, raw_coords_device, seg_matrix)
+            output = invoke(
+                coorf, raw_coords_device, serialization_coords, seg_matrix
+            )
             synchronize(device)
             elapsed += time.perf_counter() - start
 

@@ -20,14 +20,11 @@ SEGMENTED_MODELS = {
     "SegLinearNO",
     "SegLinearNO_v2",
 }
-LINEAR_MODELS = {"LinearNO", "RopeLinearNO", "CANO", "RETO"}
-LINEAR_MODEL_SE = {"LinearNO_se", "SATO"}
+LINEAR_MODELS = {"LinearNO", "CANO", "RETO"}
+LINEAR_MODEL_SE = set()  # SATO 已放弃
 RAW_COORD_ROPE_MODELS = {
-    "RopeLinearNO_v2",
-    "RopeLinearNO_v3",
     "RETO_plus",
     "RETO_plus_v2",
-    "CANO_GatedRope",
 }
 SEGMENTED_SER = {"Transolver_seg_ser"}
 SERIALIZED_MODELS = LINEAR_MODEL_SE | SEGMENTED_SER
@@ -52,10 +49,19 @@ def resolve_model_coords(
 ):
     """Pick and optionally rescale the XYZ tensor fed to the model.
 
-    normalize=True -> use the normalized ``coorf`` (dataset stores [0,1]).
-    normalize=False -> use ``raw_coords`` (denormalized physical XYZ).
+    Args:
+        coorf: Normalized XYZ (the dataset stores coordinates in [0, 1]).
+        raw_coords: Denormalized (raw physical) XYZ reconstructed from the
+            normalization scalars.
+        normalize: When True, use the normalized ``coorf`` (default). When
+            False, use ``raw_coords`` so the model trains on the original
+            physical coordinate scale.
+        use_coordinate_scale: When True, multiply by ``coordinate_scale``
+            (e.g. 1000) to reproduce the paper's [0, 1000] scale. When False,
+            leave the coordinates unscaled.
 
-    use_coordinate_scale=True -> multiply by ``coordinate_scale`` (e.g. 1000).
+    Returns:
+        The coordinate tensor for the model input.
     """
     coords = coorf if normalize else raw_coords
     if use_coordinate_scale:
@@ -167,7 +173,7 @@ def build_training_protocol(model, args, train_loader, num_epochs):
 
 
 def checkpoint_paths(save_path):
-    """Return the two checkpoint files maintained for every model."""
+    """Return the val-loss and relative-L2 checkpoint paths."""
     base_path = Path(save_path)
     return {
         "val_loss": base_path.with_name(
@@ -180,20 +186,17 @@ def checkpoint_paths(save_path):
 
 
 def serialization_coordinates(model_name, normalized_coords, raw_coords):
-    """Select coordinates for serialization without changing other models.
+    """Return unscaled [0, 1] coordinates used only for spatial ordering.
 
-    LinearNO_se uses physical coordinates, matching the original SATO workflow
-    where ordering is computed before input normalization. Existing serialized
-    models retain their previous normalized-coordinate behavior.
+    The model input may be enlarged by ``coordinate_scale``, while SATO's
+    integer serialization grid must remain in the normalized coordinate domain.
+    Physical ``raw_coords`` are reserved for relative-position model branches.
     """
-    if model_name == "LinearNO_se":
-        return raw_coords
     return normalized_coords
 
 
-def batch_relative_error(
-    outputs, targets, sim_ids, normalization_scalars, predicted_feature_name
-):
+def batch_relative_error(outputs, targets, sim_ids, normalization_scalars,
+                         predicted_feature_name):
     """Compute physical-scale error with the correct scalars for each vehicle."""
     outputs_np = outputs.detach().float().cpu().numpy()
     targets_np = targets.detach().cpu().numpy()
@@ -204,10 +207,7 @@ def batch_relative_error(
     )
     if by_vehicle is None:
         return compute_relative_error(
-            outputs_np,
-            targets_np,
-            normalization_scalars,
-            predicted_feature_name,
+            outputs_np, targets_np, normalization_scalars, predicted_feature_name
         )
     errors = []
     for batch_index, composite_id in enumerate(sim_ids):
@@ -230,7 +230,7 @@ def batch_relative_error(
 def batch_physical_fields(
     outputs, targets, sim_ids, normalization_scalars, predicted_feature_name
 ):
-    """Yield per-sample prediction/target arrays restored to physical units."""
+    """Yield predictions and targets restored with each sample's scalars."""
     outputs_np = outputs.detach().float().cpu().numpy()
     targets_np = targets.detach().float().cpu().numpy()
     by_vehicle = (
@@ -258,7 +258,7 @@ def batch_physical_fields(
 
 
 def r2_from_sufficient_statistics(count, target_sum, target_sum_sq, error_sum_sq):
-    """Compute R² without retaining every point prediction in memory."""
+    """Compute component R2 without retaining all point predictions."""
     target_sum = np.asarray(target_sum, dtype=np.float64)
     target_sum_sq = np.asarray(target_sum_sq, dtype=np.float64)
     error_sum_sq = np.asarray(error_sum_sq, dtype=np.float64)
@@ -267,6 +267,7 @@ def r2_from_sufficient_statistics(count, target_sum, target_sum_sq, error_sum_sq
     valid = total_sum_sq > np.finfo(np.float64).eps
     r2[valid] = 1.0 - error_sum_sq[valid] / total_sum_sq[valid]
     return r2
+
 
 def forward_model(model_name, model, coorf, raw_coords, seg_matrix, order, inverse):
     if model_name == "Transolver":
@@ -289,8 +290,9 @@ def configure_amp(device, amp_enabled=False):
 
     ``amp_enabled`` is the master switch, driven by the yml ``training.amp``
     option through ``main.py``. It defaults to ``False`` so training runs in
-    plain float32. When enabled on CUDA, bfloat16 is preferred and falls back
-    to float16 with ``GradScaler``.
+    plain float32, matching the RETO reference (RETO casts every tensor to
+    ``torch.float32`` and uses no AMP). When enabled on CUDA, bfloat16 is
+    preferred and falls back to float16 with ``GradScaler``.
     """
     amp_enabled = bool(amp_enabled) and device.type == "cuda"
     if not amp_enabled:
@@ -435,7 +437,7 @@ def train(model_name, model, train_loader, val_loader,
     if amp_enabled:
         print(f"AMP enabled with dtype={amp_dtype}")
     else:
-        print("AMP disabled (float32)")
+        print("AMP disabled (float32, matching the RETO reference)")
 
     model = model.float().to(device)
     criterion = nn.MSELoss()
@@ -444,8 +446,6 @@ def train(model_name, model, train_loader, val_loader,
         model, args, train_loader, num_epochs
     )
     coordinate_scale = float(args.coordinate_scale)
-    normalize = getattr(args, "normalize", True)
-    use_coordinate_scale = getattr(args, "use_coordinate_scale", True)
 
     model_paths = checkpoint_paths(save_path)
     for model_path in model_paths.values():
@@ -510,8 +510,8 @@ def train(model_name, model, train_loader, val_loader,
             serialization_coords = coorf
             coorf = resolve_model_coords(
                 coorf, raw_coords,
-                normalize=normalize,
-                use_coordinate_scale=use_coordinate_scale,
+                normalize=getattr(args, "normalize", True),
+                use_coordinate_scale=getattr(args, "use_coordinate_scale", True),
                 coordinate_scale=coordinate_scale,
             )
             order = inverse = None
@@ -585,8 +585,8 @@ def train(model_name, model, train_loader, val_loader,
                     serialization_coords = coorf
                     coorf = resolve_model_coords(
                         coorf, raw_coords,
-                        normalize=normalize,
-                        use_coordinate_scale=use_coordinate_scale,
+                        normalize=getattr(args, "normalize", True),
+                        use_coordinate_scale=getattr(args, "use_coordinate_scale", True),
                         coordinate_scale=coordinate_scale,
                     )
                     order = inverse = None
@@ -614,10 +614,7 @@ def train(model_name, model, train_loader, val_loader,
 
                     # Compute relative error
                     relative_error = batch_relative_error(
-                        outputs,
-                        target,
-                        sim_ids,
-                        normalization_scalars,
+                        outputs, target, sim_ids, normalization_scalars,
                         predicted_feature_name,
                     )
                     val_relative_error += relative_error
@@ -673,8 +670,8 @@ def train(model_name, model, train_loader, val_loader,
 
 def test(model_name, model, test_loader, normalization_scalars,
          model_path="models/best_model.pth", predicted_feature_name="pressure",
-         coordinate_scale=1000.0, normalize=True, use_coordinate_scale=True,
-         amp_enabled=False):
+         coordinate_scale=1000.0, amp_enabled=False, normalize=True,
+         use_coordinate_scale=True):
     """
     Test the trained model on test data.
 
@@ -763,10 +760,7 @@ def test(model_name, model, test_loader, normalization_scalars,
 
             # Compute field-level relative error
             relative_error = batch_relative_error(
-                outputs,
-                target,
-                sim_ids,
-                normalization_scalars,
+                outputs, target, sim_ids, normalization_scalars,
                 predicted_feature_name,
             )
             test_relative_error += relative_error
@@ -828,6 +822,7 @@ def test(model_name, model, test_loader, normalization_scalars,
     print(f"  Test Relative L2 Error: {test_relative_error:.6f}")
     print(f"  Test R2: {test_r2:.6f}")
 
+    # Report per-component errors for vector targets such as velocity and WSS.
     if all_predictions:
         component_errors = []
         for sim_id in all_predictions:
@@ -836,28 +831,18 @@ def test(model_name, model, test_loader, normalization_scalars,
                 scalars = scalars["by_vehicle"][sim_id[0]]
             component_errors.append(
                 compute_component_relative_errors(
-                    all_predictions[sim_id].numpy(),
-                    all_targets[sim_id].numpy(),
-                    scalars,
-                    predicted_feature_name,
+                    all_predictions[sim_id].numpy(), all_targets[sim_id].numpy(),
+                    scalars, predicted_feature_name,
                 )
             )
         component_errors = np.mean(component_errors, axis=0)
         results["test_component_relative_errors"] = component_errors
-        names = ["u", "v", "w"] if len(component_errors) == 3 else ["scalar"]
-        print(
-            "  Component Relative Errors: "
-            + ", ".join(
-                f"{name}={value:.6f}"
-                for name, value in zip(names, component_errors)
-            )
-        )
-        print(
-            "  Component R2: "
-            + ", ".join(
-                f"{name}={value:.6f}"
-                for name, value in zip(names, component_r2)
-            )
-        )
+        names = ["x", "y", "z"] if len(component_errors) == 3 else ["scalar"]
+        print("  Component Relative Errors: " + ", ".join(
+            f"{name}={value:.6f}" for name, value in zip(names, component_errors)
+        ))
+        print("  Component R2: " + ", ".join(
+            f"{name}={value:.6f}" for name, value in zip(names, component_r2)
+        ))
 
     return results

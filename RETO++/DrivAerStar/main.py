@@ -10,7 +10,6 @@ from models.CANO import LinearAttentionNeuralOperator as CANO
 from models.RETO_plus import Model as RETO_plus
 from models.RETO_plus_v2 import Model as RETO_plus_v2
 from models.RETO import Model as RETO
-from models.SATO import Model as SATO
 from datetime import datetime
 
 # from models.mlp import MLP as MLP_Model
@@ -166,7 +165,7 @@ def main():
     Main function to run training and testing.
     """
     print("🚀 Starting VTK Data Processing Pipeline")
-    supported_models = {"CANO", "LinearNO", "Transolver", "RETO", "RETO_plus", "RETO_plus_v2", "SATO"}
+    supported_models = {"CANO", "LinearNO", "Transolver", "RETO", "RETO_plus", "RETO_plus_v2"}
     if model_name not in supported_models:
         raise ValueError(
             f"DrivAerStar supports {sorted(supported_models)}, got {model_name!r}"
@@ -247,7 +246,6 @@ def main():
         'RETO_plus',
         'RETO_plus_v2',
         'RETO',
-        'SATO',
     }
     train_loader, val_loader, test_loader, normalization_scalars = create_data_loaders(
         DATA_SOURCE,
@@ -393,21 +391,6 @@ def main():
             rope_max_wavelength=args.rope_max_wavelength,
             checkpoint_segment_size=args.checkpoint_segment_size,
             checkpoint_num_blocks=args.checkpoint_num_blocks,
-        )
-    elif model_name == 'SATO':
-        model = SATO(
-            space_dim=args.space_dim,
-            n_layers=args.n_layers,
-            n_hidden=args.n_hidden,
-            dropout=args.dropout,
-            n_head=args.n_head,
-            act=args.act,
-            slice_num=args.slice_num,
-            mlp_ratio=args.mlp_ratio, fun_dim=args.fun_dim,
-            patch_size=args.patch_size,
-            shift=args.shift,
-            n_iter=args.n_iter,
-            out_dim=args.out_dim,
         )
     else:
         raise ValueError(f"Model name {model_name} not supported")

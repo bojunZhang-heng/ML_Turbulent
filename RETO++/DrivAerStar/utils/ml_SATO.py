@@ -20,33 +20,70 @@ SEGMENTED_MODELS = {
     "SegLinearNO",
     "SegLinearNO_v2",
 }
-LINEAR_MODELS = {"LinearNO", "RopeLinearNO", "CANO", "RETO"}
-LINEAR_MODEL_SE = {"LinearNO_se", "SATO"}
+LINEAR_MODELS = {"LinearNO", "CANO", "RETO"}
+LINEAR_MODEL_SE = set()  # SATO 已放弃
 RAW_COORD_ROPE_MODELS = {
-    "RopeLinearNO_v2",
-    "RopeLinearNO_v3",
     "RETO_plus",
     "RETO_plus_v2",
-    "CANO_GatedRope",
 }
 SEGMENTED_SER = {"Transolver_seg_ser"}
 SERIALIZED_MODELS = LINEAR_MODEL_SE | SEGMENTED_SER
 
 
+def scale_model_coordinates(coorf, coordinate_scale):
+    """Scale normalized XYZ immediately before model input."""
+    scale = float(coordinate_scale)
+    if not math.isfinite(scale) or scale <= 0.0:
+        raise ValueError(
+            f"coordinate_scale must be finite and positive, got {scale!r}"
+        )
+    return coorf * scale
+
+
+def resolve_model_coords(
+    coorf,
+    raw_coords,
+    normalize=True,
+    use_coordinate_scale=True,
+    coordinate_scale=1000.0,
+):
+    """Pick and optionally rescale the XYZ tensor fed to the model.
+
+    Args:
+        coorf: Normalized XYZ (the dataset stores coordinates in [0, 1]).
+        raw_coords: Denormalized (raw physical) XYZ reconstructed from the
+            normalization scalars.
+        normalize: When True, use the normalized ``coorf`` (default). When
+            False, use ``raw_coords`` so the model trains on the original
+            physical coordinate scale.
+        use_coordinate_scale: When True, multiply by ``coordinate_scale``
+            (e.g. 1000) to reproduce the paper's [0, 1000] scale. When False,
+            leave the coordinates unscaled.
+
+    Returns:
+        The coordinate tensor for the model input.
+    """
+    coords = coorf if normalize else raw_coords
+    if use_coordinate_scale:
+        coords = scale_model_coordinates(coords, coordinate_scale)
+    return coords
+
+
 def build_training_protocol(model, args, train_loader, num_epochs):
     """Build an optimizer and scheduler from the selected YAML protocol."""
     protocol = args.training_protocol
-    learning_rate = args.learning_rate
-    weight_decay = args.weight_decay
+    learning_rate = float(args.learning_rate)
+    weight_decay = float(args.weight_decay)
+    min_learning_rate = float(args.min_learning_rate)
 
-    if learning_rate <= 0:
+    if learning_rate <= 0.0:
         raise ValueError(f"learning_rate must be positive, got {learning_rate}")
-    if weight_decay < 0:
+    if weight_decay < 0.0:
         raise ValueError(f"weight_decay must be non-negative, got {weight_decay}")
-    if args.min_learning_rate < 0 or args.min_learning_rate > learning_rate:
+    if not 0.0 <= min_learning_rate <= learning_rate:
         raise ValueError(
             "min_learning_rate must be between zero and learning_rate, got "
-            f"{args.min_learning_rate} and {learning_rate}"
+            f"{min_learning_rate} and {learning_rate}"
         )
 
     if protocol == "adam_onecycle":
@@ -82,13 +119,13 @@ def build_training_protocol(model, args, train_loader, num_epochs):
             )
             step_mode = "batch"
         elif protocol == "adamw_cosine_warmup":
-            if not 0 < args.warmup_start_factor <= 1:
+            if not 0.0 < args.warmup_start_factor <= 1.0:
                 raise ValueError("warmup_start_factor must be in (0, 1]")
             if not 0 <= args.warmup_epochs < num_epochs:
                 raise ValueError(
                     "warmup_epochs must be non-negative and smaller than num_epochs"
                 )
-            min_factor = args.min_learning_rate / learning_rate
+            min_factor = min_learning_rate / learning_rate
 
             def warmup_cosine_factor(epoch):
                 if args.warmup_epochs and epoch < args.warmup_epochs:
@@ -115,13 +152,13 @@ def build_training_protocol(model, args, train_loader, num_epochs):
                 mode="min",
                 factor=args.plateau_factor,
                 patience=args.plateau_patience,
-                min_lr=args.min_learning_rate,
+                min_lr=min_learning_rate,
             )
             step_mode = "validation"
         else:
             if args.scheduler_step <= 0:
                 raise ValueError("scheduler_step must be positive")
-            if not 0 < args.scheduler_gamma <= 1:
+            if not 0.0 < args.scheduler_gamma <= 1.0:
                 raise ValueError("scheduler_gamma must be in (0, 1]")
             scheduler = torch.optim.lr_scheduler.StepLR(
                 optimizer,
@@ -136,7 +173,7 @@ def build_training_protocol(model, args, train_loader, num_epochs):
 
 
 def checkpoint_paths(save_path):
-    """Return the two checkpoint files maintained for every model."""
+    """Return the val-loss and relative-L2 checkpoint paths."""
     base_path = Path(save_path)
     return {
         "val_loss": base_path.with_name(
@@ -149,45 +186,13 @@ def checkpoint_paths(save_path):
 
 
 def serialization_coordinates(model_name, normalized_coords, raw_coords):
-    """Select coordinates for serialization without changing other models.
+    """Return unscaled [0, 1] coordinates used only for spatial ordering.
 
-    LinearNO_se uses physical coordinates, matching the original SATO workflow
-    where ordering is computed before input normalization. Existing serialized
-    models retain their previous normalized-coordinate behavior.
+    The model input may be enlarged by ``coordinate_scale``, while SATO's
+    integer serialization grid must remain in the normalized coordinate domain.
+    Physical ``raw_coords`` are reserved for relative-position model branches.
     """
-    if model_name == "LinearNO_se":
-        return raw_coords
     return normalized_coords
-
-
-def scale_model_coordinates(coorf, coordinate_scale):
-    """Scale normalized XYZ immediately before model input."""
-    scale = float(coordinate_scale)
-    if not math.isfinite(scale) or scale <= 0.0:
-        raise ValueError(
-            f"coordinate_scale must be finite and positive, got {scale!r}"
-        )
-    return coorf * scale
-
-
-def resolve_model_coords(
-    coorf,
-    raw_coords,
-    normalize=True,
-    use_coordinate_scale=True,
-    coordinate_scale=1000.0,
-):
-    """Pick and optionally rescale the XYZ tensor fed to the model.
-
-    normalize=True -> use the normalized ``coorf`` (dataset stores [0,1]).
-    normalize=False -> use ``raw_coords`` (denormalized physical XYZ).
-
-    use_coordinate_scale=True -> multiply by ``coordinate_scale`` (e.g. 1000).
-    """
-    coords = coorf if normalize else raw_coords
-    if use_coordinate_scale:
-        coords = scale_model_coordinates(coords, coordinate_scale)
-    return coords
 
 
 def batch_relative_error(outputs, targets, sim_ids, normalization_scalars,
@@ -225,7 +230,7 @@ def batch_relative_error(outputs, targets, sim_ids, normalization_scalars,
 def batch_physical_fields(
     outputs, targets, sim_ids, normalization_scalars, predicted_feature_name
 ):
-    """Yield per-sample prediction/target arrays restored to physical units."""
+    """Yield predictions and targets restored with each sample's scalars."""
     outputs_np = outputs.detach().float().cpu().numpy()
     targets_np = targets.detach().float().cpu().numpy()
     by_vehicle = (
@@ -253,7 +258,7 @@ def batch_physical_fields(
 
 
 def r2_from_sufficient_statistics(count, target_sum, target_sum_sq, error_sum_sq):
-    """Compute R² without retaining every point prediction in memory."""
+    """Compute component R2 without retaining all point predictions."""
     target_sum = np.asarray(target_sum, dtype=np.float64)
     target_sum_sq = np.asarray(target_sum_sq, dtype=np.float64)
     error_sum_sq = np.asarray(error_sum_sq, dtype=np.float64)
@@ -262,6 +267,7 @@ def r2_from_sufficient_statistics(count, target_sum, target_sum_sq, error_sum_sq
     valid = total_sum_sq > np.finfo(np.float64).eps
     r2[valid] = 1.0 - error_sum_sq[valid] / total_sum_sq[valid]
     return r2
+
 
 def forward_model(model_name, model, coorf, raw_coords, seg_matrix, order, inverse):
     if model_name == "Transolver":
@@ -284,8 +290,9 @@ def configure_amp(device, amp_enabled=False):
 
     ``amp_enabled`` is the master switch, driven by the yml ``training.amp``
     option through ``main.py``. It defaults to ``False`` so training runs in
-    plain float32. When enabled on CUDA, bfloat16 is preferred and falls back
-    to float16 with ``GradScaler``.
+    plain float32, matching the RETO reference (RETO casts every tensor to
+    ``torch.float32`` and uses no AMP). When enabled on CUDA, bfloat16 is
+    preferred and falls back to float16 with ``GradScaler``.
     """
     amp_enabled = bool(amp_enabled) and device.type == "cuda"
     if not amp_enabled:
@@ -432,16 +439,13 @@ def train(model_name, model, train_loader, val_loader,
     else:
         print("AMP disabled (float32, matching the RETO reference)")
 
-    coordinate_scale = float(getattr(args, "coordinate_scale", 1000.0))
-    normalize = getattr(args, "normalize", True)
-    use_coordinate_scale = getattr(args, "use_coordinate_scale", True)
-
     model = model.float().to(device)
     criterion = nn.MSELoss()
 
     optimizer, lr_scheduler, scheduler_step_mode = build_training_protocol(
         model, args, train_loader, num_epochs
     )
+    coordinate_scale = float(args.coordinate_scale)
 
     model_paths = checkpoint_paths(save_path)
     for model_path in model_paths.values():
@@ -460,6 +464,11 @@ def train(model_name, model, train_loader, val_loader,
     }
 
     print(f"Starting training for {num_epochs} epochs (model_name='{model_name}')...")
+    print(
+        "Scaling normalized surface/volume XYZ before model input: "
+        f"coordinate_scale={coordinate_scale:g}; "
+        "SATO serialization and RoPE raw_coords remain unscaled"
+    )
     print(
         f"Training protocol: {args.training_protocol} "
         f"(optimizer={optimizer.__class__.__name__}, "
@@ -498,10 +507,17 @@ def train(model_name, model, train_loader, val_loader,
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
+            serialization_coords = coorf
+            coorf = resolve_model_coords(
+                coorf, raw_coords,
+                normalize=getattr(args, "normalize", True),
+                use_coordinate_scale=getattr(args, "use_coordinate_scale", True),
+                coordinate_scale=coordinate_scale,
+            )
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
-                    model_name, coorf, raw_coords
+                    model_name, serialization_coords, raw_coords
                 )
                 order, inverse = pos_to_order_inverse_index(
                     serialization_coords, device, tensor=True
@@ -510,13 +526,6 @@ def train(model_name, model, train_loader, val_loader,
                 seg_matrix = seg_matrix.to(device)
             if model_name in SEGMENTED_SER:
                 seg_matrix = seg_matrix.to(device)
-
-            coorf = resolve_model_coords(
-                coorf, raw_coords,
-                normalize=normalize,
-                use_coordinate_scale=use_coordinate_scale,
-                coordinate_scale=coordinate_scale,
-            )
 
             optimizer.zero_grad(set_to_none=True)
 
@@ -573,10 +582,17 @@ def train(model_name, model, train_loader, val_loader,
                     coorf, raw_coords, target = (
                         coorf.to(device), raw_coords.to(device), target.to(device)
                     )
+                    serialization_coords = coorf
+                    coorf = resolve_model_coords(
+                        coorf, raw_coords,
+                        normalize=getattr(args, "normalize", True),
+                        use_coordinate_scale=getattr(args, "use_coordinate_scale", True),
+                        coordinate_scale=coordinate_scale,
+                    )
                     order = inverse = None
                     if model_name in SERIALIZED_MODELS:
                         serialization_coords = serialization_coordinates(
-                            model_name, coorf, raw_coords
+                            model_name, serialization_coords, raw_coords
                         )
                         order, inverse = pos_to_order_inverse_index(
                             serialization_coords, device, tensor=True
@@ -585,14 +601,6 @@ def train(model_name, model, train_loader, val_loader,
                         seg_matrix = seg_matrix.to(device)
                     if model_name in SEGMENTED_SER:
                         seg_matrix = seg_matrix.to(device)
-
-                    coorf = resolve_model_coords(
-                        coorf, raw_coords,
-                        normalize=normalize,
-                        use_coordinate_scale=use_coordinate_scale,
-                        coordinate_scale=coordinate_scale,
-                    )
-
                     with autocast(
                         device_type=device.type,
                         dtype=amp_dtype,
@@ -660,7 +668,10 @@ def train(model_name, model, train_loader, val_loader,
     print(f"  relative_error checkpoint: {model_paths['relative_error']}")
     return history
 
-def test(model_name, model, test_loader, normalization_scalars, model_path="models/best_model.pth", predicted_feature_name="pressure", coordinate_scale=1000.0, normalize=True, use_coordinate_scale=True, amp_enabled=False):
+def test(model_name, model, test_loader, normalization_scalars,
+         model_path="models/best_model.pth", predicted_feature_name="pressure",
+         coordinate_scale=1000.0, amp_enabled=False, normalize=True,
+         use_coordinate_scale=True):
     """
     Test the trained model on test data.
 
@@ -675,7 +686,6 @@ def test(model_name, model, test_loader, normalization_scalars, model_path="mode
     """
     device = select_device()
     amp_enabled, amp_dtype, _ = configure_amp(device, amp_enabled=amp_enabled)
-    coordinate_scale = float(coordinate_scale)
 
     # Load the best model
     if os.path.exists(model_path):
@@ -688,6 +698,12 @@ def test(model_name, model, test_loader, normalization_scalars, model_path="mode
 
     model = model.float().to(device)
     model.eval()
+    coordinate_scale = float(coordinate_scale)
+    print(
+        "Scaling normalized surface/volume XYZ before model input: "
+        f"coordinate_scale={coordinate_scale:g}; "
+        "SATO serialization and RoPE raw_coords remain unscaled"
+    )
 
     criterion = nn.MSELoss()
     test_loss = 0.0
@@ -712,10 +728,17 @@ def test(model_name, model, test_loader, normalization_scalars, model_path="mode
             coorf, raw_coords, target = (
                 coorf.to(device), raw_coords.to(device), target.to(device)
             )
+            serialization_coords = coorf
+            coorf = resolve_model_coords(
+                coorf, raw_coords,
+                normalize=normalize,
+                use_coordinate_scale=use_coordinate_scale,
+                coordinate_scale=coordinate_scale,
+            )
             order = inverse = None
             if model_name in SERIALIZED_MODELS:
                 serialization_coords = serialization_coordinates(
-                    model_name, coorf, raw_coords
+                    model_name, serialization_coords, raw_coords
                 )
                 order, inverse = pos_to_order_inverse_index(
                     serialization_coords, device, tensor=True
@@ -723,13 +746,6 @@ def test(model_name, model, test_loader, normalization_scalars, model_path="mode
 
             if model_name in SEGMENTED_MODELS:
                 seg_matrix = seg_matrix.to(device)
-
-            coorf = resolve_model_coords(
-                coorf, raw_coords,
-                normalize=normalize,
-                use_coordinate_scale=use_coordinate_scale,
-                coordinate_scale=coordinate_scale,
-            )
 
             with autocast(
                 device_type=device.type,
