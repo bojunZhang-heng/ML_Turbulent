@@ -49,6 +49,7 @@ from inference import (
     select_device,
 )
 from model_registry import build_model, load_checkpoint
+from plots.field_maps import clip_velocity_far_points, VELOCITY_TASKS
 from plots.rope_routing import plot_routing_map
 
 
@@ -181,6 +182,9 @@ def main():
     else:
         routing = routing_all[args.head]
     routing_np = routing.detach().cpu().numpy().T  # (N, K)
+    coords_np, routing_np = clip_velocity_far_points(
+        coords_np, task in VELOCITY_TASKS, routing_np
+    )
 
     out_dir = args.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)

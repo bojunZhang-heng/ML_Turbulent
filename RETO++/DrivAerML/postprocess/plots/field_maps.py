@@ -43,6 +43,11 @@ MARGIN = 0.02                      # 画布四周留白（英寸）
 COLORBAR_TICKS = 5                 # colorbar 刻度数量
 COLORBAR_LABEL_X = 4.0             # colorbar 标题 x 坐标（两行标题对齐，且离开刻度）
 TITLE_Y = 0.8                      # 标题垂直位置（1=轴顶，标题在轴上方）
+
+# ---- 速度场（矢量场）远端点截断 ----
+CLIP_VELOCITY_FAR_POINTS = True     # 速度场时是否截断远端离群点（False=不截断）
+CLIP_DISTANCE_IQR_FACTOR = 1.5      # Tukey 离群阈值：distance > Q3 + factor*IQR 视为远端点（越小截得越狠）
+VELOCITY_TASKS = {"volume_velocity", "velocity", "y_velocity"}  # 视为速度场（体量）的任务名
 # ============================================================
 
 
@@ -52,6 +57,37 @@ def _scalar_view(values):
     if values.ndim == 1 or values.shape[-1] == 1:
         return values.reshape(-1), "field"
     return np.linalg.norm(values, axis=-1), "magnitude"
+
+
+def _far_point_mask(coords, iqr_factor=CLIP_DISTANCE_IQR_FACTOR):
+    """返回速度场下的保留掩码：去掉离点云中心过远的远端离群点。
+
+    用中位数中心（稳健，不被远端点本身带偏），按到中心的欧氏距离做
+    Tukey 离群检测：distance > Q3 + iqr_factor * IQR 的点被截断。
+    """
+    center = np.nanmedian(coords, axis=0)
+    distance = np.linalg.norm(coords - center, axis=1)
+    q1, q3 = np.nanpercentile(distance, [25, 75])
+    iqr = q3 - q1
+    threshold = q3 + iqr_factor * iqr
+    return distance <= threshold
+
+
+def clip_velocity_far_points(coords, is_velocity, *arrays):
+    """速度场时截断远端点；返回 ``(coords, *arrays)`` 截断后的结果。
+
+    非速度场或未开启 ``CLIP_VELOCITY_FAR_POINTS`` 时原样返回。``arrays`` 是与
+    ``coords`` 行对齐的场值/权重数组，用于同步截断（供各权重出图脚本复用）。
+    """
+    if not is_velocity or not CLIP_VELOCITY_FAR_POINTS:
+        return (coords, *arrays)
+    keep = _far_point_mask(coords, CLIP_DISTANCE_IQR_FACTOR)
+    removed = int((~keep).sum())
+    coords = np.asarray(coords)[keep]
+    arrays = [np.asarray(a)[keep] for a in arrays]
+    if removed:
+        print(f"[velocity clip] 截断远端点 {removed} 个，保留 {coords.shape[0]} 个点")
+    return (coords, *arrays)
 
 
 def plot_field_comparison(case_id, coords, truth, predictions, output: Path, point_size=POINT_SIZE):
@@ -67,6 +103,21 @@ def plot_field_comparison(case_id, coords, truth, predictions, output: Path, poi
     prediction_scalars = {
         label: _scalar_view(value)[0] for label, value in predictions.items()
     }
+
+    # 速度场（矢量幅值）：截断远端离群点，避免它们把 3D 包围盒拉得过大。
+    if suffix == "magnitude" and CLIP_VELOCITY_FAR_POINTS:
+        keep = _far_point_mask(coords, CLIP_DISTANCE_IQR_FACTOR)
+        removed = int((~keep).sum())
+        coords = coords[keep]
+        truth_scalar = truth_scalar[keep]
+        prediction_scalars = {
+            label: value[keep] for label, value in prediction_scalars.items()
+        }
+        if removed:
+            print(
+                f"[velocity clip] 截断远端点 {removed} 个，"
+                f"保留 {coords.shape[0]} 个点"
+            )
 
     # 坐标跨度，用于按真实比例设定 3D 包围盒（高度方向可拉伸）。
     span = np.nanmax(coords, axis=0) - np.nanmin(coords, axis=0)

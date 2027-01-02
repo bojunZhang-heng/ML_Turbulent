@@ -45,6 +45,7 @@ from inference import (
     select_device,
 )
 from model_registry import build_model, load_checkpoint
+from plots.field_maps import clip_velocity_far_points, VELOCITY_TASKS
 from plots.slice_matrix import plot_slice_matrix
 
 
@@ -172,6 +173,9 @@ def main():
     else:
         weights = weights_all[args.head]
     weights_np = weights.detach().cpu().numpy()
+    coords_np, weights_np = clip_velocity_far_points(
+        coords_np, task in VELOCITY_TASKS, weights_np
+    )
 
     out_dir = args.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)

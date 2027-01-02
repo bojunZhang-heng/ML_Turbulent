@@ -53,6 +53,7 @@ from inference import (
 )
 from model_registry import build_model, load_checkpoint
 from models.RETO_plus import apply_rotary_embedding
+from plots.field_maps import clip_velocity_far_points, VELOCITY_TASKS
 from plots.rope_routing import plot_routing_diff, plot_routing_map
 
 
@@ -209,6 +210,9 @@ def main():
     rope_np = reduce(rope_full)
     no_rope_np = reduce(no_rope_full)
     diff_np = rope_np - no_rope_np
+    coords_np, rope_np, no_rope_np, diff_np = clip_velocity_far_points(
+        coords_np, task in VELOCITY_TASKS, rope_np, no_rope_np, diff_np
+    )
 
     out_dir = args.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)
