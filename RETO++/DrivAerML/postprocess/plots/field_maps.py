@@ -46,7 +46,7 @@ TITLE_Y = 0.8                      # 标题垂直位置（1=轴顶，标题在�
 
 # ---- 速度场（矢量场）远端点截断 ----
 CLIP_VELOCITY_FAR_POINTS = True     # 速度场时是否截断远端离群点（False=不截断）
-CLIP_DISTANCE_IQR_FACTOR = 1.5      # Tukey 离群阈值：distance > Q3 + factor*IQR 视为远端点（越小截得越狠）
+CLIP_DISTANCE_IQR_FACTOR = 2      # Tukey 离群阈值：distance > Q3 + factor*IQR 视为远端点（越小截得越狠）
 VELOCITY_TASKS = {"volume_velocity", "velocity", "y_velocity"}  # 视为速度场（体量）的任务名
 # ============================================================
 
