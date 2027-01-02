@@ -33,8 +33,8 @@ TIMESTAMP=$(date "+%Y_%m%d_%H%M")
 
 # postprocess
 nohup python ./evaluate_models.py \
-  --runs-file runs_pressure_checkpoint.yml \
-  --output-dir postprocess_results/pressure \
+  --runs-file runs_velocity_checkpoint.yml \
+  --output-dir postprocess_results/velocity \
   > ${LOG_DIR}/post-Multi_model_DrivAerML_${TIMESTAMP}.log 2>&1 &
 
 
