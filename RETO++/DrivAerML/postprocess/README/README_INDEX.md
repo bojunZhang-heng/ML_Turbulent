@@ -45,6 +45,10 @@ evaluate_models.py
 | `plots/plot_slice_matrix.py` | `../README_SLICE_MATRIX.md` | 提取 Transolver slice_weights 并出图的主脚本 |
 | `plots/cluster_matrix.py` | `../README_CLUSTER_MATRIX.md` | CANO Clustering Matrix C 网格出图函数 |
 | `plots/plot_cluster_matrix.py` | `../README_CLUSTER_MATRIX.md` | 提取 CANO cluster_assignment 并出图的主脚本 |
+| `plots/plot_reto_plus_v2_matrix.py` | `../README_RETO_PLUS_V2_MATRIX.md` | 提取 RETO_plus_v2 cluster_assignment 并出图的主脚本（复用 `cluster_matrix.py` 出图函数） |
+| `plots/rope_routing.py` | `../README_ROPE_ROUTING.md` | RETO_plus_v2 RoPE cross-attention 路由图 / 消融差值图出图函数 |
+| `plots/plot_rope_routing.py` | `../README_ROPE_ROUTING.md` | 提取 RETO_plus_v2 RoPE 路由与消融的主脚本 |
+| `plots/plot_cano_routing.py` | `../README_CANO_ROUTING.md` | 提取 CANO cross-attention 路由的主脚本（复用 `rope_routing.py` 出图函数，与 RETO++ 对比） |
 | `plots/scaling_curves.py` | `README_plots_scaling_curves.md` | 点数与时间/显存扩展曲线 |
 | `plots/ablation_plots.py` | `README_plots_ablation_plots.md` | cluster/slice/layer 消融曲线 |
 

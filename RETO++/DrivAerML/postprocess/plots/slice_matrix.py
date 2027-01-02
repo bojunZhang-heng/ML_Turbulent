@@ -14,7 +14,7 @@ import numpy as np
 # ==================== 出图参数（按需修改）====================
 FONT_FAMILY = "Times New Roman"     # 字体族
 TITLE_SIZE = 12                     # 图内标题字号
-CMAP = "viridis"                   # 颜色映射：低=蓝，高=红（发散色，需改其他配色见下方列表）
+CMAP = "viridis"                   # 颜色映射（顺序色；备选见下方注释列表）
 # 其他可选 colormap（把上面 CMAP 改成下面任一即可，字符串要带引号）：
 #   --- 感知均匀、色盲友好、灰度单调（推荐）---
 #   "viridis"  —— 紫 → 蓝 → 绿 → 黄（matplotlib 默认，最稳妥）
