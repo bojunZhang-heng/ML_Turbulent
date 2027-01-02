@@ -102,6 +102,19 @@ python ./plots/plot_cano_routing.py \
 > 所以典型值在 1e-4 量级。可以先让 `--vmax` 留空各自跑一次，看各自 `max` 打印值，
 > 再取两者较大者作为共享 `--vmax`。
 
+### 一键对比脚本
+
+`postprocess/submit_routing_compare.sh` 一条命令同时跑上面两个脚本，并把
+`--block` / `--head` / `--case-id` / `--vmax` 集中成顶部变量，输出到
+`postprocess_results/routing_compare/{cano,reto}`：
+
+```bash
+cd postprocess && bash submit_routing_compare.sh
+```
+
+运行前把脚本里的 `CHECKPOINT_CANO` / `CHECKPOINT_RETO` 改成实际路径；填 `VMAX`
+即可让两张图共用同一色标。
+
 ## 布局/外观参数（`plots/rope_routing.py` 顶部）
 
 CANO 与 RETO++ 共用同一出图函数 `plot_routing_map`，布局参数在

@@ -204,6 +204,10 @@ def main():
         f"case={target_id} block={block_index} heads={routing_all.shape[0]} "
         f"points={routing_np.shape[0]} clusters={routing_np.shape[1]}"
     )
+    print(
+        f"routing max={routing_np.max():.3e}  "
+        f"99th={np.nanpercentile(routing_np, 99):.3e}"
+    )
     print(f"npz : {npz_path.resolve()}")
     print(f"png : {png_path.resolve()}")
     return 0

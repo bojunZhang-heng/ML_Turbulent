@@ -244,6 +244,10 @@ def main():
         f"case={target_id} block={block_index} heads={rope_full.shape[1]} "
         f"points={rope_np.shape[0]} clusters={rope_np.shape[1]}"
     )
+    print(
+        f"routing max={rope_np.max():.3e}  "
+        f"99th={np.nanpercentile(rope_np, 99):.3e}"
+    )
     print(f"npz : {npz_path.resolve()}")
     print(f"png : {rope_png.resolve()}")
     print(f"png : {diff_png.resolve()}")
