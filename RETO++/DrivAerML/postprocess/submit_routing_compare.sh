@@ -11,7 +11,7 @@
 
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:$LD_LIBRARY_PATH
-export CUDA_VISIBLE_DEVICES=2
+export CUDA_VISIBLE_DEVICES=1
 
 LOG_DIR=./logs
 mkdir -p $LOG_DIR
@@ -20,11 +20,11 @@ TIMESTAMP=$(date "+%Y_%m%d_%H%M")
 cd "$(dirname "$0")" || exit 1
 
 # ==================== 按需修改 ====================
-CONFIG_CANO="../config_CANO_surface_pressure.yml"
-CONFIG_RETO="../config_RETO_plus_v2_surface_pressure.yml"
+CONFIG_CANO="../config_CANO_volume_velocity.yml"
+CONFIG_RETO="../config_RETO_plus_v2_volume_velocity.yml"
 
-CHECKPOINT_CANO="../experiment_DrivAerML_CANO_surface_pressure/best_model_CANO_surface_pressure_adamw_step_XXXXXXXX_XXXX_relative_error.pth"
-CHECKPOINT_RETO="../experiment_DrivAerML_RETO_plus_v2_surface_pressure/best_model_RETO_plus_v2_surface_pressure_adamw_step_XXXXXXXX_XXXX_relative_error.pth"
+CHECKPOINT_CANO="../experiment_DrivAerML_CANO_volume_velocity/best_model_CANO_volume_velocity_adamw_step_20270101_1005_relative_error.pth"
+CHECKPOINT_RETO="../experiment_DrivAerML_RETO_plus_v2_volume_velocity/best_model_RETO_plus_v2_volume_velocity_adamw_step_20270101_1339_relative_error.pth"
 
 DATA_PATH="/data/zhangbojun/DrivAerML/DrivAerML_papaerScale_N10k"
 
